@@ -1461,6 +1461,7 @@ function AppWorkspace() {
     });
 
     showSaveToast(`Об'єкт «${item.name}» додано`);
+    return newPlacement.instanceId;
   }, [
     catalogMap, 
     activeScenery, 
@@ -1968,7 +1969,7 @@ function AppWorkspace() {
   const handleLeftToolbarChange = selectToolbarTool;
 
   const handleLeftToolbarOpenAdd = useCallback(() => {
-    if (isMobile) {
+    if (!window.matchMedia('(min-width: 1024px)').matches) {
       handleOpenCatalog();
     } else {
       const nextOpen = !isQuickAddOpen;
@@ -1977,7 +1978,7 @@ function AppWorkspace() {
       }
       toggleQuickAdd();
     }
-  }, [isMobile, isQuickAddOpen, handleOpenCatalog, toggleQuickAdd, setIsDesktopInspectorOpen]);
+  }, [isQuickAddOpen, handleOpenCatalog, toggleQuickAdd, setIsDesktopInspectorOpen]);
 
   const handleLeftToolbarToggleRuler = useCallback(() => {
     setActiveTool((prev) => (prev === 'ruler' ? 'select' : 'ruler'));
@@ -1985,13 +1986,14 @@ function AppWorkspace() {
   }, [setActiveTool, setIsQuickAddOpen]);
 
   const handleCanvasOpenProperties = useCallback(() => {
-    setInspectorTab('object');
-    if (typeof window !== 'undefined' && window.innerWidth >= 1024 && window.innerWidth < 1200) {
-      setIsQuickAddOpen(false);
+    if (!window.matchMedia('(min-width: 1024px)').matches) {
+      handleOpenInspector();
+      return;
     }
+    setInspectorTab('object');
+    if (window.innerWidth < 1200) setIsQuickAddOpen(false);
     setIsDesktopInspectorOpen(true);
-    if (isMobile) handleOpenInspector();
-  }, [isMobile, handleOpenInspector, setInspectorTab, setIsDesktopInspectorOpen, setIsQuickAddOpen]);
+  }, [handleOpenInspector, setInspectorTab, setIsDesktopInspectorOpen, setIsQuickAddOpen]);
 
   const handleCanvasToolModeChange = useCallback(
     (mode: 'select' | 'marquee' | 'pan' | 'ruler') => {
@@ -3261,9 +3263,11 @@ function AppWorkspace() {
             onChangeSnapPoint={setBottomSheetSnap}
             catalog={project.catalog}
             onAddScenery={(item) => {
-              handleDropNewScenery(item.id, 0, 0);
-              showSaveToast(`Додано: ${item.name}`);
-              triggerHaptic(10);
+              if (handleDropNewScenery(item.id, 0, 0)) {
+                setIsBottomSheetOpen(false);
+                setActiveTool('select');
+                triggerHaptic(10);
+              }
             }}
             selectedPlacement={selectedSceneryPlacement}
             selectedItem={selectedSceneryItem}

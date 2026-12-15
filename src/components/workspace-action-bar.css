@@ -130,3 +130,22 @@
   .sc-workbar-tools { gap: 3px; }
   .sc-workbar-fit { display: none; } /* Canvas zoom controls remain available. */
 }
+
+@media (max-width: 767px) {
+  .sc-touch-zoom > button { min-width: 44px; min-height: 44px; }
+  #canvas-mobile-safety-alert { min-width: 44px; min-height: 44px; }
+  #stage-canvas-hud-toolbar #canvas-dock-btn-move { display: none; }
+  #canvas-selection-action-bar > button,
+  #canvas-selection-action-bar > div > button { min-width: 44px; min-height: 44px; }
+}
+@media (max-width: 767px) {
+  #canvas-selection-action-bar { width: max-content; flex-wrap: wrap; gap: 2px; }
+  #canvas-selection-action-bar > * { flex-shrink: 0; }
+  #canvas-selection-action-bar > div:first-child > span { max-width: 68px; }
+  #selection-bar-btn-separate span { display: none; }
+}
+@media (max-width: 767px) {
+  .sc-portrait-sheet input:is([type="text"], [type="number"], [type="search"], :not([type])),
+  .sc-portrait-sheet textarea,
+  .sc-portrait-sheet select { font-size: 16px; }
+}

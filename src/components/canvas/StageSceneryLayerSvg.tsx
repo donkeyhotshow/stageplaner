@@ -431,10 +431,7 @@ export const StageSceneryLayerSvg = memo(function StageSceneryLayerSvg({
                     triggerHaptic(12);
                     onUnlockClick(placement, e);
                   }}
-                  onTouchStart={(e) => {
-                    triggerHaptic(12);
-                    onUnlockClick(placement, e);
-                  }}
+                  data-stage-touch-control
                 >
                   <circle r="22" fill="transparent" />
                   <circle
