@@ -44,7 +44,7 @@ import { AppHeader } from './components/AppHeader';
 import { StatusBar } from './components/StatusBar';
 import { WorkspaceActionBar } from './components/WorkspaceActionBar';
 import { PlayWorkspaceBar, type PlayStep } from './components/PlayWorkspaceBar';
-import { makeActor } from './utils/playProject';
+import { createPlayProject, makeActor } from './utils/playProject';
 const PlayImportDialog = React.lazy(() => import('./components/PlayImportDialog').then(m => ({ default: m.PlayImportDialog })));
 import { 
   normalizeProjectMasterScenery, 
@@ -2695,6 +2695,16 @@ function AppWorkspace() {
     setWorkspaceMode('stage');
     setLayers(previous => ({ ...previous, showChanges: false, showOnlyChanges: false }));
   };
+  const openNewGuidedProject = (next: ProductionProject, step: PlayStep) => {
+    // Keep the current production in the library before creating a separate workspace.
+    upsertProjectInLocalLibrary(project);
+    handleSwitchOrLoadProject(next, 'Створено виставу');
+    setPlayImportOpen(false);
+    choosePlayStep(step);
+    setIsDesktopInspectorOpen(false);
+  };
+  const startBlankProduction = (step: 'set' | 'blocking') =>
+    openNewGuidedProject(createPlayProject('', [{ title: 'Сцена 1', text: '', characters: [] }], []), step);
   const canAdoptPrevious = Boolean(prevScene?.sceneryProps.length && currentScene && !currentScene.locked && !currentScene.sceneryProps.length);
   const replaceGuidedLayout = (pieces: StagePlacement[]) => {
     // Keep master scenery overrides and the existing history mechanism.
@@ -2887,6 +2897,8 @@ function AppWorkspace() {
         toggleAdvanced={() => guided ? setGuidedOverride(false) : choosePlayStep(playStep)}
         scenes={project.scenes} scene={currentScene} nextScene={nextScene}
         selectScene={handleSelectScene} openImport={() => setPlayImportOpen(true)}
+        startWithoutPlay={() => startBlankProduction('set')}
+        startWithBlocking={() => startBlankProduction('blocking')}
         addScene={() => handleCreateScene(currentScene?.pictureId)}
         renameScene={title => currentScene && handleUpdateScene(currentSceneId, { title })}
         openCatalog={handleWorkbarAdd} fit={handleFitScreen}
@@ -3368,13 +3380,7 @@ function AppWorkspace() {
       <React.Suspense fallback={null}>
         {playImportOpen && <PlayImportDialog
           onClose={() => setPlayImportOpen(false)}
-          onCreate={next => {
-            handleSwitchOrLoadProject(next, 'Створено виставу');
-            setPlayImportOpen(false);
-            setGuidedOverride(true);
-            choosePlayStep('set');
-            setIsDesktopInspectorOpen(false);
-          }}
+          onCreate={next => openNewGuidedProject(next, 'set')}
         />}
         {/* 4. BOTTOM SHEET / LANDSCAPE DOCK DRAWER */}
         {isBottomSheetOpen && (
