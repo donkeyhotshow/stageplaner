@@ -46,7 +46,7 @@ test('desktop switches scenes, opens real documents, and changes the workspace w
   await page.screenshot({ path: info.outputPath('stage-desktop.png') });
 });
 
-for (const width of [320, 390, 820]) {
+for (const width of [320, 390, 820, 834, 1023]) {
   test.describe(`compact workspace at ${width}px`, () => {
     test.use({ viewport: { width, height: width === 820 ? 1024 : 844 }, hasTouch: true, isMobile: true });
     test('keeps the drawing visible and opens the inspector and catalogue from touch controls', async ({ page }, info) => {
@@ -55,6 +55,9 @@ for (const width of [320, 390, 820]) {
       const viewportWidth = await page.evaluate(() => document.documentElement.clientWidth);
       expect((await main.boundingBox())!.height).toBeGreaterThan(350);
       expect((await bar.boundingBox())!.width).toBeLessThanOrEqual(viewportWidth);
+      await expect(page.getByRole('navigation', { name: 'Інструменти сцени' })).toBeVisible();
+      await expect(page.locator('#canvas-mobile-safety-alert')).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewportWidth);
       const inspector = bar.getByRole('button', { name: 'Інспектор об’єктів' });
       await expect(inspector).toBeInViewport();
       await inspector.tap();
@@ -169,5 +172,23 @@ test.describe('mobile editor interaction', () => {
     expect(Math.abs(after.y - before.y)).toBeLessThan(5);
     expect(await objectLocal()).not.toBeNull();
     await page.screenshot({ path: info.outputPath('phone-390-stage.png') });
+  });
+});
+
+
+test.describe('iPad orientation breakpoint', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 834, height: 1194 } });
+
+  test('uses compact touch controls in portrait and desktop controls in landscape', async ({ page }) => {
+    const dock = page.getByRole('navigation', { name: 'Інструменти сцени' });
+    const safety = page.locator('#canvas-mobile-safety-alert');
+
+    await expect(dock).toBeVisible();
+    await expect(safety).toBeVisible();
+
+    await page.setViewportSize({ width: 1180, height: 820 });
+    await expect(dock).toBeHidden();
+    await expect(safety).toBeHidden();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1180);
   });
 });
