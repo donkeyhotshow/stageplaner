@@ -91,7 +91,7 @@ export function MobileFloatingDock({
     <>
       {isExpanded && (
         <div
-          className="fixed inset-0 z-40 bg-black/10 md:hidden"
+          className="fixed inset-0 z-40 bg-black/10 min-[1024px]:hidden"
           onClick={() => setIsExpanded(false)}
           aria-hidden="true"
         />
@@ -99,7 +99,7 @@ export function MobileFloatingDock({
 
       {isExpanded && (
         <div
-          className="fixed left-1/2 z-50 flex w-[min(94vw,360px)] -translate-x-1/2 gap-2 rounded-2xl border border-[var(--sc-border)] bg-[var(--sc-surface)]/95 p-2 shadow-xl backdrop-blur-xl md:hidden"
+          className="fixed left-1/2 z-50 flex w-[min(94vw,360px)] -translate-x-1/2 gap-2 rounded-2xl border border-[var(--sc-border)] bg-[var(--sc-surface)]/95 p-2 shadow-xl backdrop-blur-xl min-[1024px]:hidden"
           style={trayStyle}
           data-theme={theme}
           aria-label="Додаткові інструменти"
@@ -164,7 +164,7 @@ export function MobileFloatingDock({
       )}
 
       <nav
-        className="fixed left-1/2 z-50 flex -translate-x-1/2 items-center gap-1 rounded-full border border-[var(--sc-border)] bg-[var(--sc-surface)]/95 p-1.5 text-[var(--sc-text)] shadow-[0_8px_28px_rgba(0,0,0,0.24)] backdrop-blur-xl md:hidden"
+        className="fixed left-1/2 z-50 flex -translate-x-1/2 items-center gap-1 rounded-full border border-[var(--sc-border)] bg-[var(--sc-surface)]/95 p-1.5 text-[var(--sc-text)] shadow-[0_8px_28px_rgba(0,0,0,0.24)] backdrop-blur-xl min-[1024px]:hidden"
         style={dockStyle}
         data-theme={theme}
         aria-label="Інструменти сцени"
