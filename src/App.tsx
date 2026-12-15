@@ -64,6 +64,7 @@ import {
   MOBILE_DOCK_HEIGHT,
   MOBILE_SAFE_BOTTOM,
   MOBILE_SCENE_STRIP_HEIGHT,
+  MOBILE_BREAKPOINT,
   TIMELINE_HEIGHT,
 } from './hooks/useWorkspaceLayout';
 import { WorkspaceUiProvider, useWorkspaceUi } from './contexts/WorkspaceUiContext';
@@ -467,23 +468,39 @@ function AppWorkspace() {
     });
   }, []);
 
-  // Mobile mode (< 768px screen or touch detection)
+  // Compact touch workspace for phones and portrait tablets (< 1024px).
   const [isMobile, setIsMobile] = useState<boolean>(() => {
     if (typeof window !== 'undefined') {
-      return window.innerWidth < 768;
+      return (document.documentElement.clientWidth || window.innerWidth) < MOBILE_BREAKPOINT;
     }
     return false;
   });
 
   useEffect(() => {
-    const handleResize = () => {
-      setIsMobile(window.innerWidth < 768);
-      if (window.innerWidth >= 1024 && window.innerWidth < 1200 && isQuickAddOpen && isDesktopInspectorOpen) {
+    const syncViewport = () => {
+      const viewportWidth = document.documentElement.clientWidth || window.innerWidth;
+      const viewportHeight = window.visualViewport?.height ?? window.innerHeight;
+      setIsMobile(viewportWidth < MOBILE_BREAKPOINT);
+      document.documentElement.style.setProperty(
+        '--sc-visual-viewport-height',
+        `${Math.round(viewportHeight)}px`
+      );
+      if (viewportWidth >= MOBILE_BREAKPOINT && viewportWidth < 1200 && isQuickAddOpen && isDesktopInspectorOpen) {
         setIsQuickAddOpen(false);
       }
     };
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
+
+    syncViewport();
+    window.addEventListener('resize', syncViewport);
+    window.addEventListener('orientationchange', syncViewport);
+    window.visualViewport?.addEventListener('resize', syncViewport);
+
+    return () => {
+      window.removeEventListener('resize', syncViewport);
+      window.removeEventListener('orientationchange', syncViewport);
+      window.visualViewport?.removeEventListener('resize', syncViewport);
+      document.documentElement.style.removeProperty('--sc-visual-viewport-height');
+    };
   }, [isQuickAddOpen, isDesktopInspectorOpen, setIsQuickAddOpen]);
 
   // Current scene lookup
@@ -2782,7 +2799,7 @@ function AppWorkspace() {
   }
 
   return (
-    <div className="w-screen h-[100dvh] flex flex-col overflow-hidden select-none pl-[env(safe-area-inset-left,0px)] pr-[env(safe-area-inset-right,0px)] pt-[env(safe-area-inset-top,0px)] pb-[env(safe-area-inset-bottom,0px)] relative transition-colors bg-[var(--sc-bg)] text-[var(--sc-text)]">
+    <div className="w-screen h-[var(--sc-visual-viewport-height,100dvh)] flex flex-col overflow-hidden select-none pl-[env(safe-area-inset-left,0px)] pr-[env(safe-area-inset-right,0px)] pt-[env(safe-area-inset-top,0px)] pb-[env(safe-area-inset-bottom,0px)] relative transition-colors bg-[var(--sc-bg)] text-[var(--sc-text)]">
       {/* 1. COMPACT STUDIO TOP HEADER (48px) */}
       <AppHeader
         project={project}
@@ -3076,7 +3093,7 @@ function AppWorkspace() {
             ? 'h-0 border-t-0 overflow-hidden opacity-0 pointer-events-none'
             : (isFocusMode || isTimelineCollapsed) && isFooterPeeked
             ? `fixed left-0 right-0 h-16 opacity-100 pointer-events-auto shadow-[0_-4px_16px_rgba(0,0,0,0.2)] z-40 ${
-                isFocusMode ? 'bottom-0' : 'md:bottom-9 bottom-0'
+                isFocusMode ? 'bottom-0' : 'min-[1024px]:bottom-9 bottom-0'
               }`
             : 'h-16 opacity-100 pointer-events-auto relative'
         }`}
@@ -3247,7 +3264,7 @@ function AppWorkspace() {
       {(isFocusMode || isTimelineCollapsed) && (
         <div
           className={`fixed left-8 right-8 h-2.5 z-35 cursor-pointer transition-opacity duration-200 ${
-            isFocusMode ? 'bottom-0' : 'md:bottom-9 bottom-0'
+            isFocusMode ? 'bottom-0' : 'min-[1024px]:bottom-9 bottom-0'
           } ${
             isFooterPeeked ? 'opacity-0 pointer-events-none' : 'opacity-100 hover:bg-[var(--sc-accent-tint)]'
           }`}
@@ -3615,7 +3632,7 @@ function AppWorkspace() {
       {saveToast && (
         <div
           id="app-save-toast"
-          className="fixed top-[calc(env(safe-area-inset-top,0px)+114px)] md:top-auto md:bottom-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none max-w-[calc(100vw-24px)] flex items-center gap-2 px-3 py-1.5 bg-[var(--sc-surface)] border border-[var(--sc-accent-border)] text-[var(--sc-text)] rounded-[6px] text-[12px] font-medium shadow-[0_6px_16px_rgba(0,0,0,0.2)]"
+          className="fixed top-[calc(env(safe-area-inset-top,0px)+114px)] md:top-auto min-[1024px]:bottom-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none max-w-[calc(100vw-24px)] flex items-center gap-2 px-3 py-1.5 bg-[var(--sc-surface)] border border-[var(--sc-accent-border)] text-[var(--sc-text)] rounded-[6px] text-[12px] font-medium shadow-[0_6px_16px_rgba(0,0,0,0.2)]"
         >
           <Check className="w-4 h-4 text-[var(--sc-accent-text)] shrink-0" aria-hidden="true" />
           <span className="truncate">{saveToast}</span>
