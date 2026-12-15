@@ -42,6 +42,7 @@ import { TimelineCueManager } from './components/TimelineCueManager';
 import { QuickSceneSwitcher } from './components/QuickSceneSwitcher';
 import { AppHeader } from './components/AppHeader';
 import { StatusBar } from './components/StatusBar';
+import { WorkspaceActionBar } from './components/WorkspaceActionBar';
 import { 
   normalizeProjectMasterScenery, 
   composeScenePlacements, 
@@ -2635,7 +2636,36 @@ function AppWorkspace() {
     () => handleToggleProfile(profile === 'director' ? 'technician' : 'director'),
     [handleToggleProfile, profile]
   );
+  const [isCompactWorkspace, setIsCompactWorkspace] = useState(() =>
+    typeof window !== 'undefined' && !window.matchMedia('(min-width: 1024px)').matches
+  );
+  useEffect(() => {
+    const query = window.matchMedia('(min-width: 1024px)');
+    const sync = () => setIsCompactWorkspace(!query.matches);
+    query.addEventListener('change', sync);
+    sync();
+    return () => query.removeEventListener('change', sync);
+  }, []);
   const isMobileInspectorOpen = isMobile && isBottomSheetOpen && bottomSheetTab === 'inspector';
+  const handleWorkbarInspector = useCallback(() => {
+    if (window.matchMedia('(min-width: 1024px)').matches) {
+      handleToggleInspector();
+      return;
+    }
+    if (isBottomSheetOpen && bottomSheetTab === 'inspector') {
+      setIsBottomSheetOpen(false);
+    } else {
+      handleOpenInspector();
+    }
+  }, [bottomSheetTab, handleOpenInspector, handleToggleInspector, isBottomSheetOpen, setIsBottomSheetOpen]);
+  const handleWorkbarAdd = useCallback(() => {
+    if (window.matchMedia('(min-width: 1024px)').matches) {
+      handleLeftToolbarOpenAdd();
+    } else {
+      handleOpenCatalog();
+    }
+  }, [handleLeftToolbarOpenAdd, handleOpenCatalog]);
+
 
   // Technical Export: SVG vector file of stage layout
   const handleExportStageSvg = useCallback(() => {
@@ -2716,7 +2746,7 @@ function AppWorkspace() {
   }
 
   return (
-    <div className="w-screen h-[100dvh] flex flex-col overflow-hidden select-none pl-[env(safe-area-inset-left,0px)] pr-[env(safe-area-inset-right,0px)] pt-[env(safe-area-inset-top,0px)] pb-[env(safe-area-inset-bottom,0px)] relative transition-colors bg-[var(--sc-bg)] text-[var(--sc-text)]">
+    <div className="sc-editor-frame w-screen h-[100dvh] flex flex-col overflow-hidden select-none pl-[env(safe-area-inset-left,0px)] pr-[env(safe-area-inset-right,0px)] pt-[env(safe-area-inset-top,0px)] pb-[env(safe-area-inset-bottom,0px)] relative transition-colors bg-[var(--sc-bg)] text-[var(--sc-text)]">
       {/* 1. COMPACT STUDIO TOP HEADER (48px) */}
       <AppHeader
         project={project}
@@ -2765,6 +2795,24 @@ function AppWorkspace() {
         }}
       />
 
+      {!isFocusMode && (
+        <WorkspaceActionBar
+          scenes={project.scenes}
+          sceneId={currentSceneId}
+          sceneDiff={sceneDiff}
+          isChangeover={workspaceMode === 'changeover'}
+          isInspectorOpen={isCompactWorkspace ? isBottomSheetOpen && bottomSheetTab === 'inspector' : isDesktopInspectorOpen}
+          onSelectScene={handleSelectScene}
+          onCreateScene={handleCreateScene}
+          onAdd={handleWorkbarAdd}
+          onInspector={handleWorkbarInspector}
+          onFit={handleFitScreen}
+          onPassport={handleOpenScenePassport}
+          onRider={handleOpenTechnicalRider}
+          onSchedule={handleOpenSchedule}
+        />
+      )}
+
       {/* 2. WORKSPACE SHELL (ToolRail 46px | StageCanvas | Resizable Inspector 280-460px) */}
       <div className="flex-1 w-full min-h-0 relative overflow-hidden flex flex-row transition-colors bg-[var(--sc-canvas)]">
         {/* Left ToolRail (46px compact rail, hidden in Focus mode unless edge-peeked) */}
@@ -2805,7 +2853,7 @@ function AppWorkspace() {
         )}
 
         {/* Central Stage Canvas (Occupies all remaining available viewport area) */}
-        <main className="flex-1 h-full relative overflow-hidden flex flex-col min-w-0 transition-colors bg-[var(--sc-canvas)]">
+        <main aria-label="Полотно сцени" className="sc-viewport flex-1 h-full relative overflow-hidden flex flex-col min-w-0 transition-colors bg-[var(--sc-canvas)]">
           <div className="flex-1 w-full h-full relative overflow-hidden">
             {/* Quick Add Catalog Popover (Unified "Додати" workflow) */}
             {isQuickAddOpen && (
