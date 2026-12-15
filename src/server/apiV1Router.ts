@@ -6,7 +6,6 @@ import { DEFAULT_STAGECRAFT_SETTINGS, mergeSettingsWithDefaults } from '../types
 import { computeStageSafetyReport } from '../utils/PhysicsSafetyEngine';
 import {
   applySecurityHeaders,
-  createBearerAuthMiddleware,
   createRateLimiter,
   isValidProjectId,
 } from './securityMiddleware';
@@ -16,7 +15,6 @@ export const CURRENT_API_SCHEMA_VERSION = 1;
 export interface ApiV1RouterOptions {
   storageFilePath?: string;
   initialProjects?: ProductionProject[];
-  apiToken?: string;
   rateLimitMax?: number;
   rateLimitWindowMs?: number;
 }
@@ -59,13 +57,9 @@ export function createApiV1Router(options: ApiV1RouterOptions = {}): Router {
     maxRequests: options.rateLimitMax ?? 180,
     keyPrefix: 'apiv1',
   });
-  const bearerAuth = createBearerAuthMiddleware(
-    () => options.apiToken ?? process.env.STAGECRAFT_API_TOKEN
-  );
 
   router.use(applySecurityHeaders);
   router.use(rateLimiter);
-  router.use(bearerAuth);
 
   async function ensureLoaded(): Promise<void> {
     if (loadedFromDisk || !storageFilePath) {
