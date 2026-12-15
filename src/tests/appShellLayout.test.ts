@@ -10,6 +10,12 @@ import {
   MAX_INSPECTOR_WIDTH,
   DEFAULT_INSPECTOR_WIDTH,
   MIN_CANVAS_WIDTH,
+  MOBILE_BREAKPOINT,
+  MOBILE_HEADER_HEIGHT,
+  MOBILE_DOCK_HEIGHT,
+  MOBILE_SCENE_STRIP_HEIGHT,
+  MOBILE_SAFE_BOTTOM,
+  TOUCH_TARGET_MIN,
   computeAvailableCanvasBounds,
   loadWorkspaceLayoutPreferences,
   saveWorkspaceLayoutPreferences,
@@ -34,6 +40,12 @@ function runAppShellLayoutTests() {
   assert.equal(MIN_INSPECTOR_WIDTH, 300);
   assert.equal(MAX_INSPECTOR_WIDTH, 480);
   assert.equal(DEFAULT_INSPECTOR_WIDTH, 340);
+  assert.equal(MOBILE_BREAKPOINT, 768);
+  assert.equal(MOBILE_HEADER_HEIGHT, 48);
+  assert.equal(MOBILE_DOCK_HEIGHT, 64);
+  assert.equal(MOBILE_SCENE_STRIP_HEIGHT, 44);
+  assert.equal(MOBILE_SAFE_BOTTOM, 12);
+  assert.equal(TOUCH_TARGET_MIN, 44);
 
   // 2. Canvas dominance & zero overflow across all 6 target viewports
   const viewports: Array<{ name: string; width: number; height: number; isDesktop: boolean }> = [
@@ -107,6 +119,17 @@ function runAppShellLayoutTests() {
   assert.equal(laptopDefault.canvasWidth, 1366 - 68); // 1298px
   assert.ok(laptopDefault.canvasAreaRatio > 0.75, '1366x768 default layout canvas share > 75%');
 
+  const mobileBounds = computeAvailableCanvasBounds(390, 844, openPrefs);
+  assert.equal(mobileBounds.isMobile, true);
+  assert.equal(mobileBounds.headerH, MOBILE_HEADER_HEIGHT);
+  assert.equal(mobileBounds.timelineH, MOBILE_SCENE_STRIP_HEIGHT);
+  assert.equal(mobileBounds.statusH, 0);
+  assert.equal(mobileBounds.dockReserve, MOBILE_DOCK_HEIGHT + MOBILE_SAFE_BOTTOM);
+  assert.equal(mobileBounds.canvasHeight, 844 - 48 - 44 - 76);
+  const tabletBounds = computeAvailableCanvasBounds(768, 1024, openPrefs);
+  assert.equal(tabletBounds.isMobile, false, '768px is outside mobile breakpoint');
+  assert.equal(tabletBounds.dockReserve, 0);
+
   // 3. Persistence round-trip for workspaceMode & isTimelineCollapsed
   const store = new Map<string, string>();
   (globalThis as unknown as { localStorage: Storage }).localStorage = {
@@ -165,6 +188,15 @@ function runAppShellLayoutTests() {
     path.resolve(process.cwd(), 'src/components/StageCanvas.tsx'),
     'utf8'
   );
+  const mobileSafetySrc = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/components/MobileSafetyIndicator.tsx'),
+    'utf8'
+  );
+  assert.ok(
+    stageCanvasSrc.includes("touchStateRef.current.mode === 'group_transform'") &&
+      stageCanvasSrc.includes('setDraggingTarget(null)'),
+    'two-finger touch cancels active object/group drag before pinch'
+  );
 
   // PropertyInspector only exposes 4 contextual tabs: object/group/scene, layers, library, history
   assert.ok(inspectorSrc.includes("{ id: 'layers', label: 'Шари' }"));
@@ -207,8 +239,12 @@ function runAppShellLayoutTests() {
 
   // 6. Stage 5 & 6 guards: Mobile critical safety indicator & Timeline pointer DnD helpers
   assert.ok(
-    stageCanvasSrc.includes('id="canvas-mobile-safety-alert"'),
-    'StageCanvas must expose mobile critical safety alert indicator when StatusBar is hidden'
+    mobileSafetySrc.includes('id="canvas-mobile-safety-alert"'),
+    'MobileSafetyIndicator must expose a persistent safety control when StatusBar is hidden'
+  );
+  assert.ok(
+    stageCanvasSrc.includes('!isMobile && mobileCriticalAlertCount > 0'),
+    'StageCanvas legacy safety control stays hidden when the App mobile safety indicator is active'
   );
   assert.ok(
     stageCanvasSrc.includes('handleContainerPointerDown'),
