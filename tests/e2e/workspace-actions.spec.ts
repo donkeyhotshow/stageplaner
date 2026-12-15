@@ -15,14 +15,14 @@ test.beforeEach(async ({ page }) => {
     }));
   }, project);
   await page.goto('/');
-  await expect(page.getByRole('main', { name: 'Полотно сцени' })).toBeVisible();
+  await expect(page.locator('[data-stage-touch-surface]')).toBeVisible();
 });
 
 test.describe('responsive touch workspace', () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
 
   test('uses compact controls on phones and iPad portrait, desktop controls in landscape', async ({ page }) => {
-    const main = page.getByRole('main', { name: 'Полотно сцени' });
+    const main = page.locator('[data-stage-touch-surface]');
     const dock = page.getByRole('navigation', { name: 'Інструменти сцени' });
     const safety = page.locator('#canvas-mobile-safety-alert');
     const zoom = page.locator('#canvas-top-zoom-pill');
