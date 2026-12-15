@@ -163,13 +163,14 @@ export function BottomSheetDrawer({
   const [isDragging, setIsDragging] = useState<boolean>(false);
 
   const handleTouchStart = (e: React.TouchEvent) => {
+    if (e.touches.length !== 1 || (e.target as Element).closest('button')) return;
     dragStartYRef.current = e.touches[0].clientY;
     dragCurrentYRef.current = e.touches[0].clientY;
     setIsDragging(true);
   };
 
   const handleTouchMove = (e: React.TouchEvent) => {
-    if (dragStartYRef.current === null) return;
+    if (dragStartYRef.current === null || e.touches.length !== 1) return;
     const currentY = e.touches[0].clientY;
     dragCurrentYRef.current = currentY;
     setDragOffset(currentY - dragStartYRef.current);
@@ -200,6 +201,10 @@ export function BottomSheetDrawer({
         }
       }
     }
+    cancelHandleDrag();
+  };
+
+  const cancelHandleDrag = () => {
     dragStartYRef.current = null;
     dragCurrentYRef.current = null;
     setDragOffset(0);
@@ -347,17 +352,9 @@ export function BottomSheetDrawer({
   // ==========================================
   // 2. PORTRAIT MODE: BOTTOM SHEET DRAWER
   // ==========================================
-  const getHeightStyle = () => {
-    if (isNarrowScreen) {
-      if (snap === 'mini') return '96px';
-      return activeTab === 'inspector' ? '46vh' : '48vh';
-    }
-    if (snap === 'mini') return '120px';
-    if (snap === 'medium') return '50vh';
-    return '85vh';
-  };
-
-  const heightStyle = getHeightStyle();
+  const heightStyle = snap === 'mini'
+    ? (isNarrowScreen ? 'calc(108px + env(safe-area-inset-bottom, 0px))' : 'calc(120px + env(safe-area-inset-bottom, 0px))')
+    : snap === 'medium' ? '48dvh' : '85dvh';
 
   return (
     <div
@@ -377,10 +374,10 @@ export function BottomSheetDrawer({
       )}
 
       <div
-        className="relative z-10 w-full rounded-t-[16px] border-t border-[var(--sc-border)] bg-[var(--sc-surface)] text-[var(--sc-text)] shadow-[0_-8px_28px_rgba(0,0,0,0.22)] flex flex-col overflow-hidden safe-bottom safe-left safe-right pointer-events-auto transition-colors"
+        className="sc-portrait-sheet relative z-10 w-full rounded-t-[16px] border-t border-[var(--sc-border)] bg-[var(--sc-surface)] text-[var(--sc-text)] shadow-[0_-8px_28px_rgba(0,0,0,0.22)] flex flex-col overflow-hidden safe-bottom safe-left safe-right pointer-events-auto transition-colors"
         style={{
           height: heightStyle,
-          maxHeight: '90vh',
+          maxHeight: '90dvh',
           transform: isDragging
             ? `translateY(${Math.max(-40, Math.min(100, dragOffset))}px)`
             : undefined,
@@ -396,15 +393,11 @@ export function BottomSheetDrawer({
           onTouchStart={handleTouchStart}
           onTouchMove={handleTouchMove}
           onTouchEnd={handleTouchEnd}
-          onClick={() => {
-            if (snap === 'mini') setSnap('medium');
-            else if (snap === 'medium') setSnap('full');
-            else setSnap('medium');
-          }}
+          onTouchCancel={cancelHandleDrag}
         >
           <div className="flex items-center gap-1">
             {(['mini', 'medium', 'full'] as const).map((pt) => {
-              const label = pt === 'mini' ? 'Міні' : pt === 'medium' ? '50%' : 'Весь';
+              const label = pt === 'mini' ? 'Згорнути' : pt === 'medium' ? 'Пів екрана' : 'Повністю';
               const active = snap === pt;
               return (
                 <button
@@ -414,7 +407,8 @@ export function BottomSheetDrawer({
                     e.stopPropagation();
                     setSnap(pt);
                   }}
-                  className={`min-h-[36px] px-3 py-1 rounded-[6px] text-[12px] font-semibold transition-colors cursor-pointer ${
+                  aria-pressed={active}
+                  className={`min-h-[44px] px-2 sm:px-3 py-1 rounded-[6px] text-[12px] font-semibold transition-colors cursor-pointer ${
                     active
                       ? 'bg-[var(--sc-accent-solid)] text-[var(--sc-accent-contrast)]'
                       : 'text-[var(--sc-text-muted)] hover:text-[var(--sc-text)] hover:bg-[var(--sc-elevated)]'
@@ -426,7 +420,7 @@ export function BottomSheetDrawer({
             })}
           </div>
 
-          <div className="w-10 h-1 rounded-full bg-[var(--sc-border)]" />
+          <div aria-hidden="true" className="hidden min-[375px]:block w-9 h-1 rounded-full bg-[var(--sc-border)]" />
 
           <button
             type="button"

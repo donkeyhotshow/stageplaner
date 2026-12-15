@@ -60,9 +60,9 @@ export function ChangeoverScheduleModal({
         notes: scene.crewNotes || scene.directorNotes || '—',
         groupedDiff,
         rawDiff,
-        estTimeSec: scene.durationSec
+        estTimeSec: scene.changeoverDurationSec ?? (scene.durationSec
           ? Math.min(60, Math.max(10, Math.round(scene.durationSec * 0.15)))
-          : 15,
+          : 15),
       };
     });
   }, [project.scenes, catalogMap]);

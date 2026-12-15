@@ -1,4 +1,4 @@
-import React, { useState, useRef, useMemo, memo } from 'react';
+import React, { useState, useRef, useMemo, useEffect, memo } from 'react';
 import { StageScene, SceneDifference } from '../types';
 import {
   ChevronDown,
@@ -41,7 +41,10 @@ export const QuickSceneSwitcher = memo(function QuickSceneSwitcher({
   useEscapeLayer(
     isOpen,
     ESCAPE_PRIORITY.POPOVER,
-    () => setIsOpen(false),
+    () => {
+      setIsOpen(false);
+      triggerRef.current?.focus();
+    },
     'quick-scene-switcher-popover'
   );
 
@@ -55,6 +58,30 @@ export const QuickSceneSwitcher = memo(function QuickSceneSwitcher({
         (s.directorNotes && s.directorNotes.toLowerCase().includes(query))
     );
   }, [scenes, searchQuery]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const panel = popoverRef.current;
+    const initial = panel?.querySelector<HTMLElement>('input') ??
+      panel?.querySelector<HTMLElement>('[aria-selected="true"]') ??
+      panel?.querySelector<HTMLElement>('[role="option"]');
+    initial?.focus();
+  }, [isOpen]);
+
+  const moveOptionFocus = (event: React.KeyboardEvent) => {
+    if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
+    // Home and End remain ordinary editing keys when searching.
+    if (event.target instanceof HTMLInputElement && ['Home', 'End'].includes(event.key)) return;
+    const options = Array.from(popoverRef.current?.querySelectorAll<HTMLElement>('[role="option"]') ?? []);
+    if (!options.length) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const current = options.indexOf(document.activeElement as HTMLElement);
+    const next = event.key === 'Home' ? 0 : event.key === 'End' ? options.length - 1 :
+      event.key === 'ArrowDown' ? Math.min(options.length - 1, current + 1) :
+      current < 0 ? options.length - 1 : Math.max(0, current - 1);
+    options[next]?.focus();
+  };
 
   return (
     <div className={`relative inline-block ${className}`}>
@@ -100,7 +127,10 @@ export const QuickSceneSwitcher = memo(function QuickSceneSwitcher({
         <>
           <div
             className="fixed inset-0 z-40"
-            onClick={() => setIsOpen(false)}
+            onClick={() => {
+              setIsOpen(false);
+              triggerRef.current?.focus();
+            }}
             aria-hidden="true"
           />
 
@@ -108,6 +138,7 @@ export const QuickSceneSwitcher = memo(function QuickSceneSwitcher({
             ref={popoverRef}
             className="absolute left-0 sm:left-1/2 sm:-translate-x-1/2 top-full mt-2 w-[350px] sm:w-[400px] max-w-[94vw] rounded-[8px] border border-[var(--sc-border)] bg-[var(--sc-surface)] text-[var(--sc-text)] shadow-[0_10px_28px_rgba(0,0,0,0.22)] p-3 z-50 select-none"
             role="listbox"
+            onKeyDown={moveOptionFocus}
             aria-label="Список картин вистави"
           >
             {/* Popover Header */}
@@ -167,6 +198,7 @@ export const QuickSceneSwitcher = memo(function QuickSceneSwitcher({
                         onSelectScene(scene.id);
                         triggerHaptic(10);
                         setIsOpen(false);
+                        triggerRef.current?.focus();
                       }}
                       className={`w-full min-h-[48px] px-3 py-2 rounded-[6px] flex items-center justify-between gap-2.5 text-left transition-colors cursor-pointer border ${
                         isSelected

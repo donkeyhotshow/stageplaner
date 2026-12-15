@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback, memo } from 'react';
 import {
+  ActorPlacement, ActorProfile, Point,
   StageDimensions,
   StagePlacement,
   SceneryItem,
@@ -65,6 +66,7 @@ import { useCanvasViewport, StageCanvasZoomController } from '../hooks/canvas/us
 import { useMarqueeSelection } from '../hooks/canvas/useMarqueeSelection';
 import { useRulerTool } from '../hooks/canvas/useRulerTool';
 import { useCanvasDragAndTransform } from '../hooks/canvas/useCanvasDragAndTransform';
+import { StageActorsSvg } from './canvas/StageActorsSvg';
 import { StageBlueprintSvg } from './canvas/StageBlueprintSvg';
 import { StageDiffOverlaySvg } from './canvas/StageDiffOverlaySvg';
 import { StageSceneryLayerSvg } from './canvas/StageSceneryLayerSvg';
@@ -87,6 +89,14 @@ export type { StageCanvasZoomController };
 
 interface StageCanvasProps {
   dimensions: StageDimensions;
+  actorPlacements?: ActorPlacement[];
+  actorsRoster?: ActorProfile[];
+  blockingMode?: boolean;
+  readOnlyScenery?: boolean;
+  selectedActorId?: string;
+  actorSceneId?: string;
+  onPlaceActor?: (id: string, point: Point) => void;
+  onSelectActor?: (id: string) => void;
   sceneryPlacements: StagePlacement[];
   catalog: SceneryItem[];
   selectedId: string | null;
@@ -159,6 +169,7 @@ interface StageCanvasProps {
 
 export const StageCanvas = memo(function StageCanvas({
   dimensions,
+  actorPlacements, actorsRoster, blockingMode = false, readOnlyScenery = false, actorSceneId, selectedActorId = "", onPlaceActor, onSelectActor,
   sceneryPlacements,
   catalog,
   selectedId,
@@ -678,8 +689,10 @@ export const StageCanvas = memo(function StageCanvas({
     ]
   );
 
+  const blockingPress = useRef<Point | null>(null);
   const handleMouseDown = (e: React.MouseEvent) => {
     if (activePenIdRef.current !== null) return;
+    blockingPress.current = blockingMode && e.button === 0 && !e.altKey ? { x: e.clientX, y: e.clientY } : null;
     if (contextMenuTarget) setContextMenuTarget(null);
     const targetEl = e.target as HTMLElement;
     if (e.button === 1 || e.altKey || isHandPanMode) {
@@ -1045,7 +1058,8 @@ export const StageCanvas = memo(function StageCanvas({
 
   // Touch handlers
   const handleTouchStart = (e: React.TouchEvent) => {
-    if (activePenIdRef.current !== null) return;
+    const target = e.target as Element;
+    if (activePenIdRef.current !== null || !target.closest('[data-stage-touch-surface]') || target.closest('[data-stage-touch-control]')) return;
     const hasStylusTouch = Array.from(e.touches).some(
       (t) => (t as Touch & { touchType?: string }).touchType === 'stylus'
     );
@@ -1057,6 +1071,14 @@ export const StageCanvas = memo(function StageCanvas({
         clearTimeout(touchStateRef.current.longPressTimer);
         touchStateRef.current.longPressTimer = null;
       }
+      if (touchStateRef.current.mode === 'drag') {
+        setDraggingTarget(null);
+        setSmartGuides([]);
+        onInteractionEnd?.();
+      }
+      if (touchStateRef.current.mode === 'marquee') finishMarqueeSession();
+      if (touchStateRef.current.mode === 'group_transform') finishGroupTransform();
+      lastCanvasTapRef.current = 0;
       const t1 = e.touches[0];
       const t2 = e.touches[1];
       touchStateRef.current = {
@@ -1072,6 +1094,12 @@ export const StageCanvas = memo(function StageCanvas({
 
     if (e.touches.length === 1) {
       const t = e.touches[0];
+      if (isHandPanMode) {
+        touchStateRef.current = {
+          mode: 'pan', startClientPos: { x: t.clientX, y: t.clientY }, initialPan: { ...pan },
+        };
+        return;
+      }
       const el = document.elementFromPoint(t.clientX, t.clientY);
       const placementG = el?.closest('[data-placement-id]') as HTMLElement | null;
       let placementId = placementG?.getAttribute('data-placement-id');
@@ -1165,15 +1193,6 @@ export const StageCanvas = memo(function StageCanvas({
           hasMoved: false,
         };
       } else {
-        const now = Date.now();
-        if (lastCanvasTapRef.current && now - lastCanvasTapRef.current < 320) {
-          handleFitToScreen();
-          triggerHaptic(14);
-          lastCanvasTapRef.current = 0;
-          return;
-        }
-        lastCanvasTapRef.current = now;
-
         const emptyCanvasTimer = setTimeout(() => {
           if (
             touchStateRef.current.hasMoved ||
@@ -1221,13 +1240,18 @@ export const StageCanvas = memo(function StageCanvas({
         touchStateRef.current.initialScale &&
         touchStateRef.current.initialPan
       ) {
-        const factor = dist / touchStateRef.current.initialDistance;
-        setScale(
-          Math.min(90, Math.max(16, Math.round(touchStateRef.current.initialScale * factor)))
-        );
+        const { initialScale, initialPan, startClientPos } = touchStateRef.current;
+        const nextScale = Math.min(90, Math.max(16, initialScale * dist / touchStateRef.current.initialDistance));
+        const rect = containerRef.current?.getBoundingClientRect();
+        if (!rect) return;
+        // Keep the drawing point between the fingers stationary as the scale changes.
+        const centerX = rect.left + rect.width / 2;
+        const centerY = rect.top + rect.height / 2;
+        const ratio = nextScale / initialScale;
+        setScale(nextScale);
         setPan({
-          x: touchStateRef.current.initialPan.x + (midX - touchStateRef.current.startClientPos.x),
-          y: touchStateRef.current.initialPan.y + (midY - touchStateRef.current.startClientPos.y),
+          x: midX - centerX - (startClientPos.x - centerX - initialPan.x) * ratio,
+          y: midY - centerY - (startClientPos.y - centerY - initialPan.y) * ratio,
         });
       }
       return;
@@ -1256,10 +1280,11 @@ export const StageCanvas = memo(function StageCanvas({
 
         if (touchStateRef.current.mode !== 'drag') {
           touchStateRef.current.mode = 'drag';
+          if (!touchStateRef.current.allStartPositions) onSelect(touchStateRef.current.targetId);
           onInteractionStart?.();
           setDraggingTarget({
             id: touchStateRef.current.targetId,
-            startMouse: { x: t.clientX, y: t.clientY },
+            startMouse: { ...touchStateRef.current.startClientPos },
             startItemPos: { ...touchStateRef.current.startItemPos },
             allStartPositions: touchStateRef.current.allStartPositions,
           });
@@ -1284,7 +1309,18 @@ export const StageCanvas = memo(function StageCanvas({
     }
   };
 
-  const handleTouchEnd = () => {
+  const handleTouchEnd = (event: React.TouchEvent) => {
+    if (touchStateRef.current.mode === 'none') return;
+    const cancelled = event.type === 'touchcancel';
+    if (!cancelled && event.touches.length > 0) {
+      if (touchStateRef.current.mode === 'pinch' && event.touches.length === 1) {
+        const t = event.touches[0];
+        touchStateRef.current = {
+          mode: 'pan', startClientPos: { x: t.clientX, y: t.clientY }, initialPan: { ...pan }, hasMoved: true,
+        };
+      }
+      return;
+    }
     if (touchStateRef.current.longPressTimer) {
       clearTimeout(touchStateRef.current.longPressTimer);
       touchStateRef.current.longPressTimer = null;
@@ -1310,16 +1346,22 @@ export const StageCanvas = memo(function StageCanvas({
     }
 
     const wasDragging = touchStateRef.current.mode === 'drag';
-    if (!touchStateRef.current.hasMoved) {
+    if (!cancelled && !touchStateRef.current.hasMoved) {
       if (touchStateRef.current.targetId) {
-        if (selectedId === touchStateRef.current.targetId) {
-          onOpenProperties?.();
+        lastCanvasTapRef.current = 0;
+        onSelect(touchStateRef.current.targetId);
+      } else if (touchStateRef.current.mode === 'pan' && !isHandPanMode) {
+        const now = Date.now();
+        if (now - lastCanvasTapRef.current < 320) {
+          lastCanvasTapRef.current = 0;
+          handleFitToScreen();
         } else {
-          onSelect(touchStateRef.current.targetId);
+          lastCanvasTapRef.current = now;
+          onSelect(null);
         }
-      } else if (touchStateRef.current.mode === 'pan') {
-        onSelect(null);
       }
+    } else {
+      lastCanvasTapRef.current = 0;
     }
 
     if (wasDragging || draggingTarget) {
@@ -1385,6 +1427,7 @@ export const StageCanvas = memo(function StageCanvas({
   return (
     <div
       ref={containerRef}
+      data-stage-layout-only={readOnlyScenery || undefined}
       onMouseDown={handleMouseDown}
       onMouseMove={handleMouseMove}
       onMouseUp={releaseAllInteractions}
@@ -1394,7 +1437,7 @@ export const StageCanvas = memo(function StageCanvas({
       onPointerCancel={handleContainerPointerUp}
       onWheel={handleWheel}
       onDragOver={handleDragOver}
-      onDrop={handleDrop}
+      onDrop={readOnlyScenery ? e => e.preventDefault() : handleDrop}
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
@@ -1549,7 +1592,7 @@ export const StageCanvas = memo(function StageCanvas({
       {/* FLOATING TOP-LEFT ZOOM STRIP (Mobile < 768px only; Tablet/Desktop uses StatusBar) */}
       <div
         id="canvas-top-zoom-pill"
-        className="md:hidden absolute top-3 left-3 z-20 flex items-center gap-0.5 p-1 border rounded-[6px] shadow-xs text-xs max-w-[calc(100%-24px)] overflow-x-auto no-scrollbar bg-[var(--sc-surface)] border-[var(--sc-border)] text-[var(--sc-text)]"
+        className="sc-touch-zoom md:hidden absolute top-3 left-3 z-20 flex items-center gap-0.5 p-1 border rounded-[6px] shadow-xs text-xs max-w-[calc(100%-24px)] overflow-x-auto no-scrollbar bg-[var(--sc-surface)] border-[var(--sc-border)] text-[var(--sc-text)]"
       >
         <button
           type="button"
@@ -1607,6 +1650,20 @@ export const StageCanvas = memo(function StageCanvas({
         >
           <Maximize2 className="w-4 h-4" />
         </button>
+        <button
+          type="button"
+          id="canvas-sticky-hand"
+          onClick={() => {
+            setIsRulerActive(false);
+            onToolModeChange?.(isHandPanMode ? 'select' : 'pan');
+          }}
+          className="w-11 h-11 rounded-[6px] flex items-center justify-center text-[var(--sc-text-muted)] aria-pressed:bg-[var(--sc-accent-tint)] aria-pressed:text-[var(--sc-accent-text)]"
+          aria-pressed={isHandPanMode}
+          aria-label="Рука: переміщення плану"
+          title="Переміщувати план, а не об’єкти"
+        >
+          <Hand className="w-4 h-4" />
+        </button>
       </div>
 
       {/* CONTEXTUAL SELECTION BAR */}
@@ -1616,7 +1673,7 @@ export const StageCanvas = memo(function StageCanvas({
             id="canvas-selection-action-bar"
             className={`absolute left-1/2 -translate-x-1/2 z-25 flex items-center gap-1 p-1 rounded-[8px] border border-[var(--sc-border)] bg-[var(--sc-surface)] text-[var(--sc-text)] shadow-[0_8px_24px_rgba(0,0,0,0.22)] transition-all duration-150 select-none max-w-[calc(100%-20px)] sm:max-w-[92vw] ${
               selectionBarDock === 'top'
-                ? 'top-14 md:top-3.5'
+                ? 'top-[70px] md:top-3.5'
                 : 'bottom-[calc(env(safe-area-inset-bottom,0px)+12px)] sm:bottom-4'
             }`}
           >
@@ -2256,6 +2313,7 @@ export const StageCanvas = memo(function StageCanvas({
               <button
                 type="button"
                 id="canvas-dock-btn-move"
+                aria-pressed={isHandPanMode}
                 onClick={() => {
                   setIsRulerActive(false);
                   onToolModeChange?.('pan');
@@ -2346,21 +2404,34 @@ export const StageCanvas = memo(function StageCanvas({
 
       {/* MAIN SVG CANVAS */}
       <svg
+        data-stage-touch-surface
         width="100%"
         height="100%"
-        className="w-full h-full"
+        className={`w-full h-full ${readOnlyScenery ? "sc-blocking" : ""}`}
         onDoubleClick={() => {
           handleFitToScreen();
           triggerHaptic(14);
         }}
         onContextMenu={(e) => {
           const targetEl = e.target as HTMLElement | null;
+          if (readOnlyScenery) { e.preventDefault(); return; }
           if (targetEl?.closest?.('[data-placement-id]')) return;
           e.preventDefault();
           setContextMenuTarget({ kind: 'canvas', screenX: e.clientX, screenY: e.clientY });
           triggerHaptic(10);
         }}
-        onClick={(e) => handleRulerCanvasClick(e.clientX, e.clientY)}
+        onClick={(e) => {
+          if (blockingMode && !isHandPanMode && !isRulerActive) {
+            if (e.altKey || (blockingPress.current &&
+                Math.hypot(e.clientX - blockingPress.current.x, e.clientY - blockingPress.current.y) > 5)) return;
+            const point = clientToMeters(e.clientX, e.clientY);
+            if (selectedActorId && Math.abs(point.x) <= dimensions.width / 2 &&
+                point.y >= -(dimensions.apronDepth || 0) && point.y <= dimensions.depth)
+              onPlaceActor?.(selectedActorId, point);
+            return;
+          }
+          handleRulerCanvasClick(e.clientX, e.clientY);
+        }}
       >
         <ScenerySymbolsDefs />
 
@@ -2448,6 +2519,12 @@ export const StageCanvas = memo(function StageCanvas({
             onPlacementContextMenu={handlePlacementContextMenu}
             onUnlockClick={handleUnlockBadgeClick}
           />
+
+          {actorPlacements?.length && actorsRoster?.length ? <StageActorsSvg key={actorSceneId}
+            actors={actorPlacements} roster={actorsRoster} selected={selectedActorId}
+            interactive={blockingMode && !isHandPanMode && !isRulerActive}
+            toSvgX={toSvgX} toSvgY={toSvgY} toMeters={clientToMeters}
+            onMove={onPlaceActor} onSelect={onSelectActor} /> : null}
 
           <SelectionGizmoSvg
             multiSelectionBounds={multiSelectionBounds}

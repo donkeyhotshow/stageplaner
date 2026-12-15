@@ -7,7 +7,7 @@ import {
   LayerVisibility,
   EasingType,
   UserProfile,
-  StageDimensions,
+  StageDimensions, Point,
 } from './types';
 import { INITIAL_PRODUCTION, STANDARD_CATALOG } from './data/defaultCatalog';
 import { 
@@ -42,6 +42,10 @@ import { TimelineCueManager } from './components/TimelineCueManager';
 import { QuickSceneSwitcher } from './components/QuickSceneSwitcher';
 import { AppHeader } from './components/AppHeader';
 import { StatusBar } from './components/StatusBar';
+import { WorkspaceActionBar } from './components/WorkspaceActionBar';
+import { PlayWorkspaceBar, type PlayStep } from './components/PlayWorkspaceBar';
+import { createPlayProject, makeActor } from './utils/playProject';
+const PlayImportDialog = React.lazy(() => import('./components/PlayImportDialog').then(m => ({ default: m.PlayImportDialog })));
 import { 
   normalizeProjectMasterScenery, 
   composeScenePlacements, 
@@ -223,9 +227,16 @@ function AppWorkspace() {
     return normalizeProjectMasterScenery(INITIAL_PRODUCTION);
   });
 
+  const [playImportOpen, setPlayImportOpen] = useState(false);
+  const [guidedOverride, setGuidedOverride] = useState<boolean | null>(null);
+  const [playStep, setPlayStep] = useState<PlayStep>('play');
+  const [selectedActorId, setSelectedActorId] = useState('');
+  const guided = guidedOverride ?? project.id.startsWith('play-');
+  const actorId = project.actorsRoster?.some(a => a.id === selectedActorId) ? selectedActorId : '';
+
   // Current Scene selection (defaults to Scene 4 for instant demonstration of Scene 4 -> Scene 5 transition)
   const [currentSceneId, setCurrentSceneId] = useState<string>(() => {
-    return project.scenes[3]?.id || project.scenes[0]?.id || 'scene-1';
+    return (!project.id.startsWith('play-') ? project.scenes[3]?.id : undefined) || project.scenes[0]?.id || 'scene-1';
   });
 
   // Active Stage State with 10-step Undo/Redo history stack via useHistory hook
@@ -859,7 +870,7 @@ function AppWorkspace() {
       return;
     }
 
-    const durationMs = (currentScene.durationSec || 10) * 1000;
+    const durationMs = (nextScene.changeoverDurationSec || currentScene.durationSec || 10) * 1000;
 
     const animate = (time: number) => {
       if (lastTimeRef.current === null) {
@@ -889,8 +900,8 @@ function AppWorkspace() {
     };
   }, [isPlaying, currentScene, nextScene]);
 
-  // Interpolate stage scenery during playback scrubbing
-  useEffect(() => {
+  // Preview only: do not write interpolated positions into scene history.
+  const previewScenery = useMemo(() => {
     if (playbackProgress > 0 && playbackProgress < 1 && nextScene) {
       const activeEasing = currentScene?.easing || timelineEasing || 'ease-in-out';
       const t = applyEasing(playbackProgress, activeEasing);
@@ -932,9 +943,10 @@ function AppWorkspace() {
         }
       }
 
-      setActiveScenery(interpolatedScenery);
+      return interpolatedScenery;
     }
-  }, [playbackProgress, currentScene, nextScene, timelineEasing]);
+    return null;
+  }, [playbackProgress, currentScene, nextScene, timelineEasing, project.masterScenery]);
 
   // --- ACTIONS & MUTATIONS ---
 
@@ -1460,6 +1472,7 @@ function AppWorkspace() {
     });
 
     showSaveToast(`Об'єкт «${item.name}» додано`);
+    return newPlacement.instanceId;
   }, [
     catalogMap, 
     activeScenery, 
@@ -1967,7 +1980,7 @@ function AppWorkspace() {
   const handleLeftToolbarChange = selectToolbarTool;
 
   const handleLeftToolbarOpenAdd = useCallback(() => {
-    if (isMobile) {
+    if (!window.matchMedia('(min-width: 1024px)').matches) {
       handleOpenCatalog();
     } else {
       const nextOpen = !isQuickAddOpen;
@@ -1976,7 +1989,7 @@ function AppWorkspace() {
       }
       toggleQuickAdd();
     }
-  }, [isMobile, isQuickAddOpen, handleOpenCatalog, toggleQuickAdd, setIsDesktopInspectorOpen]);
+  }, [isQuickAddOpen, handleOpenCatalog, toggleQuickAdd, setIsDesktopInspectorOpen]);
 
   const handleLeftToolbarToggleRuler = useCallback(() => {
     setActiveTool((prev) => (prev === 'ruler' ? 'select' : 'ruler'));
@@ -1984,13 +1997,14 @@ function AppWorkspace() {
   }, [setActiveTool, setIsQuickAddOpen]);
 
   const handleCanvasOpenProperties = useCallback(() => {
-    setInspectorTab('object');
-    if (typeof window !== 'undefined' && window.innerWidth >= 1024 && window.innerWidth < 1200) {
-      setIsQuickAddOpen(false);
+    if (!window.matchMedia('(min-width: 1024px)').matches) {
+      handleOpenInspector();
+      return;
     }
+    setInspectorTab('object');
+    if (window.innerWidth < 1200) setIsQuickAddOpen(false);
     setIsDesktopInspectorOpen(true);
-    if (isMobile) handleOpenInspector();
-  }, [isMobile, handleOpenInspector, setInspectorTab, setIsDesktopInspectorOpen, setIsQuickAddOpen]);
+  }, [handleOpenInspector, setInspectorTab, setIsDesktopInspectorOpen, setIsQuickAddOpen]);
 
   const handleCanvasToolModeChange = useCallback(
     (mode: 'select' | 'marquee' | 'pan' | 'ruler') => {
@@ -2246,7 +2260,7 @@ function AppWorkspace() {
     [showSaveToast]
   );
 
-  const isAnyModalOpen = isUiContextModalOpen || Boolean(pendingRecovery);
+  const isAnyModalOpen = isUiContextModalOpen || playImportOpen || Boolean(pendingRecovery);
 
   const commandAvailabilityCtx: CommandAvailabilityContext = useMemo(() => {
     const selectedPlacements = activeScenery.filter((p) => selectedIds.includes(p.instanceId));
@@ -2500,6 +2514,9 @@ function AppWorkspace() {
         nextSceneId
       );
       lastLoadedSceneIdRef.current = nextSceneId;
+      setGuidedOverride(null);
+      setPlayStep('play');
+      setSelectedActorId('');
       setProject(normalized);
       setCurrentSceneId(nextSceneId);
       resetHistory(composed, true);
@@ -2635,7 +2652,116 @@ function AppWorkspace() {
     () => handleToggleProfile(profile === 'director' ? 'technician' : 'director'),
     [handleToggleProfile, profile]
   );
+  const [isCompactWorkspace, setIsCompactWorkspace] = useState(() =>
+    typeof window !== 'undefined' && !window.matchMedia('(min-width: 1024px)').matches
+  );
+  useEffect(() => {
+    const query = window.matchMedia('(min-width: 1024px)');
+    const sync = () => setIsCompactWorkspace(!query.matches);
+    query.addEventListener('change', sync);
+    sync();
+    return () => query.removeEventListener('change', sync);
+  }, []);
   const isMobileInspectorOpen = isMobile && isBottomSheetOpen && bottomSheetTab === 'inspector';
+  const handleWorkbarInspector = useCallback(() => {
+    if (window.matchMedia('(min-width: 1024px)').matches) {
+      handleToggleInspector();
+      return;
+    }
+    if (isBottomSheetOpen && bottomSheetTab === 'inspector') {
+      setIsBottomSheetOpen(false);
+    } else {
+      handleOpenInspector();
+    }
+  }, [bottomSheetTab, handleOpenInspector, handleToggleInspector, isBottomSheetOpen, setIsBottomSheetOpen]);
+  const handleWorkbarAdd = useCallback(() => {
+    if (window.matchMedia('(min-width: 1024px)').matches) {
+      handleLeftToolbarOpenAdd();
+    } else {
+      handleOpenCatalog();
+    }
+  }, [handleLeftToolbarOpenAdd, handleOpenCatalog]);
+
+
+  const choosePlayStep = (step: PlayStep) => {
+    setGuidedOverride(true);
+    setPlayStep(step);
+    setSelectedIds([]);
+    setActiveTool('select');
+    setIsPlaying(false);
+    setPlaybackProgress(0);
+    setIsQuickAddOpen(false);
+    setIsBottomSheetOpen(false);
+    setWorkspaceMode('stage');
+    setLayers(previous => ({ ...previous, showChanges: false, showOnlyChanges: false }));
+  };
+  const openNewGuidedProject = (next: ProductionProject, step: PlayStep) => {
+    // Keep the current production in the library before creating a separate workspace.
+    upsertProjectInLocalLibrary(project);
+    handleSwitchOrLoadProject(next, 'Створено виставу');
+    setPlayImportOpen(false);
+    choosePlayStep(step);
+    setIsDesktopInspectorOpen(false);
+  };
+  const startBlankProduction = (step: 'set' | 'blocking') =>
+    openNewGuidedProject(createPlayProject('', [{ title: 'Сцена 1', text: '', characters: [] }], []), step);
+  const canAdoptPrevious = Boolean(prevScene?.sceneryProps.length && currentScene && !currentScene.locked && !currentScene.sceneryProps.length);
+  const replaceGuidedLayout = (pieces: StagePlacement[]) => {
+    // Keep master scenery overrides and the existing history mechanism.
+    const master = composeScenePlacements(project.masterScenery ?? [], [], currentSceneId);
+    const composed = [...master, ...pieces];
+    recordHistory(composed);
+    setProject(previous => reconcileProjectWithComposedScene(previous, currentSceneId, composed));
+    setLayers(previous => ({ ...previous, scenery: true, furniture: true, sceneLayer: true }));
+  };
+  const adoptPrevious = () => {
+    if (!canAdoptPrevious || !prevScene) return;
+    replaceGuidedLayout(prevScene.sceneryProps.map(p => ({ ...p })));
+  };
+  const putSceneryKit = (kit: 'table' | 'platforms') => {
+    if (activeScenery.length || !currentScene || currentScene.locked) return;
+    const y = project.dimensions.depth * .44;
+    const rows: [string, number, number][] = kit === 'table'
+      ? [['sc-table', 0, y], ['sc-chair', -1.25, y], ['sc-chair', 1.25, y]]
+      : [['sc-platform-2x1', -1.15, y], ['sc-platform-2x1', 1.15, y]];
+    const pieces: StagePlacement[] = [];
+    for (const [elementId, x, y] of rows) {
+      const item = catalogMap.get(elementId);
+      if (!item || Math.abs(x) + item.width / 2 > project.dimensions.width / 2 || y + item.depth / 2 > project.dimensions.depth) {
+        showSaveToast('Набір не вміщається на планшеті');
+        return;
+      }
+      const safety = guardPlacementLimit(item, 0, pieces, catalogMap, project.dimensions, appSettings.physicsSafety);
+      if (!safety.allowed) { showSaveToast(safety.reason || 'Перевищено ліміт сцени'); return; }
+      pieces.push({ instanceId: crypto.randomUUID(), elementId, name: item.name,
+        x, y, z: 0, rotation: 0, scaleX: 1, scaleY: 1, opacity: 1, visible: true, zOrder: pieces.length + 1 });
+    }
+    replaceGuidedLayout(pieces);
+  };
+  const placeActor = (id: string, point: Point) => {
+    if (!project.actorsRoster?.some(actor => actor.id === id) || !currentScene || currentScene.locked) return;
+    if (!Number.isFinite(point.x) || !Number.isFinite(point.y)) return;
+    const {width, depth, apronDepth} = project.dimensions;
+    const round = (v: number) => Math.round(v * 100) / 100;
+    const x = round(Math.max(-width / 2, Math.min(width / 2, point.x)));
+    const y = round(Math.max(-(apronDepth || 0), Math.min(depth, point.y)));
+    const existing = currentScene.actors.find(actor => actor.actorId === id);
+    const placement = existing ? {...existing, x, y, visible: true} :
+      { instanceId: crypto.randomUUID(), actorId: id, x, y, z: 0, rotation: 0, visible: true };
+    handleUpdateScene(currentSceneId, { actors: existing
+      ? currentScene.actors.map(actor => actor.instanceId === existing.instanceId ? placement : actor)
+      : [...currentScene.actors, placement] });
+  };
+  const addRole = (name: string) => {
+    const clean = name.trim().slice(0, 65);
+    if (!clean) return;
+    const roster = project.actorsRoster ?? [];
+    const existing = roster.find(actor => actor.name.toLocaleLowerCase('uk-UA') === clean.toLocaleLowerCase('uk-UA'));
+    if (existing) { setSelectedActorId(existing.id); return; }
+    const actor = makeActor(clean, roster.length);
+    setProject(previous => ({ ...previous, actorsRoster: [...(previous.actorsRoster ?? []), actor], updatedAt: new Date().toISOString() }));
+    setSelectedActorId(actor.id);
+  };
 
   // Technical Export: SVG vector file of stage layout
   const handleExportStageSvg = useCallback(() => {
@@ -2716,10 +2842,11 @@ function AppWorkspace() {
   }
 
   return (
-    <div className="w-screen h-[100dvh] flex flex-col overflow-hidden select-none pl-[env(safe-area-inset-left,0px)] pr-[env(safe-area-inset-right,0px)] pt-[env(safe-area-inset-top,0px)] pb-[env(safe-area-inset-bottom,0px)] relative transition-colors bg-[var(--sc-bg)] text-[var(--sc-text)]">
+    <div className="sc-editor-frame w-screen h-[100dvh] flex flex-col overflow-hidden select-none pl-[env(safe-area-inset-left,0px)] pr-[env(safe-area-inset-right,0px)] pt-[env(safe-area-inset-top,0px)] pb-[env(safe-area-inset-bottom,0px)] relative transition-colors bg-[var(--sc-bg)] text-[var(--sc-text)]">
       {/* 1. COMPACT STUDIO TOP HEADER (48px) */}
       <AppHeader
         project={project}
+        guided={guided}
         workspaceMode={workspaceMode}
         onChangeWorkspaceMode={handleChangeWorkspaceMode}
         profile={profile}
@@ -2740,7 +2867,7 @@ function AppWorkspace() {
         onToggleTimelineCollapsed={handleToggleTimelineCollapsed}
         onSwitchProject={(nextProj) => handleSwitchOrLoadProject(nextProj, 'Відкрито проєкт')}
         onRenameProject={handleRenameProject}
-        onOpenNewProductionWizard={handleOpenNewProductionWizard}
+        onOpenNewProductionWizard={guided ? () => setPlayImportOpen(true) : handleOpenNewProductionWizard}
         onImportProjectJson={(imported) => handleSwitchOrLoadProject(imported, 'Імпортовано проєкт')}
         onOpenResizeModal={handleCanvasOpenResize}
         onOpenTechnicalRider={handleOpenTechnicalRider}
@@ -2765,10 +2892,52 @@ function AppWorkspace() {
         }}
       />
 
+      {!isFocusMode && <PlayWorkspaceBar
+        step={playStep} setStep={choosePlayStep} advanced={!guided}
+        toggleAdvanced={() => guided ? setGuidedOverride(false) : choosePlayStep(playStep)}
+        scenes={project.scenes} scene={currentScene} nextScene={nextScene}
+        selectScene={handleSelectScene} openImport={() => setPlayImportOpen(true)}
+        startWithoutPlay={() => startBlankProduction('set')}
+        startWithBlocking={() => startBlankProduction('blocking')}
+        addScene={() => handleCreateScene(currentScene?.pictureId)}
+        renameScene={title => currentScene && handleUpdateScene(currentSceneId, { title })}
+        openCatalog={handleWorkbarAdd} fit={handleFitScreen}
+        adoptPrevious={adoptPrevious} canAdoptPrevious={canAdoptPrevious}
+        canUseKit={!activeScenery.length && !currentScene?.locked} applyKit={putSceneryKit}
+        playTransition={handleTogglePlay} playing={isPlaying}
+        previewChanges={Boolean(layers.showChanges)}
+        toggleChanges={() => setLayers(previous => ({ ...previous, showChanges: !previous.showChanges }))}
+        updateTransition={patch => nextScene && handleUpdateScene(nextScene.id, patch)}
+        setPerformer={name => setProject(previous => ({ ...previous, actorsRoster: previous.actorsRoster.map(actor =>
+          actor.id === actorId ? { ...actor, performerName: name.trim().slice(0, 100) } : actor),
+          updatedAt: new Date().toISOString() }))}
+        roster={project.actorsRoster ?? []} actorId={actorId} selectActor={setSelectedActorId}
+        addRole={addRole} actorPlaced={Boolean(currentScene?.actors.some(a => a.actorId === actorId))}
+        removeRolePlacement={() => currentScene && !currentScene.locked &&
+          handleUpdateScene(currentSceneId, { actors: currentScene.actors.filter(a => a.actorId !== actorId) })}
+      />}
+      {!isFocusMode && !guided && (
+        <WorkspaceActionBar
+          scenes={project.scenes}
+          sceneId={currentSceneId}
+          sceneDiff={sceneDiff}
+          isChangeover={workspaceMode === 'changeover'}
+          isInspectorOpen={isCompactWorkspace ? isBottomSheetOpen && bottomSheetTab === 'inspector' : isDesktopInspectorOpen}
+          onSelectScene={handleSelectScene}
+          onCreateScene={handleCreateScene}
+          onAdd={handleWorkbarAdd}
+          onInspector={handleWorkbarInspector}
+          onFit={handleFitScreen}
+          onPassport={handleOpenScenePassport}
+          onRider={handleOpenTechnicalRider}
+          onSchedule={handleOpenSchedule}
+        />
+      )}
+
       {/* 2. WORKSPACE SHELL (ToolRail 46px | StageCanvas | Resizable Inspector 280-460px) */}
       <div className="flex-1 w-full min-h-0 relative overflow-hidden flex flex-row transition-colors bg-[var(--sc-canvas)]">
         {/* Left ToolRail (46px compact rail, hidden in Focus mode unless edge-peeked) */}
-        {(!isFocusMode || isRailPeeked) && (
+        {(!guided || isFocusMode) && (!isFocusMode || isRailPeeked) && (
           <div
             onMouseEnter={() => {
               if (railPeekTimerRef.current) clearTimeout(railPeekTimerRef.current);
@@ -2805,7 +2974,7 @@ function AppWorkspace() {
         )}
 
         {/* Central Stage Canvas (Occupies all remaining available viewport area) */}
-        <main className="flex-1 h-full relative overflow-hidden flex flex-col min-w-0 transition-colors bg-[var(--sc-canvas)]">
+        <main aria-label="Полотно сцени" className="sc-viewport flex-1 h-full relative overflow-hidden flex flex-col min-w-0 transition-colors bg-[var(--sc-canvas)]">
           <div className="flex-1 w-full h-full relative overflow-hidden">
             {/* Quick Add Catalog Popover (Unified "Додати" workflow) */}
             {isQuickAddOpen && (
@@ -2834,7 +3003,15 @@ function AppWorkspace() {
 
             <StageCanvas
               dimensions={project.dimensions}
-              sceneryPlacements={activeScenery}
+              sceneryPlacements={previewScenery ?? activeScenery}
+              actorPlacements={(!guided || playStep === 'blocking') ? currentScene?.actors : undefined}
+              actorsRoster={project.actorsRoster}
+              actorSceneId={currentSceneId}
+              blockingMode={guided && playStep === 'blocking'}
+              readOnlyScenery={guided && playStep !== 'set'}
+              selectedActorId={actorId}
+              onSelectActor={setSelectedActorId}
+              onPlaceActor={placeActor}
               catalog={project.catalog}
               selectedId={selectedId}
               selectedIds={selectedIds}
@@ -2900,7 +3077,7 @@ function AppWorkspace() {
         </main>
 
         {/* Right Dynamic Resizable & Collapsible Inspector (280–460px, supports Edge-Peek when hidden) */}
-        {((isDesktopInspectorOpen && !isFocusMode) || isInspectorPeeked) && (
+        {(!guided || playStep === 'set') && ((isDesktopInspectorOpen && !isFocusMode) || isInspectorPeeked) && (
           <aside
             ref={inspectorAsideRef}
             id="desktop-inspector-aside"
@@ -2995,7 +3172,7 @@ function AppWorkspace() {
       </div>
 
       {/* 3. COLLAPSIBLE SCENE TIMELINE STRIP (64px when expanded, 0px when collapsed, edge-peekable) */}
-      <footer
+      {(!guided || isFocusMode) && <footer
         id="app-shell-timeline"
         onMouseEnter={() => {
           if (footerPeekTimerRef.current) clearTimeout(footerPeekTimerRef.current);
@@ -3055,10 +3232,10 @@ function AppWorkspace() {
           workspaceMode={workspaceMode}
           onToggleCollapse={isFocusMode ? undefined : handleToggleTimelineCollapsed}
         />
-      </footer>
+      </footer>}
 
       {/* 4. COMPACT 24PX BOTTOM STATUS BAR (hidden in Focus Mode & < 768px phones) */}
-      {!isFocusMode && (
+      {!isFocusMode && !guided && (
         <StatusBar
           workspaceMode={workspaceMode}
           onToggleWorkspaceMode={handleToggleWorkspaceMode}
@@ -3113,7 +3290,7 @@ function AppWorkspace() {
       )}
 
       {/* Bottom Edge Peek Sensor (Timeline when collapsed or in Focus mode) */}
-      {(isFocusMode || isTimelineCollapsed) && (
+      {(isFocusMode || (!guided && isTimelineCollapsed)) && (
         <div
           className={`fixed left-8 right-8 h-2.5 z-35 cursor-pointer transition-opacity duration-200 ${
             isFocusMode ? 'bottom-0' : 'md:bottom-9 bottom-0'
@@ -3127,7 +3304,7 @@ function AppWorkspace() {
       )}
 
       {/* Right Edge Peek Sensor (Inspector when collapsed or in Focus mode) */}
-      {(isFocusMode || !isDesktopInspectorOpen) && (
+      {(isFocusMode || (!guided && !isDesktopInspectorOpen)) && (
         <div
           className={`hidden lg:block fixed right-0 top-14 bottom-10 w-2.5 z-35 cursor-pointer transition-opacity duration-200 ${
             isInspectorPeeked ? 'opacity-0 pointer-events-none' : 'opacity-100 hover:bg-[var(--sc-accent-tint)]'
@@ -3201,6 +3378,10 @@ function AppWorkspace() {
       )}
 
       <React.Suspense fallback={null}>
+        {playImportOpen && <PlayImportDialog
+          onClose={() => setPlayImportOpen(false)}
+          onCreate={next => openNewGuidedProject(next, 'set')}
+        />}
         {/* 4. BOTTOM SHEET / LANDSCAPE DOCK DRAWER */}
         {isBottomSheetOpen && (
           <BottomSheetDrawer
@@ -3213,9 +3394,11 @@ function AppWorkspace() {
             onChangeSnapPoint={setBottomSheetSnap}
             catalog={project.catalog}
             onAddScenery={(item) => {
-              handleDropNewScenery(item.id, 0, 0);
-              showSaveToast(`Додано: ${item.name}`);
-              triggerHaptic(10);
+              if (handleDropNewScenery(item.id, 0, 0)) {
+                setIsBottomSheetOpen(false);
+                setActiveTool('select');
+                triggerHaptic(10);
+              }
             }}
             selectedPlacement={selectedSceneryPlacement}
             selectedItem={selectedSceneryItem}
