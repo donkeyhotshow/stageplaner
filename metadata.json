@@ -1,0 +1,6 @@
+{
+  "name": "StageCraft Pro — Сценографія та монтировочний план",
+  "description": "Сучасний професійний режисерський інструмент планування спектаклю: організація сценічного простору, покрокові трансформації та монтировочні плани.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

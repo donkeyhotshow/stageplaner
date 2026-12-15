@@ -1,0 +1,68 @@
+# REDESIGN PROGRESS — StageCraft Pro
+
+> Останнє оновлення: `2026-12-13`  
+> Базові документи: `UI_REDESIGN_PLAN.md`, `FEATURE_PRESERVATION_MATRIX.md`, `BASELINE_METRICS.md`, `screenshots/before/`
+
+---
+
+## Зведення по етапах
+
+| Етап | Назва | Статус | Ключовий результат |
+|---|---|---|---|
+| Етап 0 | Аудит, baseline, Playwright, dead code | Завершено | 51 скріншот у `screenshots/before/`, 28/28 тестів |
+| Етап 1 | Відновлення та перевірка поточного коду | Завершено | `tsc --noEmit`: 0, `npm test`: 31/31, `vite build`: 1.49 s (`index` = 196.44 kB) |
+| Етап 2 | Захист даних користувача (Crash Recovery) | Завершено | Виправлено race `persistProjectNow → markSessionClean`, додано 3 регресійні тести (8/8) |
+| Етап 3 | Перевірка архітектури UI | Завершено | Підтверджено `WorkspaceUiContext`, `EditorShortcutRouter`, `SceneryCatalogBrowser`, модульний інспектор, SVG-шари |
+| Етап 4 | Компоновка інтерфейсу (Canvas-first) | Завершено | Пропорції Header 56 / Rail 68 / Timeline 64 / Status 36 / Inspector 300–480 (340); видалено `SafetyAlertsBanner` |
+| Етап 5 | Прихований технічний функціонал | Завершено | Фізика і колізії активні постійно; мобільний індикатор критичних попереджень при прихованому StatusBar |
+| Етап 6 | Адаптивність (6 роздільностей + iPad) | Завершено | Адаптація Header/Timeline для `390x844`, взаємне згортання `< 1200px`, Apple Pencil pointer-події, pointer DnD у таймлайні |
+| Етап 7 | Темизація (Light/Dark + модалки) | Завершено | Токенізовано `ImportPlanWizardModal`, `ProductionWizardModal`, `QuickSceneSwitcher`, `BottomSheetDrawer`, `ColorTagOrganizerCard`, `GeometryTools` під `--sc-*` |
+| Етап 8 | Продуктивність і граф залежностей | Завершено | `index` entry chunk = `200.55 kB` (`gzip 48.36 kB`, `-84%`), `pdf-*`/`dxfPlanParser`/13 модалок поза початковим `index.html` preload |
+| Етап 9 | Візуальна перевірка (`screenshots/after/`) | Завершено | 56 скріншотів у `screenshots/after/` (6 роздільностей + 11 модалок); усунено обрізання HUD на `390px`, Toast offset та `Escape` у `BottomSheetDrawer` |
+| Етап 10 | Фінальна перевірка та приймання | Завершено | Усі пункти `FEATURE_PRESERVATION_MATRIX.md` збережено; `npm test` 31/31, Playwright E2E 8/8, `tsc` + `vite build` чисто |
+
+---
+
+## Етап 1 — Відновлення та перевірка після перерваної сесії *(ЗАВЕРШЕНО)*
+
+- **Перевірені команди**:
+  - `npm run lint` (`tsc --noEmit`) — **0 помилок**.
+  - `npm test` — **31 / 31** тест-наборів пройдено успішно (включно з `phase1Architecture.test.ts`, `phase2Canvas.test.ts`, `phase3Architecture.test.ts`).
+  - `npm run build` (`vite build`) — **1.49 s**, 1 757 модулів.
+- **Попередньо виконані зміни (Фази 1–3)**: `WorkspaceUiContext`, `EditorShortcutRouter`, єдиний `ActiveTool`, `SceneryCatalogBrowser` (видалено `InventorySidebar`), модульний `PropertyInspector` (`src/components/inspector/*`), декомпозиція `StageCanvas` + мемоїзовані SVG-шари + `StageContextMenu`, `React.lazy` для модалок та оверлеїв.
+
+## Етап 2 — Захист даних користувача та Crash Recovery *(ЗАВЕРШЕНО)*
+
+- Виправлено race condition при монтуванні `src/App.tsx`: додано `isRecoveryReady` та `lastLoadedSceneIdRef`, щоб ефект автозбереження не викликав `persistProjectNow → markSessionClean` до відповіді користувача у `RecoveryPromptModal`.
+- У `src/hooks/useCrashRecovery.ts` забезпечено збереження відновленого проєкту через `flushProjectSync`/`saveProject` перед очищенням dirty-маркера, а `beforeunload`/`pagehide` не перезаписують відновлені чи невідновлені сеанси; додатково виправлено StrictMode race (`checkedProjectsRef.current.add` перенесено після завершення async `detectDirtySession`).
+- Додано регресійні тести в `src/tests/persistenceAndRecovery.test.ts` (відновлення, відмова, перезавантаження, автозбереження, аварійне закриття, захист від перезапису) — **8/8 тестів пройдено**, а також підтверджено E2E сценарій Restore + Discard + Clean Reload у Playwright.
+
+## Етапи 3–6 — Архітектура, Canvas-first, прихована безпека та адаптивність *(ЗАВЕРШЕНО)*
+
+- Видалено мертвий `src/components/SafetyAlertsBanner.tsx`; `DEFAULT_INSPECTOR_WIDTH` встановлено `340 px` (`MIN=300`, `MAX=480`).
+- Постійна перевірка фізики/колізій збережена безперервно; у `StageCanvas` додано компактний мобільний індикатор `#canvas-mobile-safety-alert` (`< 768 px`) для критичних попереджень, коли `StatusBar` приховано.
+- У `AppHeader`, `ProjectSwitcher`, `StageCanvas` та `TimelineCueManager` адаптовано інтервал `390×844` (включно з компактним `#stage-canvas-hud-toolbar`, де вміщуються всі 5 кнопок без обрізання), взаємне згортання `QuickAddPopover` та інспектора на `1024×768` (`< 1200px`), позиціонування `#app-save-toast` нижче верхньої смуги HUD на мобільних екранах (`114px`), обробку `pointerType === 'pen'` (Apple Pencil), `Escape` у `BottomSheetDrawer` через `useEscapeLayer` та уніфікований pointer DnD з edge auto-scroll і захистом від випадкового кліку у таймлайні.
+
+## Етапи 7–10 — Темизація, продуктивність, візуальний аудит і фінальне приймання *(ЗАВЕРШЕНО)*
+
+- **Етап 7 (Light/Dark + модалки)**: `ImportPlanWizardModal`, `ProductionWizardModal`, `QuickSceneSwitcher`, `BottomSheetDrawer`, `ColorTagOrganizerCard`, `GeometryTools` повністю переведено на `--sc-*` токени та `design-system`. Усі 11 модальних вікон і палітра команд візуально перевірені у світлій темі (`modal__01` – `modal__11`).
+- **Етап 8 (Продуктивність і граф залежностей)**:
+  - Entry JS `dist/assets/index-*.js`: **`200.57 kB`** (`gzip: 48.37 kB`) проти `1 244.72 kB` (`301.16 kB` gzip) на старті аудиту (**`-84%`**).
+  - CSS `dist/assets/index-*.css`: **`70.27 kB`** (`gzip: 12.45 kB`) проти `119.13 kB` у baseline (**`-41%`**).
+  - `dist/index.html` preloads містить лише критичні чанки оболонки (`index`, `vendor-react`, `vendor-icons`, `catalog-data`, `stage-canvas`, `property-inspector`, `rolldown-runtime`). Важкі залежності (`pdf-*` `444.44 kB`, `pdf.worker.min` `1 271.91 kB`, `dxfPlanParser` `4.39 kB`, 13 модалок/панелей) завантажуються ледаче — підтверджено Playwright network-аудитом (`0` зайвих запитів при старті).
+- **Етапи 9–10 (Порівняння `before` vs `after` та фінальні тести)**:
+  - `screenshots/before/` (`51` файл) збережено недоторканим; у `screenshots/after/` збережено `56` скріншотів across 6 роздільностей (`1920×1080`, `1366×768`, `1280×720`, `1024×768`, `768×1024`, `390×844`) у Light/Dark темах + усі модальні вікна.
+  - Під час фінального E2E та візуальної інспекції виявлено й усунено 4 дефекти: (1) StrictMode race у `useCrashRecovery`, (2) закриття `BottomSheetDrawer` по `Escape`, (3) горизонтальне обрізання 5-ї кнопки на мобільному HUD `390×844`, (4) перетин мобільного toast із верхнім zoom-контролем.
+  - **Зведення до/після**:
+
+| Метрика | Phase 0 Baseline | Після редизайну (Stage 10) |
+|---|---|---|
+| TypeScript (`npm run lint`) | `0` помилок | **`0` помилок** |
+| Юніт/інтеграційні тести (`npm test`) | `28 / 28` | **`31 / 31`** |
+| Playwright E2E (`visual-after.spec.ts`) | Baseline capture (`7/7`) | **`8 / 8` (візуал + мережа + Crash Recovery + DnD + responsive)** |
+| Entry JS (`dist/assets/index-*.js`) | `1 387.10 kB` (`330.72 kB` gzip) | **`200.57 kB` (`48.37 kB` gzip)** |
+| CSS бандл (`dist/assets/index-*.css`) | `107.84 kB` (`17.39 kB` gzip) | **`70.27 kB` (`12.45 kB` gzip)** |
+| `React.lazy` у коді | `1` | **`14`+ оверлеїв, модалок і парсерів** |
+| Відомий баг `RecoveryPromptModal` | Не з’являвся через race | **Повністю виправлено й підтверджено E2E** |
+| Перекриття Header (`390×844`) | Перекривав вкладку `Планшет` | **Усунено, підтверджено bounding-box перевіркою** |
+| Панелі на `1024×768` | Здавлювали сцену до `~268 px` | **Взаємне авто-згортання `QuickAdd` ↔ Інспектор** |

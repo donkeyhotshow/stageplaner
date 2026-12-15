@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>StageCraft Pro — Повний системний аудит і продуктовий звіт</title>
+<style>
+  :root {
+    --bg: #F6F4EF;
+    --surface: #FFFFFF;
+    --surface-2: #EFECE5;
+    --border: #DDD7CB;
+    --text: #1E1C19;
+    --muted: #656057;
+    --accent: #B45309;
+    --accent-soft: #FEF3C7;
+    --ok: #15803D;
+    --ok-bg: #DCFCE7;
+    --warn: #B45309;
+    --warn-bg: #FEF3C7;
+    --err: #B91C1C;
+    --err-bg: #FEE2E2;
+    --info: #1D4ED8;
+    --info-bg: #DBEAFE;
+    --purple: #6D28D9;
+    --purple-bg: #EDE9FE;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    line-height: 1.55;
+    font-size: 14px;
+  }
+  code, pre { font-family: var(--mono); font-size: 12px; }
+  code { background: var(--surface-2); padding: 1px 5px; border-radius: 4px; border: 1px solid var(--border); }
+
+  .topbar {
+    background: #1C1917;
+    color: #F5F5F4;
+    padding: 20px 28px;
+    border-bottom: 3px solid #D97706;
+  }
+  .topbar-inner {
+    max-width: 1360px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+  }
+  .brand h1 { margin: 0; font-size: 22px; letter-spacing: -0.02em; }
+  .brand p { margin: 4px 0 0; color: #A8A29E; font-size: 13px; }
+  .score-pill {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: #292524;
+    border: 1px solid #44403C;
+    padding: 10px 16px;
+    border-radius: 12px;
+  }
+  .score-num { font-size: 28px; font-weight: 800; color: #FBBF24; line-height: 1; }
+  .score-sub { font-size: 11px; color: #D6D3D1; }
+  .btn-print {
+    background: #D97706;
+    color: #FFF;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 12px;
+  }
+  .btn-print:hover { background: #B45309; }
+
+  .nav-wrap {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  .nav-tabs {
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: 8px 20px;
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+  }
+  .tab-btn {
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--muted);
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .tab-btn:hover { background: var(--surface-2); color: var(--text); }
+  .tab-btn.active {
+    background: #1C1917;
+    color: #FBBF24;
+    border-color: #1C1917;
+  }
+
+  .container {
+    max-width: 1360px;
+    margin: 22px auto 60px;
+    padding: 0 24px;
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 14px;
+    margin-bottom: 22px;
+  }
+  .kpi {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+  }
+  .kpi-label { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; }
+  .kpi-val { font-size: 26px; font-weight: 800; margin: 6px 0 4px; }
+  .kpi-note { font-size: 12px; color: var(--muted); }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+    gap: 18px;
+    margin-bottom: 22px;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+    margin-bottom: 18px;
+  }
+  .card h2 { margin: 0 0 12px; font-size: 17px; border-bottom: 1px solid var(--surface-2); padding-bottom: 8px; }
+  .card h3 { margin: 14px 0 8px; font-size: 14px; }
+
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+  .b-ok, .b-VERIFIED, .b-GO { background: var(--ok-bg); color: var(--ok); }
+  .b-info, .b-IMPLEMENTED, .b-P3 { background: var(--info-bg); color: var(--info); }
+  .b-warn, .b-PARTIAL, .b-P2 { background: var(--warn-bg); color: var(--warn); }
+  .b-err, .b-BROKEN, .b-P1, .b-P0, .b-NO-GO, .b-FAIL { background: var(--err-bg); color: var(--err); }
+  .b-purple, .b-MOCK, .b-UNREACHABLE { background: var(--purple-bg); color: var(--purple); }
+  .b-muted, .b-MISSING, .b-P4 { background: var(--surface-2); color: var(--muted); }
+
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+    align-items: center;
+  }
+  .search-input, .select-input {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+  }
+  .search-input { min-width: 260px; flex: 1; }
+  .chip {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .chip.active { background: #1C1917; color: #FBBF24; border-color: #1C1917; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td {
+    text-align: left;
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--surface-2);
+    vertical-align: top;
+  }
+  th {
+    background: var(--surface-2);
+    font-weight: 700;
+    font-size: 12px;
+    color: var(--text);
+  }
+  tr:hover td { background: #FAF9F5; }
+  .table-wrap { overflow-x: auto; }
+
+  .svg-wrap { width: 100%; overflow-x: auto; }
+  ul.clean { margin: 8px 0; padding-left: 18px; }
+  ul.clean li { margin-bottom: 6px; }
+
+  @media print {
+    body { background: #FFF; font-size: 11px; }
+    .nav-wrap, .btn-print, .filters { display: none !important; }
+    .tab-panel { display: block !important; page-break-inside: avoid; margin-bottom: 24px; }
+    .card { border: 1px solid #CCC; break-inside: avoid; }
+    .topbar { background: #1C1917 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <h1>StageCraft Pro — Повний системний та продуктовий аудит</h1>
+      <p>Незалежний доказовий звіт (16.11.2026) &bull; React 19.3.1 + TS 7.0.2 + Vite 8.3.8 + Express 4.22.3 + Gemini AI &bull; ~32 212 LOC</p>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px;">
+      <div class="score-pill">
+        <div>
+          <div class="score-num">59.8<span style="font-size:15px;color:#A8A29E">/100</span></div>
+          <div class="score-sub">Desktop Pilot / MVP</div>
+        </div>
+        <div style="border-left:1px solid #44403C;padding-left:12px;font-size:12px;">
+          <div><strong>30</strong> проблем (0 P0, 8 P1, 12 P2)</div>
+          <div><strong>20 / 20</strong> автотестів PASS</div>
+        </div>
+      </div>
+      <button class="btn-print" onclick="window.print()">Друк / PDF</button>
+    </div>
+  </div>
+</header>
+
+<nav class="nav-wrap">
+  <div class="nav-tabs" id="nav-tabs">
+    <button class="tab-btn active" data-tab="overview">1. Огляд і Вердикт</button>
+    <button class="tab-btn" data-tab="scorecard">2. Скоркард (12 категорій)</button>
+    <button class="tab-btn" data-tab="features">3. Інвентаризація функцій</button>
+    <button class="tab-btn" data-tab="issues">4. Реєстр проблем (30)</button>
+    <button class="tab-btn" data-tab="architecture">5. Архітектура та Ролі</button>
+    <button class="tab-btn" data-tab="performance">6. Продуктивність і 8 екранів</button>
+    <button class="tab-btn" data-tab="roadmap">7. Дорожня карта й Ідеї</button>
+  </div>
+</nav>
+
+<main class="container">
+
+  <!-- TAB 1: OVERVIEW -->
+  <section class="tab-panel active" id="tab-overview">
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-label">Індекс зрілості</div>
+        <div class="kpi-val" style="color:var(--warn)">59.8 / 100</div>
+        <div class="kpi-note">Готовий до desktop-пілоту; не готовий до мережевого продакшену</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Автотести та збірка</div>
+        <div class="kpi-val" style="color:var(--ok)">20 / 20 PASS</div>
+        <div class="kpi-note"><code>tsc --noEmit</code> OK; <code>vite build</code> 1.51 с (чанк 1 139.6 kB)</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Реєстр проблем</div>
+        <div class="kpi-val" style="color:var(--err)">30 знахідок</div>
+        <div class="kpi-note">0 P0 &bull; 8 P1 &bull; 12 P2 &bull; 7 P3 &bull; 3 P4</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">AI та REST API (:3000)</div>
+        <div class="kpi-val" style="color:var(--info)">9 / 9 HTTP OK</div>
+        <div class="kpi-note">Gemini: 3 898 мс; але SPA не звертається до <code>/api/v1/*</code></div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Живий Chromium (8 екранів)</div>
+        <div class="kpi-val" style="color:var(--warn)">2 347.6 мс</div>
+        <div class="kpi-note">0 помилок на 1280–1920px; 2–6 перекриттів при &le;1024px</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Межа масштабування</div>
+        <div class="kpi-val" style="color:var(--err)">N &ge; 250</div>
+        <div class="kpi-note">Chromium timeout (&gt;8с); OBB 218.3 мс при N=1000</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>Сильні сторони продукту (підтверджено)</h2>
+        <ul class="clean">
+          <li><strong>Нативна театральна математика:</strong> координати <code>CL / PL / Z</code> у метрах, авансцена, кишені, ар’єрсцена, <code>Master Layer</code> із перевизначеннями та акторські <code>waypoints</code>.</li>
+          <li><strong>Потужний десктопний CAD-холст:</strong> <code>SmartSnap</code>, <code>AdjacentDistanceGuides</code>, груповий Bounding Box, <code>GeometryTools</code>, drag-and-drop Z-Order та пакетне колірне тегування.</li>
+          <li><strong>Інженерний контроль безпеки:</strong> <code>PhysicsSafetyEngine</code> перевіряє навантаження на станки, загальну масу, межі сцени та висоту <code>Z</code> із кешуванням і флагами ігнорування.</li>
+          <li><strong>Надійний AI-конвеєр:</strong> серверний <code>POST /api/generate-scenery</code> працює через Gemini (<code>gemini-3.8-flash</code>) за 3.9 с і має безвідмовний локальний fallback <code>parseSemanticScenery</code>.</li>
+          <li><strong>Дворівнева персистенція:</strong> <code>localStorage</code> (240 мс debounce) + <code>IndexedDB</code> (знімки з лімітом <code>maxSnapshotsPerProject</code>, таймаут 3000 мс) + міграції схем.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2>Ключові блокери продакшену</h2>
+        <ul class="clean">
+          <li><strong>AppSec (ISS-01, ISS-02, ISS-10):</strong> обхід regex-санітайзера SVG XSS, повна відсутність Auth/RBAC/Rate-Limit/headers на Express, небезпечний CSV-експорт (Formula Injection).</li>
+          <li><strong>Втрата даних та стану (ISS-03, ISS-04, ISS-05):</strong> гонка <code>beforeunload</code> з <code>markSessionClean</code>, стирання Undo при зміні сцени, пошкодження <code>sceneOverrides</code>, обхід <code>isLocked: true</code> при груповому обертанні.</li>
+          <li><strong>Планшети та смартфони (ISS-06, ISS-07, ISS-15):</strong> фізичні перекриття у хедері (2–6 шт. на &le;1024px), обрізаний HUD-док і кнопка «Експорт», 75–77% кнопок менші за <code>44×44 px</code>.</li>
+          <li><strong>Цеховий друк і ізольований API (ISS-08, ISS-09, ISS-18):</strong> муляж QR-коду у «Паспорті сцени», відсутність <code>masterScenery</code> у райдері, фронтенд не використовує готовий <code>/api/v1/projects</code>.</li>
+          <li><strong>Модальність і локалізація (ISS-14, ISS-17, ISS-24):</strong> 5 із 6 модалок не закриваються по <code>Escape</code>; після F5 завжди відкривається Сцена 4; мікс UK/RU/EN.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Матриця критеріїв випуску (Go / No-Go Gates)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Критерій релізу</th><th>Статус</th><th>Умова проходження</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>G1. Цілісність даних та Undo/Redo</strong></td><td><span class="badge b-NO-GO">NO-GO</span></td><td>Виправити <code>beforeunload</code> (ISS-03), збереження Undo при перемиканні сцен і <code>Master Layer</code> (ISS-04), єдиний <code>isLocked</code> (ISS-05), збереження активної сцени (ISS-17).</td></tr>
+            <tr><td><strong>G2. Безпека (AppSec)</strong></td><td><span class="badge b-NO-GO">NO-GO</span></td><td>DOMParser-санітайзер SVG (ISS-01), Auth + rate-limit + <code>helmet</code> на Express (ISS-02), безпечний RFC-4180 CSV без формул (ISS-10).</td></tr>
+            <tr><td><strong>G3. Друкована цехова документація</strong></td><td><span class="badge b-NO-GO">NO-GO</span></td><td>Справжній сканований ISO QR-код (ISS-09), врахування <code>masterScenery</code> у райдері (ISS-18), нормалізація кутів 0°/360° (ISS-12), єдина мова (ISS-24).</td></tr>
+            <tr><td><strong>G4. Адаптивність для планшетів і телефонів</strong></td><td><span class="badge b-NO-GO">NO-GO</span></td><td>0 перекриттів і 0 обрізань на 8 роздільностях (ISS-06, ISS-07), таргеты &ge;44 px (ISS-15), <code>Escape</code> у всіх модалках (ISS-14), локальні шрифти (ISS-26).</td></tr>
+            <tr><td><strong>G5. Продуктивність сцени &le;150 об’єктів</strong></td><td><span class="badge b-GO">GO (обмежено)</span></td><td>Стабільно для 10–100 елементів; для сцен &ge;250 об’єктів потрібен <code>SpatialHashGrid</code> (ISS-16) і оптимізація SVG <code>drop-shadow</code>.</td></tr>
+            <tr><td><strong>G6. CI/CD та якість тестів</strong></td><td><span class="badge b-NO-GO">NO-GO</span></td><td>Замінити мокові тести API/IDB на реальні інтеграційні та Playwright E2E; увімкнути <code>"strict": true</code> у <code>tsconfig.json</code>.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: SCORECARD -->
+  <section class="tab-panel" id="tab-scorecard">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Профіль зрілості за 12 категоріями (SVG-графік)</h2>
+        <div class="svg-wrap" id="scorecard-bars-svg"></div>
+      </div>
+      <div class="card">
+        <h2>Збалансованість архітектури (Радарна діаграма)</h2>
+        <div class="svg-wrap" id="scorecard-radar-svg" style="display:flex;justify-content:center;"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Зважений скоркард StageCraft Pro — Підсумок: 59.78 / 100 (59.8)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>#</th><th>Категорія</th><th>Вага</th><th>Бал (0–100)</th><th>Внесок</th><th>Ключові обґрунтування та дефекти</th></tr>
+          </thead>
+          <tbody id="scorecard-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: FEATURES -->
+  <section class="tab-panel" id="tab-features">
+    <div class="card">
+      <h2>Повна інвентаризація можливостей продукту (<span id="features-count">0</span>)</h2>
+      <div class="filters">
+        <input class="search-input" id="feature-search" type="search" placeholder="Пошук функції, файлу або опису..." />
+        <select class="select-input" id="feature-status">
+          <option value="ALL">Усі статуси</option>
+          <option value="VERIFIED">VERIFIED (Підтверджено тестом/браузером)</option>
+          <option value="IMPLEMENTED">IMPLEMENTED (Реалізовано)</option>
+          <option value="PARTIAL">PARTIAL (Частково / з обмеженнями)</option>
+          <option value="BROKEN">BROKEN (Зламано / дефект)</option>
+          <option value="UNREACHABLE">UNREACHABLE (Мертвий / недосяжний код)</option>
+          <option value="MOCK">MOCK (Муляж)</option>
+          <option value="MISSING">MISSING (Відсутній функціонал)</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Категорія</th><th>Можливість</th><th>Точка входу</th><th>Статус</th><th>Доказ / Деталі аудиту</th></tr>
+          </thead>
+          <tbody id="features-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: ISSUES -->
+  <section class="tab-panel" id="tab-issues">
+    <div class="card">
+      <h2>Дедуплікований реєстр проблем P0–P4 (<span id="issues-count">0</span>)</h2>
+      <div class="filters">
+        <input class="search-input" id="issue-search" type="search" placeholder="Пошук за ID (ISS-01), файлом, причиною чи виправленням..." />
+        <div id="issue-priority-chips" style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="chip active" data-prio="ALL">Усі (30)</button>
+          <button class="chip" data-prio="P1">P1 Високі (8)</button>
+          <button class="chip" data-prio="P2">P2 Середні (12)</button>
+          <button class="chip" data-prio="P3">P3 Низькі (7)</button>
+          <button class="chip" data-prio="P4">P4 Дрібні (3)</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>ID</th><th>Пріоритет</th><th>Проблема</th><th>Доказ (`файл:рядок` / тест)</th><th>Першопричина й наслідок</th><th>Рекомендоване виправлення</th></tr>
+          </thead>
+          <tbody id="issues-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 5: ARCHITECTURE & THEATRE -->
+  <section class="tab-panel" id="tab-architecture">
+    <div class="card">
+      <h2>Системна архітектура та розрив клієнт ↔ сервер (Inline SVG)</h2>
+      <div class="svg-wrap">
+        <svg viewBox="0 0 980 340" width="100%" style="max-width:980px;display:block;margin:0 auto;font-family:var(--sans);">
+          <defs>
+            <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#57534E"/>
+            </marker>
+            <marker id="arrRed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#B91C1C"/>
+            </marker>
+          </defs>
+          <!-- SPA Box -->
+          <rect x="20" y="30" width="290" height="270" rx="12" fill="#FFFBEB" stroke="#D97706" stroke-width="2"/>
+          <text x="165" y="56" text-anchor="middle" font-weight="800" font-size="14" fill="#92400E">React 19 SPA (Клієнт)</text>
+          <rect x="38" y="72" width="254" height="44" rx="8" fill="#FFF" stroke="#E7E5E4"/>
+          <text x="165" y="92" text-anchor="middle" font-weight="700" font-size="12" fill="#1C1917">App.tsx (3 295 LOC)</text>
+          <text x="165" y="107" text-anchor="middle" font-size="10" fill="#78716C">Стан, Undo/Redo, Модалки, Експорт</text>
+
+          <rect x="38" y="126" width="254" height="44" rx="8" fill="#FFF" stroke="#E7E5E4"/>
+          <text x="165" y="146" text-anchor="middle" font-weight="700" font-size="12" fill="#1C1917">StageCanvas.tsx (5 434 LOC)</text>
+          <text x="165" y="161" text-anchor="middle" font-size="10" fill="#78716C">SVG-холст, Гизмо, SmartSnap, Меню</text>
+
+          <rect x="38" y="180" width="254" height="48" rx="8" fill="#FFF" stroke="#E7E5E4"/>
+          <text x="165" y="200" text-anchor="middle" font-weight="700" font-size="12" fill="#1C1917">PhysicsSafety + Collision + Import</text>
+          <text x="165" y="216" text-anchor="middle" font-size="10" fill="#78716C">OBB/SAT O(N²), SVG/DXF/PDF парсери</text>
+
+          <rect x="38" y="238" width="254" height="44" rx="8" fill="#FEE2E2" stroke="#EF4444"/>
+          <text x="165" y="257" text-anchor="middle" font-weight="700" font-size="11" fill="#991B1B">Мертвий код: 1 176 LOC + 3 модалки</text>
+          <text x="165" y="272" text-anchor="middle" font-size="10" fill="#991B1B">MobileBottomNav, LayersPanel, LibrarySidebar</text>
+
+          <!-- Storage -->
+          <rect x="370" y="30" width="240" height="115" rx="12" fill="#EFF6FF" stroke="#2563EB" stroke-width="2"/>
+          <text x="490" y="54" text-anchor="middle" font-weight="800" font-size="13" fill="#1E40AF">Браузерне сховище</text>
+          <text x="490" y="78" text-anchor="middle" font-size="12" fill="#1E293B">localStorage (240 мс debounce)</text>
+          <text x="490" y="98" text-anchor="middle" font-size="12" fill="#1E293B">IndexedDB (Snapshots &le; 3000 мс)</text>
+          <text x="490" y="122" text-anchor="middle" font-size="10" fill="#B91C1C">БАГ: beforeunload очищає dirty завчасно</text>
+
+          <!-- Express Server -->
+          <rect x="370" y="185" width="240" height="115" rx="12" fill="#F0FDF4" stroke="#16A34A" stroke-width="2"/>
+          <text x="490" y="210" text-anchor="middle" font-weight="800" font-size="13" fill="#166534">Express Server (:3000)</text>
+          <text x="490" y="234" text-anchor="middle" font-size="12" fill="#1E293B">POST /api/generate-scenery</text>
+          <text x="490" y="254" text-anchor="middle" font-size="12" fill="#1E293B">CRUD /api/v1/projects + safety</text>
+          <text x="490" y="278" text-anchor="middle" font-size="10" fill="#B91C1C">Без Auth / RBAC / Rate-Limit</text>
+
+          <!-- External / Disk -->
+          <rect x="690" y="185" width="260" height="52" rx="10" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1.5"/>
+          <text x="820" y="208" text-anchor="middle" font-weight="700" font-size="12" fill="#5B21B6">Gemini API (gemini-3.8-flash)</text>
+          <text x="820" y="224" text-anchor="middle" font-size="10" fill="#6D28D9">Таймаут 10с + fallback parseSemanticScenery</text>
+
+          <rect x="690" y="250" width="260" height="50" rx="10" fill="#F5F5F4" stroke="#78716C" stroke-width="1.5"/>
+          <text x="820" y="272" text-anchor="middle" font-weight="700" font-size="12" fill="#292524">.data/projects.json</text>
+          <text x="820" y="288" text-anchor="middle" font-size="10" fill="#57534E">Атомарний rename (без черги запису)</text>
+
+          <!-- Arrows -->
+          <line x1="310" y1="88" x2="365" y2="88" stroke="#57534E" stroke-width="2" marker-end="url(#arr)"/>
+          <line x1="310" y1="220" x2="365" y2="220" stroke="#16A34A" stroke-width="2" marker-end="url(#arr)"/>
+          <text x="338" y="212" text-anchor="middle" font-size="10" fill="#166534">AI</text>
+          <line x1="310" y1="255" x2="365" y2="255" stroke="#B91C1C" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#arrRed)"/>
+          <text x="338" y="271" text-anchor="middle" font-size="9" font-weight="700" fill="#B91C1C">0% інтегр.</text>
+          <line x1="610" y1="211" x2="685" y2="211" stroke="#57534E" stroke-width="2" marker-end="url(#arr)"/>
+          <line x1="610" y1="274" x2="685" y2="274" stroke="#57534E" stroke-width="2" marker-end="url(#arr)"/>
+        </svg>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>Придатність за 10 театральними ролями</h2>
+        <div class="svg-wrap" id="theatre-roles-svg"></div>
+      </div>
+      <div class="card">
+        <h2>Ринкове позиціонування (Конкуренти 2025–2026)</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Продукт</th><th>Ціна (орієнт.)</th><th>КЛ/ПЛ + Переміни</th><th>3D / DMX</th><th>Поріг входу</th></tr></thead>
+            <tbody>
+              <tr><td><strong>StageCraft Pro</strong></td><td>Open / Self-host</td><td><span class="badge b-ok">Нативно + Diff</span></td><td>Ні (2D + Z)</td><td>5–15 хв</td></tr>
+              <tr><td>Vectorworks Spotlight</td><td>~$1 530 / рік</td><td>Через класи</td><td>Так (MVR/GDTF)</td><td>Тижні</td></tr>
+              <tr><td>Capture 2026</td><td>€395–€2 195</td><td>Сцени світла</td><td>Лідер 3D + DMX</td><td>Дні</td></tr>
+              <tr><td>CAST WYSIWYG</td><td>$649–$2 388 / рік</td><td>Без логістики</td><td>Лідер CAD+DMX</td><td>Тижні</td></tr>
+              <tr><td>StagePlot Guru</td><td>~$10–50 / freemium</td><td>Схематично</td><td>Ні</td><td>5 хв</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="font-size:12px;color:var(--muted);margin-top:10px;">
+          <strong>Висновок:</strong> StageCraft Pro займає вільну нішу між надто простим StagePlot Guru та важкими 3D/DMX-комплексами за рахунок миттєвого браузерного старту, CL/PL/Z та графіків перемін.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 6: PERFORMANCE & VIEWPORTS -->
+  <section class="tab-panel" id="performance">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Бенчмарк обчислювальних рушіїв (Node/tsx, мс)</h2>
+        <div class="svg-wrap" id="perf-node-svg"></div>
+        <p style="font-size:12px;color:var(--muted);margin:8px 0 0;">
+          При <code>N=250</code> час <code>detectSoftCollisions</code> (19.54 мс) перевищує бюджет кадру 60 FPS (16.6 мс), а при <code>N=1000</code> сягає <strong>218.33 мс</strong> через алгоритм O(N&sup2;).
+        </p>
+      </div>
+      <div class="card">
+        <h2>Живий рендеринг у Chromium (1440&times;900)</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Об’єкти (N)</th><th>Статус</th><th>Маунт (мс)</th><th>Drag avg/max (мс)</th><th>DOM / SVG вузли</th><th>JSON (KB)</th></tr></thead>
+            <tbody>
+              <tr><td>10</td><td><span class="badge b-ok">OK</span></td><td>1 182.4</td><td>242.5 / 476.6</td><td>860 / 544</td><td>26.7</td></tr>
+              <tr><td>50</td><td><span class="badge b-ok">OK</span></td><td>1 894.6</td><td>774.8 / 1 216.8</td><td>1 560 / 1 084</td><td>76.7</td></tr>
+              <tr><td>100</td><td><span class="badge b-ok">OK</span></td><td>2 431.7</td><td>1 265.2 / 1 891.8</td><td>2 418 / 1 742</td><td>146.7</td></tr>
+              <tr><td>250</td><td><span class="badge b-err">TIMEOUT</span></td><td colspan="4">Перевищено 8 000 мс (головний потік заблокований SVG + drop-shadow)</td></tr>
+              <tr><td>500</td><td><span class="badge b-err">TIMEOUT</span></td><td colspan="4">Перевищено 12 000 мс</td></tr>
+              <tr><td>1 000</td><td><span class="badge b-err">TIMEOUT</span></td><td colspan="4">Перевищено 12 000 мс</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Адаптивність на 8 роздільностях у живому Chromium (16.11.2026)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Профіль</th><th>Роздільність</th><th>Площа SVG</th><th>Scroll X</th><th>Перекриття</th><th>Обрізані кнопки</th><th>&lt; 44&times;44 px (Apple HIG)</th></tr></thead>
+          <tbody>
+            <tr><td>Desktop FHD</td><td>1920&times;1080</td><td>66.0%</td><td>false</td><td><span class="badge b-ok">0</span></td><td><span class="badge b-ok">0</span></td><td>61 / 81 (32 &lt;36px)</td></tr>
+            <tr><td>Desktop 1440</td><td>1440&times;900</td><td>57.1%</td><td>false</td><td><span class="badge b-ok">0</span></td><td><span class="badge b-ok">0</span></td><td>61 / 81 (32 &lt;36px)</td></tr>
+            <tr><td>Laptop 1280</td><td>1280&times;800</td><td>52.5%</td><td>false</td><td><span class="badge b-ok">0</span></td><td><span class="badge b-ok">0</span></td><td>61 / 81 (32 &lt;36px)</td></tr>
+            <tr><td>Tablet Landscape</td><td>1024&times;768</td><td>46.1%</td><td>false</td><td><span class="badge b-err">2</span></td><td><span class="badge b-ok">0</span></td><td>61 / 81 (75.3%)</td></tr>
+            <tr><td>Tablet Portrait</td><td>768&times;1024</td><td>86.5%</td><td>false</td><td><span class="badge b-err">4</span></td><td><span class="badge b-ok">0</span></td><td>33 / 43 (76.7%)</td></tr>
+            <tr><td>Mobile Large</td><td>430&times;932</td><td>85.2%</td><td>false</td><td><span class="badge b-err">5</span></td><td><span class="badge b-err">3 (док)</span></td><td>30 / 40 (75.0%)</td></tr>
+            <tr><td>Mobile Medium</td><td>390&times;844</td><td>83.6%</td><td>false</td><td><span class="badge b-err">6</span></td><td><span class="badge b-err">4 (Експорт + док)</span></td><td>30 / 40 (75.0%)</td></tr>
+            <tr><td>Mobile Small</td><td>360&times;800</td><td>82.8%</td><td>false</td><td><span class="badge b-err">6</span></td><td><span class="badge b-err">5 (Експорт + док)</span></td><td>30 / 40 (75.0%)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 7: ROADMAP -->
+  <section class="tab-panel" id="tab-roadmap">
+    <div class="card">
+      <h2>Дорожня карта виправлень та розвитку (7 етапів)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Етап</th><th>Фокус</th><th>Ключові задачі (прив’язка до ISS)</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Етап 1 (1–2 тижні)</strong></td><td>Безпека та втрата даних</td><td>Синхронний flush у <code>beforeunload</code> (ISS-03), DOMParser-санітайзер SVG (ISS-01), безпечний CSV (ISS-10), Auth/Helmet/Rate-Limit на Express (ISS-02), <code>ErrorBoundary</code> + <code>ConfirmDialog</code> (ISS-19).</td></tr>
+            <tr><td><strong>Етап 2 (2 тижні)</strong></td><td>Ядро стану та геометрія</td><td>Уніфікація <code>isLocked</code> (ISS-05), нестираний Undo + синхронний <code>Master Layer</code> (ISS-04), єдиний <code>getEffectiveDimensions</code> (ISS-11), нормалізація кутів 0°/360° (ISS-12), виправлення F5-&gt;Сцена 4 (ISS-17), дубль <code>#menu-btn-duplicate</code> (ISS-21).</td></tr>
+            <tr><td><strong>Етап 3 (2 тижні)</strong></td><td>Адаптивний UI та тач-сценарій</td><td>Безконфліктна шапка на &le;1024px (ISS-06), прокрутка/перенос дока на смартфонах (ISS-07), <code>Escape</code> у всіх модалках (ISS-14), кнопки &ge;44 px (ISS-15), локальні шрифти та прибирання <code>user-scalable=no</code> (ISS-26), режим <code>readOnly</code> у UI.</td></tr>
+            <tr><td><strong>Етап 4 (2–3 тижні)</strong></td><td>Фізика та цеховий друк</td><td>Багатоярусні опори + пропорційний поділ ваги + Z-фільтр у <code>ClearanceCheck</code> (ISS-13), реальний ISO QR-код (ISS-09), <code>masterScenery</code> у райдері (ISS-18), підключення <code>handleExportStageSvg/Png</code> (ISS-23).</td></tr>
+            <tr><td><strong>Етап 5 (3 тижні)</strong></td><td>Продуктивність і модульність</td><td><code>SpatialHashGrid</code> O(N) у <code>CollisionEngine</code> + прибрання дубля <code>computeGroupSmartSnap</code> (ISS-16), декомпозиція <code>StageCanvas</code>/<code>App</code> та видалення 1 176 LOC мертвого коду (ISS-22, ISS-23), <code>React.lazy</code> бандла (ISS-27), <code>strict: true</code> (ISS-26).</td></tr>
+            <tr><td><strong>Етап 6 (3–4 тижні)</strong></td><td>Клієнт &harr; Сервер і команда</td><td>Інтеграція SPA з <code>/api/v1/projects</code> + ETag (ISS-08), перехід із <code>.data/projects.json</code> на SQLite/Postgres, реал-тайм репетиції через WebSockets.</td></tr>
+            <tr><td><strong>Етап 7 (6+ тижнів)</strong></td><td>Індустріальний стандарт</td><td>Шар колосників/штанкетів (Rigging), експорт DXF/MVR/GDTF, повний CI/CD із Playwright E2E та інтеграційними тестами Express.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>7 стратегічних ідей розвитку продукту</h2>
+      <ul class="clean">
+        <li><strong>1. Реальний A* пошук проходів із урахуванням висоти Z:</strong> фільтрація підвісних конструкцій (Z &ge; 2.2 м) + побудова маршрутів виносу великогабаритних декорацій у куліси.</li>
+        <li><strong>2. Гастрольний адаптер (Venue Fit Analyzer):</strong> накладання поточного спектаклю на DXF/SVG гастрольної сцени з підсвіткою обрізаних ділянок.</li>
+        <li><strong>3. Планшет монтувальника за кулісами (Read-Only + WebSocket):</strong> миттєве синхронне оновлення чергової переміни прямо зі столу режисера.</li>
+        <li><strong>4. Хронометрист перемін (Changeover Time Estimator):</strong> автоматичний розрахунок реального часу перестановки за вагою (кг) та дистанцією (м).</li>
+        <li><strong>5. Шар штанкетного господарства (Fly-System / Rigging Layer):</strong> контроль навантаження на штанкетні підйоми та висоти триму.</li>
+        <li><strong>6. Повний друкований пакет зі штампом театру та реальним QR:</strong> вивід готових робочих креслень цехів без AutoCAD.</li>
+        <li><strong>7. Spatial Hash Grid + гібридний Canvas/SVG рендеринг:</strong> підтримка великих оперних постановок на 500–1000+ елементів на 60 FPS.</li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+
+<script>
+const SCORECARD_DATA = [
+  { id: 1, name: 'Архітектура та модульність', w: 10, s: 52, note: 'God components (5434/3295 LOC), 1176 LOC мертвого коду, 0% інтеграції /api/v1, без ErrorBoundary' },
+  { id: 2, name: 'Ядро сценографії та CAD', w: 12, s: 74, note: 'Нативна CL/PL/Z, SmartSnap, груповий BBox; мінуси: customWidth vs scaleX, lerpAngle, isLocked' },
+  { id: 3, name: 'Інженерна фізика та безпека', w: 10, s: 66, note: 'PhysicsSafetyEngine з кешем; мінуси: 1 рівень опор, break на 1-й опорі, ClearanceCheck без Z' },
+  { id: 4, name: 'Моделі даних і Undo/Redo', w: 10, s: 58, note: 'Master Layer, ChangeLog; мінуси: 3 прапорці lock, resetHistory при зміні сцени, поломка sceneOverrides' },
+  { id: 5, name: 'UI/UX (Desktop)', w: 9, s: 78, note: 'Чиста студійна палітра, дві теми, ColorTags; мінуси: Escape у модалках, дубль ID, мікс 3 мов' },
+  { id: 6, name: 'Адаптивність і мобайл', w: 8, s: 38, note: 'BottomSheetDrawer працює; але 2–6 перекриттів у шапці <=1024px, обрізаний док, 75% кнопок <44px' },
+  { id: 7, name: 'Збереження та Crash Recovery', w: 8, s: 64, note: 'LS + IndexedDB з 3с таймаутом; але гонка beforeunload markSessionClean до 240мс запису' },
+  { id: 8, name: 'AI та Імпорт/Експорт', w: 8, s: 61, note: 'Живий Gemini + fallback; мінуси: фейковий QR-код, CSV Formula Injection, неповний райдер' },
+  { id: 9, name: 'Продуктивність і масштаб', w: 8, s: 54, note: 'Швидка збірка 1.51с та робота до N=100; але O(N²) 218мс, timeout при N>=250, бандл 1.14MB' },
+  { id: 10, name: 'Безпека (AppSec)', w: 6, s: 36, note: 'Обхід regex SVG XSS, повна відсутність Auth/RBAC/Rate-Limit/headers, CSV-інʼєкції' },
+  { id: 11, name: 'Тестове покриття (QA)', w: 6, s: 56, note: '20/20 CLI-тестів PASS, але моки замість Express/IDB і 0 UI/E2E тестів у репо' },
+  { id: 12, name: 'Театральна зрілість', w: 5, s: 68, note: 'Унікальна ніша CL/PL/перемін; бракує штанкетів/світла/звуку та мережевої синхронізації цехів' },
+];
+
+const FEATURES_DATA = [
+  ['Простір', 'Шапка та перемикач профілів (Режисер/Технік)', 'App.tsx:2218-2380', 'PARTIAL', 'На desktop ідеально; на <=1024px перекриття з QuickSceneSwitcher'],
+  ['Простір', 'Швидкий перемикач картин (QuickSceneSwitcher)', 'QuickSceneSwitcher.tsx:1-301', 'PARTIAL', 'На вузьких екранах накладається на статус-бейдж і кнопки'],
+  ['Простір', 'Стійкість активної сцени при F5', 'App.tsx:137-139', 'BROKEN', 'Завжди відкриває Сцену 4 замість останньої активної сцени'],
+  ['Простір', 'Мобільна шторка (BottomSheetDrawer)', 'BottomSheetDrawer.tsx:1-817', 'VERIFIED', 'Відкривається по тапу на 390x844 (Chromium E2E)'],
+  ['Простір', 'ProductionWizard / ResetConfirm / MobileCreate', 'App.tsx:3052,3118,3165', 'UNREACHABLE', 'Стан відкриття ніде не встановлюється в true'],
+  ['Простір', 'Застарілі панелі (MobileBottomNav, Layers, Library)', 'src/components/*.tsx', 'UNREACHABLE', '1 176 LOC мертвого коду без жодного імпорту'],
+  ['Холст', 'Театральна сітка CL / PL / Z (50 px/м)', 'StageCanvas.tsx', 'VERIFIED', 'Авансцена, кишені, арʼєрсцена, динамічні лінійки'],
+  ['Холст', 'Одинарне та множинне виділення + Ласо', 'StageCanvas.tsx', 'VERIFIED', 'Shift+Click та рамка виділення працюють'],
+  ['Холст', 'Груповий Bounding Box (Scale + Rotate групи)', 'StageCanvas.tsx, geometry.ts:736', 'PARTIAL', '5 тестів PASS, E2E OK; ігнорує isLocked та дублює computeGroupSmartSnap'],
+  ['Холст', 'SmartSnap та AdjacentDistanceGuides', 'StageCanvas.tsx, smartAlignment.test.ts', 'VERIFIED', '29 асертів PASS; getPlacementBounds ігнорує scaleX/Y'],
+  ['Холст', 'Контекстне та Радіальне меню (QuickRadialMenu)', 'QuickRadialMenu.tsx, StageCanvas:4993', 'PARTIAL', 'У контекстному меню дублюється кнопка #menu-btn-duplicate'],
+  ['Холст', 'Інструменти геометрії та Z-Order', 'GeometryTools.tsx, LayerManagementPanel.tsx', 'VERIFIED', '20 тестів (alignment, geometry, zOrder) PASS'],
+  ['Стан', 'Колірні мітки та теги (ColorTagOrganizerCard)', 'ColorTagOrganizerCard.tsx', 'VERIFIED', '6 тестів PASS + підтверджено кліком у Chromium'],
+  ['Стан', 'Глобальні Undo / Redo (useHistory)', 'hooks/useHistory.ts, App.tsx:540,837', 'BROKEN', 'Скидається resetHistory при зміні сцени; псує sceneOverrides Master-обʼєктів'],
+  ['Стан', 'Блокування обʼєктів (isLocked / lock / locked)', 'types.ts:74-76, geometry.ts:736', 'BROKEN', '3 неузгоджені поля; групове обертання крутить isLocked:true'],
+  ['Стан', 'Режим Read-Only (ProductionProject.readOnly)', 'types.ts:281', 'MISSING', 'Поле є в типі, але UI глобально не блокує редагування'],
+  ['Таймлайн', 'Переходи (Diff & Ghosts) і анімація перестановки', 'TimelineCueManager.tsx, geometry.ts:430', 'PARTIAL', 'lerpAngle і diff дають похибку -340°/350° через межу 0°/360°'],
+  ['Фізика', 'PhysicsSafetyEngine (навантаження, межі, Z)', 'PhysicsSafetyEngine.ts:1-571', 'PARTIAL', '5 тестів PASS; 1-рівневі опори, кеш без мас каталогу'],
+  ['Фізика', 'Перевірка прохідності (ClearanceCheck)', 'PhysicsSafetyEngine.ts:450-510', 'PARTIAL', 'Кнопка працює ("Вузькі проходи: 2"), але ігнорує Z-висоту'],
+  ['Фізика', 'Анти-колізія OBB/SAT (CollisionEngine)', 'CollisionEngine.ts:1-298', 'PARTIAL', 'Працює до ~150 обʼєктів; 218.3мс при N=1000, ігнорує customWidth'],
+  ['AI & Імпорт', 'AI-генератор декорацій (/api/generate-scenery)', 'server.ts:39-173, aiSceneryParser.ts', 'VERIFIED', 'Реальний Gemini API 200 OK за 3898 мс + 38 асертів fallback PASS'],
+  ['AI & Імпорт', 'Імпорт SVG / DXF / PDF / Raster', 'src/import/*', 'PARTIAL', 'Regex-санітайзер SVG обходиться (XSS); DXF без INSERT; PDF лише растр'],
+  ['Експорт', 'Паспорт сцени та QR-код', 'ScenePassportModal.tsx:37-78', 'MOCK', 'Матриця 21x21 є декоративним муляжем, який не сканується'],
+  ['Експорт', 'Технічний райдер та CSV/TSV графік перемін', 'TechnicalRiderModal.tsx, ChangeoverScheduleModal.tsx', 'PARTIAL', 'У райдер не потрапляє masterScenery; CSV вразливий до Formula Injection'],
+  ['Експорт', 'Прямий експорт SVG / PNG холста', 'App.tsx:2152, 2172', 'UNREACHABLE', 'Функції реалізовані, але не підключені до кнопок UI'],
+  ['Сховище', 'localStorage + IndexedDB + Crash Recovery', 'persistenceManager.ts, useCrashRecovery.ts', 'PARTIAL', 'SyncBadge працює; гонка beforeunload markSessionClean до 240мс'],
+  ['Сервер', 'REST API /api/v1/projects та /safety-report', 'server/apiV1Router.ts:1-228', 'VERIFIED', '9/9 HTTP-запитів OK, але 0 викликів з боку фронтенду та 0% Auth']
+];
+
+const ISSUES_DATA = [
+  ['ISS-01', 'P1', 'Обхід SVG-санітайзера (потенційний Stored XSS)', 'svgPlanParser.ts:220-226', '4 regex не блокують <animate>, <set>, <use href="data:..."> та HTML-ентіті', 'Замінити на DOMParser-санітайзер за білим списком тегів і атрибутів'],
+  ['ISS-02', 'P1', 'Відсутні Auth, RBAC, Rate-Limit і headers на Express', 'server.ts, apiV1Router.ts (HTTP тест)', 'Будь-хто в мережі може видаляти проєкти та витрачати Gemini API', 'Додати Bearer Auth middleware, helmet та express-rate-limit'],
+  ['ISS-03', 'P1', 'Втрата правок і злам Crash Recovery у beforeunload', 'useCrashRecovery.ts:106-111, App.tsx:407', 'markSessionClean() викликається до завершення 240мс debounce-запису', 'Виконувати синхронний flush у localStorage і не чистити dirty до запису'],
+  ['ISS-04', 'P1', 'Пошкодження Master Layer та втрата Undo при зміні сцени', 'App.tsx:540-544, 837-887', 'resetHistory() стирає стек; Undo не відновлює sceneOverrides інших сцен', 'Зберігати стек по сценах + окремі дельти для masterScenery/overrides'],
+  ['ISS-05', 'P1', 'Неузгодженість блокування (isLocked / locked / lock)', 'types.ts:74-76, geometry.ts:736, App.tsx:1537', 'Групове обертання та видалення перевіряють лише lock||locked, ігноруючи isLocked', 'Уніфікувати до канонічного isLocked + helper isPlacementLocked()'],
+  ['ISS-06', 'P1', 'Колізія та перекриття шапки на <=1024px', 'Chromium: 2 перекриття 1024px, 4–6 на 768–360px', 'QuickSceneSwitcher накладається на SyncBadge, профілі та Експорт', 'Винести QuickSceneSwitcher у 2-й рядок або компактний дропдаун на <=1024px'],
+  ['ISS-07', 'P1', 'Обрізання нижнього HUD-дока та кнопки Експорт (мобайл)', 'Chromium 360–430px: left:-123px, right:518px', 'Фіксована ширина дока виходить за viewport без прокрутки', 'Додати max-w-[calc(100vw-16px)] overflow-x-auto або 2 ряди на <640px'],
+  ['ISS-08', 'P1', 'Розірваність SPA та готового REST API /api/v1/*', 'grep по src/, apiV1Router.ts', 'Клієнт ніколи не викликає /api/v1/projects; дані ізольовані в одному браузері', 'Підключити серверний sync у PersistenceManager з ETag/Conflict UI'],
+  ['ISS-09', 'P2', 'Фейковий QR-код у «Паспорті сцени»', 'ScenePassportModal.tsx:37-78', 'Генерується несканований 21x21 візерунок без стандарту ISO/IEC 18004', 'Інтегрувати реальну генерацію QR (наприклад, qrcode)'],
+  ['ISS-10', 'P2', 'CSV / Formula Injection та відсутність екранування лапок', 'ChangeoverScheduleModal.tsx:65-81', 'Лапки не екрануються, формули (=,+,-,@) проходять напряму в Excel', 'Застосувати RFC-4180 екранування + нейтралізацію формульних префіксів'],
+  ['ISS-11', 'P2', 'Розбіжність формул габаритів (customWidth vs scaleX)', 'geometry.ts:121,819; CollisionEngine:141; StageCanvas:114', 'Частина функцій ігнорує customWidth, інша — scaleX/Y', 'Впровадити єдиний getEffectiveDimensions(placement, item)'],
+  ['ISS-12', 'P2', 'Помилки кутової математики (0°/360° wrap)', 'geometry.ts:430, 604', 'Анімація 350°->10° крутить на -340°; diff показує 350° замість 10°', 'Застосувати ((delta % 360) + 540) % 360 - 180'],
+  ['ISS-13', 'P2', 'Однорівнева фізика та ClearanceCheck без координати Z', 'PhysicsSafetyEngine.ts:41-59,387,450-510', 'Немає рекурсії станок-на-станку, ділення ваги, кеш без каталогу, Z ігнорується', 'Граф опор із пропорційним поділом, catalog hash, фільтр z<2.2м'],
+  ['ISS-14', 'P2', '5 із 6 модальних вікон не закриваються по Escape', 'Chromium E2E (Rider, Passport, Resize, AI, Import)', 'Обробник Escape реалізовано лише в KeyboardShortcutsModal', 'Винести спільний компонент <ModalShell onClose>'],
+  ['ISS-15', 'P2', '75–77% інтерактивних елементів <44x44 px на тач-екранах', 'Chromium 1024px (61/81), 768px (33/43), 390px (30/40)', 'Дрібні кнопки інспектора та тулбара порушують Apple HIG', 'Задати min-h/min-w 44px для pointer:coarse та мобільних брейкпойнтів'],
+  ['ISS-16', 'P2', 'Складність O(N²) колізій + подвійний computeGroupSmartSnap', 'CollisionEngine: 218мс@1000; StageCanvas:1346,1362', 'Просідання <60 FPS від N=250 та зайва CPU-робота при груповому drag', 'SpatialHashGrid O(N) + видалити зайвий виклик на рядку 1346'],
+  ['ISS-17', 'P2', 'Після F5 завжди відкривається Сцена 4', 'App.tsx:137-139, Chromium E2E', 'useState жорстко бере project.scenes[3]?.id', 'Зберігати та відновлювати activeSceneId у localStorage'],
+  ['ISS-18', 'P2', 'TechnicalRiderModal ігнорує masterScenery + слабка валідація JSON', 'TechnicalRiderModal.tsx:73+', 'Стаціонарні декорації відсутні в стартовій розстановці; немає Zod-валідації', 'Використати composeScenePlacements і схему валідації імпорту'],
+  ['ISS-19', 'P2', 'Використання window.confirm + відсутній React ErrorBoundary', 'App.tsx:1542,1593; main.tsx:7', 'confirm() блокується в iframe; збій SVG дає білий екран', 'Замінити на <ConfirmDialog> та додати <ErrorBoundary>'],
+  ['ISS-20', 'P2', 'handleRotateSelected губить перерахований Z', 'App.tsx:1818-1832', 'При записі кута не зберігається оновлена висота опори', 'Перераховувати Z через calculatePhysicalZ при коміті'],
+  ['ISS-21', 'P3', 'Дубль кнопки «Дублювати» з id="menu-btn-duplicate"', 'StageCanvas.tsx:4993, 5039', 'Дві ідентичні кнопки підряд у контекстному меню', 'Видалити дублікат на рядку 5039'],
+  ['ISS-22', 'P3', 'Моноліти God Components (StageCanvas 5434, App 3295 LOC)', 'wc -l src/**/*.tsx', 'Математика привʼязки й весь стейт змішані з UI-рендером', 'Винести snap у utils, розбити шари StageCanvas, винести Zustand store'],
+  ['ISS-23', 'P3', 'Мертвий та недосяжний код (1 176 LOC + 3 модалки + експорт)', 'MobileBottomNav, LayersPanel, LibrarySidebar, App:2152', 'Невикористовувані компоненти та непідключений експорт SVG/PNG', 'Підключити експорт і ResetModal, видалити застарілі панелі'],
+  ['ISS-24', 'P3', 'Суміш мов (UK/RU/EN) та z:0.78 у дефолтному столі', 'defaultCatalog.ts:1274, PropertyInspector:100-107', 'Англійські матеріали, російські каталоги/сцени, стіл висить у повітрі', 'Уніфікувати українською та виправити z:0 для inst-table-oak'],
+  ['ISS-25', 'P3', 'Застарілі ID обраного/недавнього в InventorySidebar', 'InventorySidebar.tsx:70,80', 'Префікси item-* не існують у STANDARD_CATALOG (sc-*)', 'Оновити початкові ID на актуальні sc-*'],
+  ['ISS-26', 'P3', 'Вимкнений strict:true, user-scalable=no і зовнішні шрифти', 'tsconfig.json, index.html:5,19', 'Пропуск null-помилок, порушення WCAG 1.4.4 zoom, блокування офлайн-завантаження', 'Увімкнути strict:true, прибрати user-scalable=no, бандлити шрифти локально'],
+  ['ISS-27', 'P3', 'Монолітний JS-бандл 1 139.56 kB і мокові тести API/IDB', 'vite build, apiEndpoint.test.ts, persistence.test.ts', 'Головний чанк >500kB; тести перевіряють фейки замість Express/IDB', 'React.lazy для модалок + справжні інтеграційні та E2E-тести'],
+  ['ISS-28', 'P4', 'Chrome warning на navigator.vibrate без жесту користувача', 'Chromium console (mobile-md)', 'Blocked call to navigator.vibrate до першого кліку', 'Перевіряти navigator.userActivation?.hasBeenActive'],
+  ['ISS-29', 'P4', 'Розбіжність package.json і bun.lock без package-lock', 'package.json vs node_modules', 'Різні патерни версій та неможливість npm audit без lockfile', 'Зафіксувати lockfile-політику та engines Node'],
+  ['ISS-30', 'P4', 'Неповне логування ChangeLog для групових і nudge-операцій', 'utils/changeLog.ts, App.tsx', 'Точковий відкат в інспекторі пропускає групові/стрілкові зміни', 'Додати запис у objectChangeLogs для групових дій та nudge']
+];
+
+const THEATRE_ROLES = [
+  { role: '1. Режисер-постановник', score: 7.5 },
+  { role: '2. Сценограф / Художник', score: 6.5 },
+  { role: '4. Завпост', score: 6.5 },
+  { role: '3. Технічний директор', score: 6.0 },
+  { role: '6. Помічник режисера', score: 6.0 },
+  { role: '5. Машиніст сцени', score: 5.5 },
+  { role: '9. Реквізитор / Костюмер', score: 5.0 },
+  { role: '10. Гастрольний менеджер', score: 5.0 },
+  { role: '7. Художник по світлу', score: 2.5 },
+  { role: '8. Звукорежисер', score: 1.5 },
+];
+
+// Tab switching
+document.getElementById('nav-tabs').addEventListener('click', (e) => {
+  const btn = e.target.closest('.tab-btn');
+  if (!btn) return;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+});
+
+// Render Scorecard table & SVGs
+const scBody = document.getElementById('scorecard-tbody');
+SCORECARD_DATA.forEach(r => {
+  const contrib = (r.w * r.s / 100).toFixed(2);
+  const cls = r.s >= 70 ? 'b-ok' : r.s >= 55 ? 'b-warn' : 'b-err';
+  scBody.innerHTML += `<tr><td>${r.id}</td><td><strong>${r.name}</strong></td><td>${r.w}%</td><td><span class="badge ${cls}">${r.s}</span></td><td><strong>${contrib}</strong></td><td>${r.note}</td></tr>`;
+});
+scBody.innerHTML += `<tr style="background:var(--surface-2)"><td colspan="2"><strong>РАЗОМ</strong></td><td><strong>100%</strong></td><td>—</td><td><strong style="color:var(--warn)">59.78</strong></td><td><strong>Підсумок: 59.8 / 100 (Desktop Pilot / MVP)</strong></td></tr>`;
+
+// Bar SVG
+(function renderBars() {
+  const w = 540, h = 360, padL = 195, padR = 45;
+  let svg = `<svg viewBox="0 0 ${w} ${h}" width="100%" style="max-width:${w}px;font-family:var(--sans)">`;
+  SCORECARD_DATA.forEach((d, i) => {
+    const y = 12 + i * 28;
+    const bw = ((w - padL - padR) * d.s) / 100;
+    const col = d.s >= 70 ? '#16A34A' : d.s >= 55 ? '#D97706' : '#DC2626';
+    svg += `<text x="${padL - 8}" y="${y + 15}" text-anchor="end" font-size="11" fill="#292524">${d.name}</text>`;
+    svg += `<rect x="${padL}" y="${y + 3}" width="${w - padL - padR}" height="16" rx="4" fill="#EFECE5"/>`;
+    svg += `<rect x="${padL}" y="${y + 3}" width="${bw}" height="16" rx="4" fill="${col}"/>`;
+    svg += `<text x="${padL + bw + 6}" y="${y + 15}" font-size="11" font-weight="700" fill="#1C1917">${d.s}</text>`;
+  });
+  svg += `</svg>`;
+  document.getElementById('scorecard-bars-svg').innerHTML = svg;
+})();
+
+// Radar SVG
+(function renderRadar() {
+  const size = 360, cx = 180, cy = 180, R = 115, n = SCORECARD_DATA.length;
+  let svg = `<svg viewBox="0 0 ${size} ${size}" width="340" height="340" style="font-family:var(--sans)">`;
+  [25, 50, 75, 100].forEach(lvl => {
+    const r = (R * lvl) / 100;
+    let pts = [];
+    for (let i = 0; i < n; i++) {
+      const a = (Math.PI * 2 * i) / n - Math.PI / 2;
+      pts.push(`${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`);
+    }
+    svg += `<polygon points="${pts.join(' ')}" fill="none" stroke="#DDD7CB" stroke-width="1"/>`;
+  });
+  let valPts = [];
+  SCORECARD_DATA.forEach((d, i) => {
+    const a = (Math.PI * 2 * i) / n - Math.PI / 2;
+    const x2 = cx + R * Math.cos(a), y2 = cy + R * Math.sin(a);
+    svg += `<line x1="${cx}" y1="${cy}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#E7E3DC"/>`;
+    const lx = cx + (R + 22) * Math.cos(a), ly = cy + (R + 22) * Math.sin(a);
+    svg += `<text x="${lx.toFixed(1)}" y="${(ly + 4).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" fill="#57534E">#${d.id} (${d.s})</text>`;
+    const vr = (R * d.s) / 100;
+    valPts.push(`${(cx + vr * Math.cos(a)).toFixed(1)},${(cy + vr * Math.sin(a)).toFixed(1)}`);
+  });
+  svg += `<polygon points="${valPts.join(' ')}" fill="rgba(217,119,6,0.22)" stroke="#B45309" stroke-width="2.5"/>`;
+  svg += `</svg>`;
+  document.getElementById('scorecard-radar-svg').innerHTML = svg;
+})();
+
+// Render Features with filter
+function renderFeatures() {
+  const q = document.getElementById('feature-search').value.toLowerCase();
+  const st = document.getElementById('feature-status').value;
+  const rows = FEATURES_DATA.filter(f => {
+    const matchSt = st === 'ALL' || f[3] === st;
+    const matchQ = !q || f.join(' ').toLowerCase().includes(q);
+    return matchSt && matchQ;
+  });
+  document.getElementById('features-count').textContent = rows.length;
+  document.getElementById('features-tbody').innerHTML = rows.map(f =>
+    `<tr><td><strong>${f[0]}</strong></td><td>${f[1]}</td><td><code>${f[2]}</code></td><td><span class="badge b-${f[3]}">${f[3]}</span></td><td>${f[4]}</td></tr>`
+  ).join('');
+}
+document.getElementById('feature-search').addEventListener('input', renderFeatures);
+document.getElementById('feature-status').addEventListener('change', renderFeatures);
+renderFeatures();
+
+// Render Issues with filter
+let activePrio = 'ALL';
+function renderIssues() {
+  const q = document.getElementById('issue-search').value.toLowerCase();
+  const rows = ISSUES_DATA.filter(r => {
+    const matchP = activePrio === 'ALL' || r[1] === activePrio;
+    const matchQ = !q || r.join(' ').toLowerCase().includes(q);
+    return matchP && matchQ;
+  });
+  document.getElementById('issues-count').textContent = rows.length;
+  document.getElementById('issues-tbody').innerHTML = rows.map(r =>
+    `<tr><td><strong>${r[0]}</strong></td><td><span class="badge b-${r[1]}">${r[1]}</span></td><td><strong>${r[2]}</strong></td><td><code>${r[3]}</code></td><td>${r[4]}</td><td>${r[5]}</td></tr>`
+  ).join('');
+}
+document.getElementById('issue-search').addEventListener('input', renderIssues);
+document.getElementById('issue-priority-chips').addEventListener('click', (e) => {
+  const c = e.target.closest('.chip');
+  if (!c) return;
+  document.querySelectorAll('#issue-priority-chips .chip').forEach(x => x.classList.remove('active'));
+  c.classList.add('active');
+  activePrio = c.dataset.prio;
+  renderIssues();
+});
+renderIssues();
+
+// Theatre roles SVG
+(function renderRoles() {
+  const w = 500, h = 295, padL = 175, padR = 45;
+  let svg = `<svg viewBox="0 0 ${w} ${h}" width="100%" style="max-width:${w}px;font-family:var(--sans)">`;
+  THEATRE_ROLES.forEach((d, i) => {
+    const y = 8 + i * 28;
+    const bw = ((w - padL - padR) * d.score) / 10;
+    const col = d.score >= 6.5 ? '#16A34A' : d.score >= 5 ? '#D97706' : '#DC2626';
+    svg += `<text x="${padL - 8}" y="${y + 15}" text-anchor="end" font-size="11" fill="#292524">${d.role}</text>`;
+    svg += `<rect x="${padL}" y="${y + 3}" width="${w - padL - padR}" height="15" rx="4" fill="#EFECE5"/>`;
+    svg += `<rect x="${padL}" y="${y + 3}" width="${bw}" height="15" rx="4" fill="${col}"/>`;
+    svg += `<text x="${padL + bw + 6}" y="${y + 15}" font-size="11" font-weight="700" fill="#1C1917">${d.score.toFixed(1)}/10</text>`;
+  });
+  svg += `</svg>`;
+  document.getElementById('theatre-roles-svg').innerHTML = svg;
+})();
+
+// Node Perf chart SVG
+(function renderNodePerf() {
+  const pts = [
+    { n: '10', obb: 1.44, phys: 2.97 },
+    { n: '50', obb: 11.48, phys: 3.07 },
+    { n: '100', obb: 6.88, phys: 2.74 },
+    { n: '250', obb: 19.54, phys: 18.64 },
+    { n: '500', obb: 78.04, phys: 30.20 },
+    { n: '1000', obb: 218.33, phys: 44.35 }
+  ];
+  const w = 500, h = 230, padL = 45, padB = 30, padT = 20, padR = 20;
+  const maxY = 230;
+  const xs = pts.map((_, i) => padL + (i * (w - padL - padR)) / (pts.length - 1));
+  const yFn = (v) => h - padB - (v / maxY) * (h - padT - padB);
+  const y16 = yFn(16.6);
+  let svg = `<svg viewBox="0 0 ${w} ${h}" width="100%" style="max-width:${w}px;font-family:var(--sans)">`;
+  svg += `<line x1="${padL}" y1="${y16.toFixed(1)}" x2="${w - padR}" y2="${y16.toFixed(1)}" stroke="#DC2626" stroke-dasharray="4,3"/>`;
+  svg += `<text x="${w - padR}" y="${(y16 - 4).toFixed(1)}" text-anchor="end" font-size="10" fill="#DC2626">Бюджет 60 FPS (16.6 мс)</text>`;
+  const obbPath = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${xs[i].toFixed(1)},${yFn(p.obb).toFixed(1)}`).join(' ');
+  const physPath = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${xs[i].toFixed(1)},${yFn(p.phys).toFixed(1)}`).join(' ');
+  svg += `<path d="${obbPath}" fill="none" stroke="#B91C1C" stroke-width="2.5"/>`;
+  svg += `<path d="${physPath}" fill="none" stroke="#1D4ED8" stroke-width="2.5"/>`;
+  pts.forEach((p, i) => {
+    svg += `<circle cx="${xs[i].toFixed(1)}" cy="${yFn(p.obb).toFixed(1)}" r="4" fill="#B91C1C"/>`;
+    svg += `<circle cx="${xs[i].toFixed(1)}" cy="${yFn(p.phys).toFixed(1)}" r="4" fill="#1D4ED8"/>`;
+    svg += `<text x="${xs[i].toFixed(1)}" y="${h - 10}" text-anchor="middle" font-size="10" fill="#57534E">N=${p.n}</text>`;
+  });
+  svg += `<rect x="55" y="14" width="10" height="10" fill="#B91C1C"/><text x="70" y="23" font-size="10" fill="#1C1917">CollisionEngine OBB (218.3мс@1000)</text>`;
+  svg += `<rect x="275" y="14" width="10" height="10" fill="#1D4ED8"/><text x="290" y="23" font-size="10" fill="#1C1917">PhysicsSafety (44.3мс@1000)</text>`;
+  svg += `</svg>`;
+  document.getElementById('perf-node-svg').innerHTML = svg;
+})();
+</script>
+</body>
+</html>

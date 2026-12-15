@@ -1,0 +1,105 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+
+function read(relPath: string): string {
+  return fs.readFileSync(path.resolve(process.cwd(), relPath), 'utf8');
+}
+
+function runPhase3ArchitectureTests() {
+  const appSrc = read('src/App.tsx');
+  const inspectorSrc = read('src/components/PropertyInspector.tsx');
+  const libraryWrapperSrc = read('src/components/LibraryCatalogPanel.tsx');
+  const quickAddSrc = read('src/components/QuickAddPopover.tsx');
+  const bottomSheetSrc = read('src/components/BottomSheetDrawer.tsx');
+  const catalogBrowserSrc = read('src/components/SceneryCatalogBrowser.tsx');
+  const objectPanelSrc = read('src/components/inspector/ObjectInspectorPanel.tsx');
+  const viteConfigSrc = read('vite.config.ts');
+
+  // 1. Unified SceneryCatalogBrowser replaces duplicate catalog UIs
+  assert.ok(
+    !fs.existsSync(path.resolve(process.cwd(), 'src/components/InventorySidebar.tsx')),
+    'InventorySidebar.tsx must be deleted'
+  );
+  assert.ok(libraryWrapperSrc.includes('SceneryCatalogBrowser'));
+  assert.ok(quickAddSrc.includes('SceneryCatalogBrowser'));
+  assert.ok(bottomSheetSrc.includes('SceneryCatalogBrowser'));
+  assert.ok(inspectorSrc.includes('SceneryCatalogBrowser'));
+
+  // SceneryCatalogBrowser covers required views, 5 categories, silhouettes, and bottom rare actions
+  for (const label of ['Усі', 'Обрані', 'Нещодавні', 'Власні']) {
+    assert.ok(catalogBrowserSrc.includes(label), `Missing catalog view tab: ${label}`);
+  }
+  for (const cat of ['Меблі', 'Сценічні конструкції', 'Текстиль', 'Декорації', 'Світло']) {
+    assert.ok(catalogBrowserSrc.includes(cat), `Missing catalog category: ${cat}`);
+  }
+  assert.ok(catalogBrowserSrc.includes('ScenerySilhouette'));
+  assert.ok(catalogBrowserSrc.includes('useCatalogPreferences'));
+  assert.ok(catalogBrowserSrc.includes('onCreateCustomScenery'));
+  assert.ok(catalogBrowserSrc.includes('onOpenImportPlan'));
+  assert.ok(catalogBrowserSrc.includes('onOpenAiGenerator'));
+
+  // Duplicate mobile create scenery state/modal removed from App.tsx
+  assert.ok(
+    !appSrc.includes('isMobileCreateSceneryOpen'),
+    'App.tsx must not retain duplicate isMobileCreateSceneryOpen state'
+  );
+
+  // 2. Decomposed PropertyInspector & modular sub-panels
+  const inspectorLines = inspectorSrc.split('\n').length;
+  assert.ok(
+    inspectorLines <= 400,
+    `PropertyInspector.tsx should be slim shell (<= 400 lines), got ${inspectorLines}`
+  );
+
+  const subPanels = [
+    'src/components/inspector/SectionAccordion.tsx',
+    'src/components/inspector/SceneInspectorPanel.tsx',
+    'src/components/inspector/ObjectInspectorPanel.tsx',
+    'src/components/inspector/GroupInspectorPanel.tsx',
+    'src/components/inspector/LayersInspectorPanel.tsx',
+    'src/components/inspector/HistoryInspectorPanel.tsx',
+  ];
+  for (const file of subPanels) {
+    assert.ok(fs.existsSync(path.resolve(process.cwd(), file)), `Missing inspector sub-panel: ${file}`);
+  }
+
+  // Specialized lighting vs physical filtering in ObjectInspectorPanel
+  assert.ok(objectPanelSrc.includes('isLightingItem'));
+  assert.ok(objectPanelSrc.includes('isNonPhysical'));
+  assert.ok(objectPanelSrc.includes('!isNonPhysical'), 'Physical safety section must be skipped for non-physical/light objects');
+  assert.ok(objectPanelSrc.includes('useInspectorSections') || inspectorSrc.includes('useInspectorSections'));
+
+  // Single LayerManagementPanel mount through LayersInspectorPanel
+  const layersMatches = inspectorSrc.match(/<LayersInspectorPanel/g) || [];
+  assert.equal(layersMatches.length, 1, 'LayersInspectorPanel should mount once in PropertyInspector');
+
+  // 3. Lazy-loaded modals/overlays & Vite manualChunks code splitting
+  const lazyTargets = [
+    'QuickAddPopover',
+    'BottomSheetDrawer',
+    'TechnicalRiderModal',
+    'ProductionWizardModal',
+    'QuickShiftModal',
+    'ScenePassportModal',
+    'ChangeoverScheduleModal',
+    'KeyboardShortcutsModal',
+    'AiSceneryPromptModal',
+    'StageResizeModal',
+    'RecoveryPromptModal',
+    'ImportPlanWizardModal',
+    'CommandPalette',
+  ];
+  for (const name of lazyTargets) {
+    assert.ok(
+      appSrc.includes(`const ${name} = React.lazy`),
+      `${name} in App.tsx must use React.lazy`
+    );
+  }
+  assert.ok(appSrc.includes('React.Suspense'), 'App.tsx must wrap lazy overlays with React.Suspense');
+  assert.ok(viteConfigSrc.includes('manualChunks'), 'vite.config.ts must configure manualChunks');
+
+  console.log('✓ phase3Architecture verification tests passed');
+}
+
+runPhase3ArchitectureTests();
