@@ -29,6 +29,12 @@ export const LEFT_RAIL_WIDTH = 68;
 export const TIMELINE_HEIGHT = 64;
 export const STATUS_BAR_HEIGHT = 36;
 export const MIN_CANVAS_WIDTH = 520;
+export const MOBILE_BREAKPOINT = 768;
+export const MOBILE_HEADER_HEIGHT = 48;
+export const MOBILE_DOCK_HEIGHT = 64;
+export const MOBILE_SCENE_STRIP_HEIGHT = 44;
+export const MOBILE_SAFE_BOTTOM = 12;
+export const TOUCH_TARGET_MIN = 44;
 
 export function clampInspectorWidth(
   requestedWidth: number,
@@ -45,17 +51,29 @@ export function clampInspectorWidth(
 
 export function computeAvailableCanvasBounds(viewportWidth: number, viewportHeight: number, prefs: WorkspaceLayoutPreferences) {
   const isDesktop = viewportWidth >= 1024;
-  const headerH = prefs.isMaximizedWorkspace ? 0 : HEADER_HEIGHT;
+  const isMobile = viewportWidth < MOBILE_BREAKPOINT;
+  const headerH = prefs.isMaximizedWorkspace
+    ? 0
+    : isMobile
+      ? MOBILE_HEADER_HEIGHT
+      : HEADER_HEIGHT;
   const railW = isDesktop && !prefs.isMaximizedWorkspace ? LEFT_RAIL_WIDTH : 0;
   const inspectorW =
     isDesktop && prefs.isInspectorOpen && !prefs.isMaximizedWorkspace
       ? clampInspectorWidth(prefs.inspectorWidth, viewportWidth)
       : 0;
-  const timelineH = prefs.isMaximizedWorkspace || prefs.isTimelineCollapsed ? 0 : TIMELINE_HEIGHT;
-  const statusH = prefs.isMaximizedWorkspace ? 0 : STATUS_BAR_HEIGHT;
+  const timelineH =
+    prefs.isMaximizedWorkspace || prefs.isTimelineCollapsed
+      ? 0
+      : isMobile
+        ? MOBILE_SCENE_STRIP_HEIGHT
+        : TIMELINE_HEIGHT;
+  const statusH = prefs.isMaximizedWorkspace || isMobile ? 0 : STATUS_BAR_HEIGHT;
+  const dockReserve =
+    isMobile && !prefs.isMaximizedWorkspace ? MOBILE_DOCK_HEIGHT + MOBILE_SAFE_BOTTOM : 0;
 
   const canvasWidth = Math.max(0, viewportWidth - railW - inspectorW);
-  const canvasHeight = Math.max(0, viewportHeight - headerH - timelineH - statusH);
+  const canvasHeight = Math.max(0, viewportHeight - headerH - timelineH - statusH - dockReserve);
   const canvasAreaRatio =
     viewportWidth > 0 && viewportHeight > 0
       ? (canvasWidth * canvasHeight) / (viewportWidth * viewportHeight)
@@ -69,6 +87,8 @@ export function computeAvailableCanvasBounds(viewportWidth: number, viewportHeig
     headerH,
     timelineH,
     statusH,
+    dockReserve,
+    isMobile,
     canvasAreaRatio,
   };
 }
