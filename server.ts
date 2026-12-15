@@ -7,7 +7,6 @@ import { parseSemanticScenery } from './src/utils/aiSceneryParser.js';
 import { createApiV1Router } from './src/server/apiV1Router.js';
 import {
   applySecurityHeaders,
-  createBearerAuthMiddleware,
   createRateLimiter,
 } from './src/server/securityMiddleware.js';
 
@@ -37,7 +36,6 @@ app.use(
   '/api/v1',
   createApiV1Router({
     storageFilePath: path.join(__dirname, '.data', 'projects.json'),
-    apiToken: process.env.STAGECRAFT_API_TOKEN,
   })
 );
 
@@ -46,7 +44,6 @@ const aiRateLimiter = createRateLimiter({
   maxRequests: 30,
   keyPrefix: 'ai-gen',
 });
-const aiBearerAuth = createBearerAuthMiddleware(() => process.env.STAGECRAFT_API_TOKEN);
 
 // Initialize Gemini API client server-side
 const apiKey = process.env.GEMINI_API_KEY;
@@ -62,7 +59,7 @@ const ai = apiKey
   : null;
 
 // POST /api/generate-scenery endpoint
-app.post('/api/generate-scenery', aiRateLimiter, aiBearerAuth, async (req, res) => {
+app.post('/api/generate-scenery', aiRateLimiter, async (req, res) => {
   const { prompt } = req.body || {};
   if (!prompt || typeof prompt !== 'string' || prompt.trim().length === 0) {
     return res.status(400).json({ error: 'Промпт не може бути порожнім. Введіть опис декорації.' });

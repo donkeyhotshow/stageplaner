@@ -183,43 +183,31 @@ test('API v1: POST /api/v1/projects/:id/safety-report computes server-side platf
   });
 });
 
-test('API v1: sets security headers, enforces Bearer token when configured, rate limits, and detects 409 sync conflicts', async () => {
+test('API v1: keeps endpoints open without Bearer auth, rate limits, and detects 409 sync conflicts', async () => {
   await withTestServer(
     async (baseUrl) => {
-      // 1. /health remains open and emits security headers without x-powered-by
       const healthRes = await fetch(`${baseUrl}/api/v1/health`);
       assert.equal(healthRes.status, 200);
       assert.equal(healthRes.headers.get('x-powered-by'), null);
       assert.equal(healthRes.headers.get('x-content-type-options'), 'nosniff');
 
-      // 2. Unauthenticated request is rejected (401); bad token is rejected (403)
-      const unauthRes = await fetch(`${baseUrl}/api/v1/projects`);
-      assert.equal(unauthRes.status, 401);
+      // API routes accept requests without Authorization headers.
+      const listRes = await fetch(`${baseUrl}/api/v1/projects`);
+      assert.equal(listRes.status, 200);
 
-      const badAuthRes = await fetch(`${baseUrl}/api/v1/projects`, {
-        headers: { Authorization: 'Bearer wrong-token' },
-      });
-      assert.equal(badAuthRes.status, 403);
-
-      // 3. Valid token succeeds and returns ETag / savedAt
       const proj = createSampleProject();
-      const authHeaders = {
-        'Content-Type': 'application/json',
-        Authorization: 'Bearer secret-test-token',
-      };
       const put1 = await fetch(`${baseUrl}/api/v1/projects/${proj.id}`, {
         method: 'PUT',
-        headers: authHeaders,
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(proj),
       });
       assert.equal(put1.status, 200);
       const put1Body = (await put1.json()) as { savedAt: string };
       assert.ok(put1Body.savedAt);
 
-      // 4. Stale expectedUpdatedAt triggers 409 Conflict
       const conflictRes = await fetch(`${baseUrl}/api/v1/projects/${proj.id}`, {
         method: 'PUT',
-        headers: authHeaders,
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           project: proj,
           expectedUpdatedAt: '2020-01-01T00:00:00.000Z',
@@ -229,12 +217,10 @@ test('API v1: sets security headers, enforces Bearer token when configured, rate
       const conflictBody = (await conflictRes.json()) as { conflict: boolean };
       assert.equal(conflictBody.conflict, true);
 
-      // 5. Rate limiter triggers 429 once limit exceeded
-      const overLimit = await fetch(`${baseUrl}/api/v1/projects`, {
-        headers: { Authorization: 'Bearer secret-test-token' },
-      });
+      // Rate limiting remains active after auth removal.
+      const overLimit = await fetch(`${baseUrl}/api/v1/projects`);
       assert.equal(overLimit.status, 429);
     },
-    { apiToken: 'secret-test-token', rateLimitMax: 5 }
+    { rateLimitMax: 4 }
   );
 });

@@ -1,4 +1,3 @@
-import crypto from 'node:crypto';
 import type { Request, Response, NextFunction } from 'express';
 
 /**
@@ -33,7 +32,6 @@ export function createRateLimiter(options: RateLimiterOptions) {
 
     if (!existing || now >= existing.resetAt) {
       buckets.set(key, { count: 1, resetAt: now + windowMs });
-      // Periodic prune to avoid unbounded growth in long-running processes
       if (buckets.size > 1000) {
         for (const [k, v] of buckets.entries()) {
           if (now >= v.resetAt) buckets.delete(k);
@@ -63,47 +61,4 @@ export function createRateLimiter(options: RateLimiterOptions) {
  */
 export function isValidProjectId(id: string | undefined): id is string {
   return typeof id === 'string' && /^[a-zA-Z0-9_-]{1,128}$/.test(id);
-}
-
-/**
- * Timing-safe Bearer token verification when STAGECRAFT_API_TOKEN is configured.
- * Leaves `/health` open for readiness checks and leaves dev/preview open when no token is configured.
- */
-export function createBearerAuthMiddleware(getExpectedToken: () => string | undefined) {
-  return function bearerAuthMiddleware(req: Request, res: Response, next: NextFunction): void {
-    if (req.path === '/health') {
-      next();
-      return;
-    }
-
-    const expected = getExpectedToken()?.trim();
-    if (!expected) {
-      next();
-      return;
-    }
-
-    const authHeader = req.headers.authorization;
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
-      res.status(401).json({
-        error: 'Потрібна авторизація (Authorization: Bearer <token>).',
-      });
-      return;
-    }
-
-    const provided = authHeader.slice('Bearer '.length).trim();
-    const expectedBuf = Buffer.from(expected, 'utf-8');
-    const providedBuf = Buffer.from(provided, 'utf-8');
-
-    if (
-      expectedBuf.length !== providedBuf.length ||
-      !crypto.timingSafeEqual(expectedBuf, providedBuf)
-    ) {
-      res.status(403).json({
-        error: 'Недійсний токен доступу API.',
-      });
-      return;
-    }
-
-    next();
-  };
 }
