@@ -1241,13 +1241,25 @@ export const StageCanvas = memo(function StageCanvas({
         touchStateRef.current.initialScale &&
         touchStateRef.current.initialPan
       ) {
+        const rect = containerRef.current?.getBoundingClientRect();
+        if (!rect) return;
+
+        const initialScale = touchStateRef.current.initialScale;
+        const initialPan = touchStateRef.current.initialPan;
+        const initialMidpoint = touchStateRef.current.startClientPos;
         const factor = dist / touchStateRef.current.initialDistance;
-        setScale(
-          Math.min(90, Math.max(16, Math.round(touchStateRef.current.initialScale * factor)))
-        );
+        const nextScale = Math.min(90, Math.max(16, Math.round(initialScale * factor)));
+
+        // Keep the content point under the pinch midpoint anchored while scaling.
+        const anchorX =
+          (initialMidpoint.x - rect.left - rect.width / 2 - initialPan.x) / initialScale;
+        const anchorY =
+          (initialMidpoint.y - rect.top - rect.height / 2 - initialPan.y) / initialScale;
+
+        setScale(nextScale);
         setPan({
-          x: touchStateRef.current.initialPan.x + (midX - touchStateRef.current.startClientPos.x),
-          y: touchStateRef.current.initialPan.y + (midY - touchStateRef.current.startClientPos.y),
+          x: midX - rect.left - rect.width / 2 - anchorX * nextScale,
+          y: midY - rect.top - rect.height / 2 - anchorY * nextScale,
         });
       }
       return;
