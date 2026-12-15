@@ -1,7 +1,7 @@
 # StageCraft Pro — iOS Mobile Hybrid (A+B+C) Progress
 
 > Date: 2026-12-15  
-> Status: Integration started — core mobile chrome components created and wired into `App.tsx`
+> Status: Implemented — mobile chrome components are wired into `App.tsx`
 
 ## Concept (approved: all three → hybrid)
 
@@ -35,3 +35,6 @@
 
 - Two-finger touch cancels object drag
 - MobileObjectHUD for single selection
+- Safety orb derives alerts from the existing stage safety report
+- Mobile scene strip restores the timeline and provides scene/play controls
+- Mobile layout bounds reserve space for the dock and compact scene timeline

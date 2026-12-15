@@ -42,6 +42,10 @@ import { TimelineCueManager } from './components/TimelineCueManager';
 import { QuickSceneSwitcher } from './components/QuickSceneSwitcher';
 import { AppHeader } from './components/AppHeader';
 import { StatusBar } from './components/StatusBar';
+import { MobileFloatingDock } from './components/MobileFloatingDock';
+import { MobileSafetyIndicator, SafetyAlertItem, SafetyLevel } from './components/MobileSafetyIndicator';
+import { MobileSceneStrip } from './components/MobileSceneStrip';
+import { MobileObjectHUD } from './components/MobileObjectHUD';
 import { 
   normalizeProjectMasterScenery, 
   composeScenePlacements, 
@@ -53,7 +57,15 @@ import {
 } from './utils/migration';
 import { useHistory } from './hooks/useHistory';
 import { useCrashRecovery } from './hooks/useCrashRecovery';
-import { useWorkspaceLayout, clampInspectorWidth, WorkspaceMode } from './hooks/useWorkspaceLayout';
+import {
+  useWorkspaceLayout,
+  clampInspectorWidth,
+  WorkspaceMode,
+  MOBILE_DOCK_HEIGHT,
+  MOBILE_SAFE_BOTTOM,
+  MOBILE_SCENE_STRIP_HEIGHT,
+  TIMELINE_HEIGHT,
+} from './hooks/useWorkspaceLayout';
 import { WorkspaceUiProvider, useWorkspaceUi } from './contexts/WorkspaceUiContext';
 import { useEditorShortcutRouter } from './hooks/useEditorShortcutRouter';
 import {
@@ -834,6 +846,60 @@ function AppWorkspace() {
       { forceClearanceCheck: isClearanceManualActive }
     );
   }, [effectiveScenePlacements, catalogMap, project.dimensions, appSettings.physicsSafety, isClearanceManualActive]);
+  const mobileSafety = useMemo(() => {
+    const alerts: SafetyAlertItem[] = [];
+    if (safetyReport.weightLimitExceeded) {
+      alerts.push({
+        id: 'weight-limit',
+        level: 'critical',
+        title: 'Перевищено допустиме навантаження',
+        detail: `${safetyReport.totalStageWeightKg.toFixed(1)} кг із ${safetyReport.maxTotalWeightKg ?? '—'} кг`,
+      });
+    }
+    if (safetyReport.heightLimitExceeded) {
+      alerts.push({
+        id: 'height-limit',
+        level: 'critical',
+        title: 'Перевищено допустиму висоту',
+        detail: `${safetyReport.maxStageElevationZ.toFixed(1)} м із ${safetyReport.maxHeightZ ?? '—'} м`,
+      });
+    }
+    safetyReport.overloadedPlatforms
+      .filter((platform) => platform.isOverloaded && !platform.isIgnored)
+      .forEach((platform) => {
+        alerts.push({
+          id: `platform-${platform.platformInstanceId}`,
+          level: 'warning',
+          title: `Перевантажено: ${platform.platformName}`,
+          detail: `${platform.currentLoadKg.toFixed(1)} кг із ${platform.maxLoadKg} кг`,
+        });
+      });
+    safetyReport.boundaryViolations.forEach((violation) => {
+      alerts.push({
+        id: `boundary-${violation.instanceId}`,
+        level: 'warning',
+        title: `Порушено межі сцени: ${violation.itemName}`,
+        detail: `Вихід за межі ${violation.overflowMeters.toFixed(2)} м`,
+      });
+    });
+    safetyReport.clearanceCorridors
+      .filter((corridor) => corridor.isBlocked)
+      .forEach((corridor) => {
+        alerts.push({
+          id: `clearance-${corridor.id}`,
+          level: 'warning',
+          title: `Перекрито прохід: ${corridor.label}`,
+          detail: `Вільно ${corridor.actualMinWidthMeters.toFixed(2)} м, потрібно ${corridor.requiredWidthMeters.toFixed(2)} м`,
+        });
+      });
+
+    const level: SafetyLevel = safetyReport.hasBlockingViolation
+      ? 'critical'
+      : alerts.length > 0
+        ? 'warning'
+        : 'ok';
+    return { alerts, level };
+  }, [safetyReport]);
 
   // Selected item lookup
   const selectedSceneryPlacement = useMemo(() => {
@@ -3058,7 +3124,7 @@ function AppWorkspace() {
       </footer>
 
       {/* 4. COMPACT 24PX BOTTOM STATUS BAR (hidden in Focus Mode & < 768px phones) */}
-      {!isFocusMode && (
+      {!isFocusMode && !isMobile && (
         <StatusBar
           workspaceMode={workspaceMode}
           onToggleWorkspaceMode={handleToggleWorkspaceMode}
@@ -3086,6 +3152,71 @@ function AppWorkspace() {
           isInspectorOpen={isDesktopInspectorOpen}
           onToggleInspector={handleToggleInspector}
         />
+      )}
+
+      {isMobile && !isFocusMode && (
+        <>
+          <MobileSafetyIndicator alerts={mobileSafety.alerts} level={mobileSafety.level} />
+
+          {selectedSceneryPlacement &&
+            selectedIds.length <= 1 &&
+            !isBottomSheetOpen &&
+            !isQuickAddOpen && (
+              <MobileObjectHUD
+                placement={selectedSceneryPlacement}
+                item={selectedSceneryItem}
+                onOpenInspector={() => {
+                  setBottomSheetTab('inspector');
+                  setInspectorTab('object');
+                  handleOpenInspector();
+                }}
+                onToggleLock={() => handleToggleLockSelected(selectedSceneryPlacement.instanceId)}
+                onDuplicate={() => handleDuplicatePlacement(selectedSceneryPlacement.instanceId)}
+                onDelete={() => handleDeletePlacement(selectedSceneryPlacement.instanceId)}
+                onRotate90={() => handleRotateSelected(90)}
+                bottomOffset={
+                  (isTimelineCollapsed ? MOBILE_SAFE_BOTTOM : TIMELINE_HEIGHT + MOBILE_SAFE_BOTTOM) +
+                  MOBILE_DOCK_HEIGHT +
+                  8 +
+                  (isTimelineCollapsed ? MOBILE_SCENE_STRIP_HEIGHT : 0)
+                }
+              />
+            )}
+
+          <MobileFloatingDock
+            activeTool={leftToolbarTool}
+            onChangeTool={handleLeftToolbarChange}
+            theme={theme}
+            isQuickAddOpen={isQuickAddOpen || (isBottomSheetOpen && bottomSheetTab === 'catalog')}
+            onOpenAddLibrary={handleLeftToolbarOpenAdd}
+            onOpenRuler={handleLeftToolbarToggleRuler}
+            layers={layers}
+            onChangeLayers={handleChangeLayers}
+            isMaximizedWorkspace={isFocusMode}
+            onToggleMaximizeWorkspace={handleToggleFocusMode}
+            onOpenLayersPanel={() => {
+              setInspectorTab('layers');
+              setBottomSheetTab('inspector');
+              handleOpenInspector();
+            }}
+            bottomOffset={
+              isTimelineCollapsed ? MOBILE_SAFE_BOTTOM : TIMELINE_HEIGHT + MOBILE_SAFE_BOTTOM
+            }
+          />
+
+          {isTimelineCollapsed && (
+            <MobileSceneStrip
+              scenes={project.scenes}
+              currentSceneId={currentSceneId}
+              onSelectScene={handleSelectScene}
+              onAddScene={handleCreateScene}
+              isPlaying={isPlaying}
+              onTogglePlay={handleTogglePlay}
+              onExpandTimeline={() => setTimelineCollapsed(false)}
+              theme={theme}
+            />
+          )}
+        </>
       )}
 
       {/* EDGE-PEEK SENSORS FOR HIDDEN PANELS */}
@@ -3177,7 +3308,7 @@ function AppWorkspace() {
             </div>
           )}
 
-          {!isFooterPeeked && (
+          {!isMobile && !isFooterPeeked && (
             <div className="fixed bottom-3 right-3 z-30 flex items-center gap-1.5 p-1 rounded-[6px] border border-[var(--sc-border)] bg-[var(--sc-surface)] text-[var(--sc-text)] shadow-md pointer-events-auto">
               <button
                 type="button"

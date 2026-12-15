@@ -1057,6 +1057,16 @@ export const StageCanvas = memo(function StageCanvas({
         clearTimeout(touchStateRef.current.longPressTimer);
         touchStateRef.current.longPressTimer = null;
       }
+      if (
+        touchStateRef.current.mode === 'drag' ||
+        touchStateRef.current.mode === 'touch_down' ||
+        touchStateRef.current.mode === 'group_transform' ||
+        draggingTarget
+      ) {
+        setDraggingTarget(null);
+        setSmartGuides([]);
+        onInteractionEnd?.();
+      }
       const t1 = e.touches[0];
       const t2 = e.touches[1];
       touchStateRef.current = {
@@ -1412,7 +1422,7 @@ export const StageCanvas = memo(function StageCanvas({
       }}
     >
       {/* COMPACT MOBILE CRITICAL SAFETY ALERT (visible only when StatusBar is hidden < 768px AND warnings exist) */}
-      {mobileCriticalAlertCount > 0 && safetyReport && (
+      {!isMobile && mobileCriticalAlertCount > 0 && safetyReport && (
         <div className="md:hidden absolute top-3 right-3 z-20">
           <button
             type="button"
@@ -1611,6 +1621,7 @@ export const StageCanvas = memo(function StageCanvas({
 
       {/* CONTEXTUAL SELECTION BAR */}
       {!isAnyTransformActive &&
+        (!isMobile || activeSelectedPlacements.length > 1) &&
         (hasActiveSelection ? (
           <div
             id="canvas-selection-action-bar"
