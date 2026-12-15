@@ -1103,6 +1103,16 @@ export const StageCanvas = memo(function StageCanvas({
         if (closestId) placementId = closestId;
       }
 
+      if (isHandPanMode) {
+        touchStateRef.current = {
+          mode: 'pan',
+          startClientPos: { x: t.clientX, y: t.clientY },
+          initialPan: { ...pan },
+          hasMoved: false,
+        };
+        return;
+      }
+
       if (isMarqueeMode) {
         startMarqueeSession(t.clientX, t.clientY, false, placementId || undefined);
         touchStateRef.current = {
