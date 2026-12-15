@@ -68,6 +68,37 @@ test('imports a real text file, builds a layout, previews a transition and prese
 
 test.describe('play workflow at 320px', () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 320, height: 736 } });
+  test('can skip the script and scenery or start again directly with blocking', async ({ page }) => {
+    await page.goto('/');
+    const play = page.getByRole('button', { name: 'П’єса', exact: true });
+    await play.tap();
+    await page.getByRole('button', { name: 'Почати без п’єси', exact: true }).tap();
+    const scene = page.getByLabel('Сцена вистави');
+    await expect(scene.locator('option')).toHaveCount(1);
+    await page.getByRole('button', { name: 'Без декорацій → мізансцени' }).tap();
+    await expect(page.getByRole('button', { name: 'Мізансцени', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await page.getByLabel('Ім’я нової ролі').fill('Одарка');
+    await page.getByRole('button', { name: '+ Роль', exact: true }).tap();
+    const svg = page.locator('[data-stage-touch-surface]');
+    const box = (await svg.boundingBox())!;
+    await page.touchscreen.tap(box.x + box.width * .52, box.y + box.height * .48);
+    await expect(svg.getByRole('button', { name: 'Одарка на сцені' })).toBeVisible();
+    await expect(svg.locator('[data-placement-id]')).toHaveCount(0);
+    const firstScene = await scene.inputValue();
+    await play.tap();
+    await page.getByRole('button', { name: 'Новий проєкт: лише мізансцени' }).tap();
+    await expect(scene).not.toHaveValue(firstScene);
+    const firstProjectSaved = await page.evaluate(sceneId => {
+      const library = JSON.parse(localStorage.getItem('stagecraft_projects_library_v1') || '{}') as Record<string, { scenes?: { id: string; actors?: unknown[] }[] }>;
+      return Object.values(library).some(project =>
+        project.scenes?.some(saved => saved.id === sceneId && saved.actors?.length === 1));
+    }, firstScene);
+    expect(firstProjectSaved).toBe(true);
+    await expect(page.getByRole('button', { name: 'Мізансцени', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await expect(svg.getByRole('button', { name: 'Одарка на сцені' })).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  });
+
   test('touch places and moves cast without spilling controls off screen', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('button', { name: 'П’єса', exact: true }).tap();
