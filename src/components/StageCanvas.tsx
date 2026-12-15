@@ -1559,7 +1559,7 @@ export const StageCanvas = memo(function StageCanvas({
       {/* FLOATING TOP-LEFT ZOOM STRIP (Mobile < 768px only; Tablet/Desktop uses StatusBar) */}
       <div
         id="canvas-top-zoom-pill"
-        className="md:hidden absolute top-3 left-3 z-20 flex items-center gap-0.5 p-1 border rounded-[6px] shadow-xs text-xs max-w-[calc(100%-24px)] overflow-x-auto no-scrollbar bg-[var(--sc-surface)] border-[var(--sc-border)] text-[var(--sc-text)]"
+        className="min-[1024px]:hidden absolute top-3 left-3 z-20 flex items-center gap-0.5 p-1 border rounded-[6px] shadow-xs text-xs max-w-[calc(100%-24px)] overflow-x-auto no-scrollbar bg-[var(--sc-surface)] border-[var(--sc-border)] text-[var(--sc-text)]"
       >
         <button
           type="button"
@@ -1627,7 +1627,7 @@ export const StageCanvas = memo(function StageCanvas({
             id="canvas-selection-action-bar"
             className={`absolute left-1/2 -translate-x-1/2 z-25 flex items-center gap-1 p-1 rounded-[8px] border border-[var(--sc-border)] bg-[var(--sc-surface)] text-[var(--sc-text)] shadow-[0_8px_24px_rgba(0,0,0,0.22)] transition-all duration-150 select-none max-w-[calc(100%-20px)] sm:max-w-[92vw] ${
               selectionBarDock === 'top'
-                ? 'top-14 md:top-3.5'
+                ? 'top-14 min-[1024px]:top-3.5'
                 : 'bottom-[calc(env(safe-area-inset-bottom,0px)+12px)] sm:bottom-4'
             }`}
           >
@@ -2222,7 +2222,7 @@ export const StageCanvas = memo(function StageCanvas({
             {/* MOBILE / TABLET IDLE CANVAS DOCK */}
             <div
               id="stage-canvas-hud-toolbar"
-              className="lg:hidden absolute bottom-[calc(env(safe-area-inset-bottom,0px)+12px)] sm:bottom-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-0.5 sm:gap-1 p-1 rounded-[8px] shadow-[0_8px_24px_rgba(0,0,0,0.22)] border border-[var(--sc-border)] bg-[var(--sc-surface)] text-[var(--sc-text)] text-[11px] sm:text-xs select-none max-w-[calc(100%-12px)] overflow-x-auto no-scrollbar"
+              className="hidden"
             >
               <button
                 type="button"
@@ -2360,6 +2360,7 @@ export const StageCanvas = memo(function StageCanvas({
         width="100%"
         height="100%"
         className="w-full h-full"
+        data-stage-touch-surface
         onDoubleClick={() => {
           handleFitToScreen();
           triggerHaptic(14);
