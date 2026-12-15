@@ -26,7 +26,7 @@ export function MobileSceneStrip({
 }: MobileSceneStripProps) {
   return (
     <div
-      className="fixed bottom-[calc(76px+env(safe-area-inset-bottom,0px))] left-2 right-2 z-40 flex h-12 items-center gap-1.5 rounded-2xl border border-[var(--sc-border)] bg-[var(--sc-surface)]/95 p-1.5 text-[var(--sc-text)] shadow-lg backdrop-blur-xl md:hidden"
+      className="fixed bottom-[calc(76px+env(safe-area-inset-bottom,0px))] left-2 right-2 z-40 flex h-12 items-center gap-1.5 rounded-2xl border border-[var(--sc-border)] bg-[var(--sc-surface)]/95 p-1.5 text-[var(--sc-text)] shadow-lg backdrop-blur-xl min-[1024px]:hidden"
       data-theme={theme}
       aria-label="Картини вистави"
     >
