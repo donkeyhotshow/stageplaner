@@ -35,6 +35,7 @@ import { triggerHaptic } from '../utils/CollisionEngine';
 
 export interface AppHeaderProps {
   project: ProductionProject;
+  guided?: boolean;
   workspaceMode: WorkspaceMode;
   onChangeWorkspaceMode: (mode: WorkspaceMode) => void;
   profile: UserProfile;
@@ -76,6 +77,7 @@ export interface AppHeaderProps {
 
 export function AppHeader({
   project,
+  guided = false,
   workspaceMode,
   onChangeWorkspaceMode,
   profile,
@@ -153,7 +155,7 @@ export function AppHeader({
       </div>
 
       {/* Center Zone: Primary Workspace Mode Switcher (Планшет / Переміни) */}
-      <div
+      {!guided && <div
         role="tablist"
         aria-label="Основний режим роботи"
         className="flex items-center p-0.5 sm:p-1 rounded-[8px] bg-[var(--sc-elevated)] border border-[var(--sc-border)] shrink-0"
@@ -194,7 +196,7 @@ export function AppHeader({
         >
           Переміни
         </button>
-      </div>
+      </div>}
 
       {/* Right Zone: Undo/Redo + Save Status + Global Menu */}
       <div className="flex items-center gap-1 sm:gap-1.5 shrink-0 justify-end">

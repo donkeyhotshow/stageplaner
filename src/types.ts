@@ -38,6 +38,7 @@ export interface SceneryItem {
 export interface ActorProfile {
   id: string;
   name: string;
+  performerName?: string;
   initials: string;   // e.g. "М", "Я", "Г"
   color: string;      // Token color
   roleDescription?: string;
@@ -162,6 +163,8 @@ export interface StageScene {
   easing?: EasingType;
   sceneryProps: StagePlacement[];
   actors: ActorPlacement[];
+  suggestedActorIds?: string[]; // Дійові особи, визначені за репліками під час імпорту п’єси.
+  changeoverDurationSec?: number; // Тривалість переміни з попередньої сцени.
   transitionType?: TransitionType;
   transitionPerformer?: TransitionPerformer;
   directorNotes?: string;

@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback, memo } from 'react';
 import {
+  ActorPlacement, ActorProfile, Point,
   StageDimensions,
   StagePlacement,
   SceneryItem,
@@ -65,6 +66,7 @@ import { useCanvasViewport, StageCanvasZoomController } from '../hooks/canvas/us
 import { useMarqueeSelection } from '../hooks/canvas/useMarqueeSelection';
 import { useRulerTool } from '../hooks/canvas/useRulerTool';
 import { useCanvasDragAndTransform } from '../hooks/canvas/useCanvasDragAndTransform';
+import { StageActorsSvg } from './canvas/StageActorsSvg';
 import { StageBlueprintSvg } from './canvas/StageBlueprintSvg';
 import { StageDiffOverlaySvg } from './canvas/StageDiffOverlaySvg';
 import { StageSceneryLayerSvg } from './canvas/StageSceneryLayerSvg';
@@ -87,6 +89,14 @@ export type { StageCanvasZoomController };
 
 interface StageCanvasProps {
   dimensions: StageDimensions;
+  actorPlacements?: ActorPlacement[];
+  actorsRoster?: ActorProfile[];
+  blockingMode?: boolean;
+  readOnlyScenery?: boolean;
+  selectedActorId?: string;
+  actorSceneId?: string;
+  onPlaceActor?: (id: string, point: Point) => void;
+  onSelectActor?: (id: string) => void;
   sceneryPlacements: StagePlacement[];
   catalog: SceneryItem[];
   selectedId: string | null;
@@ -159,6 +169,7 @@ interface StageCanvasProps {
 
 export const StageCanvas = memo(function StageCanvas({
   dimensions,
+  actorPlacements, actorsRoster, blockingMode = false, readOnlyScenery = false, actorSceneId, selectedActorId = "", onPlaceActor, onSelectActor,
   sceneryPlacements,
   catalog,
   selectedId,
@@ -678,8 +689,10 @@ export const StageCanvas = memo(function StageCanvas({
     ]
   );
 
+  const blockingPress = useRef<Point | null>(null);
   const handleMouseDown = (e: React.MouseEvent) => {
     if (activePenIdRef.current !== null) return;
+    blockingPress.current = blockingMode && e.button === 0 && !e.altKey ? { x: e.clientX, y: e.clientY } : null;
     if (contextMenuTarget) setContextMenuTarget(null);
     const targetEl = e.target as HTMLElement;
     if (e.button === 1 || e.altKey || isHandPanMode) {
@@ -1414,6 +1427,7 @@ export const StageCanvas = memo(function StageCanvas({
   return (
     <div
       ref={containerRef}
+      data-stage-layout-only={readOnlyScenery || undefined}
       onMouseDown={handleMouseDown}
       onMouseMove={handleMouseMove}
       onMouseUp={releaseAllInteractions}
@@ -1423,7 +1437,7 @@ export const StageCanvas = memo(function StageCanvas({
       onPointerCancel={handleContainerPointerUp}
       onWheel={handleWheel}
       onDragOver={handleDragOver}
-      onDrop={handleDrop}
+      onDrop={readOnlyScenery ? e => e.preventDefault() : handleDrop}
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
@@ -2393,19 +2407,31 @@ export const StageCanvas = memo(function StageCanvas({
         data-stage-touch-surface
         width="100%"
         height="100%"
-        className="w-full h-full"
+        className={`w-full h-full ${readOnlyScenery ? "sc-blocking" : ""}`}
         onDoubleClick={() => {
           handleFitToScreen();
           triggerHaptic(14);
         }}
         onContextMenu={(e) => {
           const targetEl = e.target as HTMLElement | null;
+          if (readOnlyScenery) { e.preventDefault(); return; }
           if (targetEl?.closest?.('[data-placement-id]')) return;
           e.preventDefault();
           setContextMenuTarget({ kind: 'canvas', screenX: e.clientX, screenY: e.clientY });
           triggerHaptic(10);
         }}
-        onClick={(e) => handleRulerCanvasClick(e.clientX, e.clientY)}
+        onClick={(e) => {
+          if (blockingMode && !isHandPanMode && !isRulerActive) {
+            if (e.altKey || (blockingPress.current &&
+                Math.hypot(e.clientX - blockingPress.current.x, e.clientY - blockingPress.current.y) > 5)) return;
+            const point = clientToMeters(e.clientX, e.clientY);
+            if (selectedActorId && Math.abs(point.x) <= dimensions.width / 2 &&
+                point.y >= -(dimensions.apronDepth || 0) && point.y <= dimensions.depth)
+              onPlaceActor?.(selectedActorId, point);
+            return;
+          }
+          handleRulerCanvasClick(e.clientX, e.clientY);
+        }}
       >
         <ScenerySymbolsDefs />
 
@@ -2493,6 +2519,12 @@ export const StageCanvas = memo(function StageCanvas({
             onPlacementContextMenu={handlePlacementContextMenu}
             onUnlockClick={handleUnlockBadgeClick}
           />
+
+          {actorPlacements?.length && actorsRoster?.length ? <StageActorsSvg key={actorSceneId}
+            actors={actorPlacements} roster={actorsRoster} selected={selectedActorId}
+            interactive={blockingMode && !isHandPanMode && !isRulerActive}
+            toSvgX={toSvgX} toSvgY={toSvgY} toMeters={clientToMeters}
+            onMove={onPlaceActor} onSelect={onSelectActor} /> : null}
 
           <SelectionGizmoSvg
             multiSelectionBounds={multiSelectionBounds}
