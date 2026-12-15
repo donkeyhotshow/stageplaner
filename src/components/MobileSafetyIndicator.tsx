@@ -29,7 +29,7 @@ export function MobileSafetyIndicator({ alerts, level }: MobileSafetyIndicatorPr
     level === 'critical' ? AlertCircle : level === 'warning' ? AlertTriangle : CheckCircle2;
 
   return (
-    <div className="fixed right-3 top-[calc(env(safe-area-inset-top,0px)+56px)] z-40 md:hidden">
+    <div className="fixed right-3 top-[calc(env(safe-area-inset-top,0px)+56px)] z-40 min-[1024px]:hidden">
       <button
         type="button"
         id="canvas-mobile-safety-alert"

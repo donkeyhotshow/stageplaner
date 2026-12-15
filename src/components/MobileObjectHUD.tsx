@@ -38,7 +38,7 @@ export function MobileObjectHUD({
 
   return (
     <section
-      className="fixed left-2 right-2 z-40 mx-auto flex max-w-[680px] items-center gap-1 overflow-x-auto rounded-2xl border border-[var(--sc-border)] bg-[var(--sc-surface)]/95 p-1.5 text-[var(--sc-text)] shadow-xl backdrop-blur-xl md:hidden"
+      className="fixed left-2 right-2 z-40 mx-auto flex max-w-[680px] items-center gap-1 overflow-x-auto rounded-2xl border border-[var(--sc-border)] bg-[var(--sc-surface)]/95 p-1.5 text-[var(--sc-text)] shadow-xl backdrop-blur-xl min-[1024px]:hidden"
       style={{
         bottom: `calc(${bottomOffset}px + env(safe-area-inset-bottom, 0px))`,
       }}

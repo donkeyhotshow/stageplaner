@@ -281,7 +281,7 @@ export function AppHeader({
             }`}
           >
             <Menu className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
-            <span className="hidden md:inline">Меню</span>
+            <span className="hidden min-[1024px]:inline">Меню</span>
           </button>
 
           {isMenuOpen && (

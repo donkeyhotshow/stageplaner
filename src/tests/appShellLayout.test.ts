@@ -40,7 +40,7 @@ function runAppShellLayoutTests() {
   assert.equal(MIN_INSPECTOR_WIDTH, 300);
   assert.equal(MAX_INSPECTOR_WIDTH, 480);
   assert.equal(DEFAULT_INSPECTOR_WIDTH, 340);
-  assert.equal(MOBILE_BREAKPOINT, 768);
+  assert.equal(MOBILE_BREAKPOINT, 1024);
   assert.equal(MOBILE_HEADER_HEIGHT, 48);
   assert.equal(MOBILE_DOCK_HEIGHT, 64);
   assert.equal(MOBILE_SCENE_STRIP_HEIGHT, 44);
@@ -53,7 +53,8 @@ function runAppShellLayoutTests() {
     { name: 'Target Laptop', width: 1366, height: 768, isDesktop: true },
     { name: 'Compact Laptop', width: 1280, height: 720, isDesktop: true },
     { name: 'Tablet Landscape', width: 1024, height: 768, isDesktop: true },
-    { name: 'Tablet Portrait', width: 768, height: 1024, isDesktop: false },
+    { name: 'Tablet Portrait 768', width: 768, height: 1024, isDesktop: false },
+    { name: 'iPad Portrait', width: 834, height: 1194, isDesktop: false },
     { name: 'Mobile Portrait', width: 390, height: 844, isDesktop: false },
   ];
 
@@ -126,9 +127,14 @@ function runAppShellLayoutTests() {
   assert.equal(mobileBounds.statusH, 0);
   assert.equal(mobileBounds.dockReserve, MOBILE_DOCK_HEIGHT + MOBILE_SAFE_BOTTOM);
   assert.equal(mobileBounds.canvasHeight, 844 - 48 - 44 - 76);
-  const tabletBounds = computeAvailableCanvasBounds(768, 1024, openPrefs);
-  assert.equal(tabletBounds.isMobile, false, '768px is outside mobile breakpoint');
-  assert.equal(tabletBounds.dockReserve, 0);
+  const tabletBounds = computeAvailableCanvasBounds(834, 1194, openPrefs);
+  assert.equal(tabletBounds.isMobile, true, 'iPad portrait uses the compact touch workspace');
+  assert.equal(tabletBounds.dockReserve, MOBILE_DOCK_HEIGHT + MOBILE_SAFE_BOTTOM);
+  const tabletLandscapeBounds = computeAvailableCanvasBounds(1180, 820, openPrefs);
+  assert.equal(tabletLandscapeBounds.isMobile, false, 'iPad landscape uses the desktop workspace');
+  assert.equal(tabletLandscapeBounds.dockReserve, 0);
+  assert.equal(computeAvailableCanvasBounds(1023, 768, openPrefs).isMobile, true);
+  assert.equal(computeAvailableCanvasBounds(1024, 768, openPrefs).isMobile, false);
 
   // 3. Persistence round-trip for workspaceMode & isTimelineCollapsed
   const store = new Map<string, string>();

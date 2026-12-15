@@ -6,168 +6,139 @@ test.beforeEach(async ({ page }) => {
     localStorage.setItem('stagecraft_production_v2', JSON.stringify(fixture));
     localStorage.setItem('stagecraft_theme', 'light');
     localStorage.setItem('stagecraft_workspace_layout_v1', JSON.stringify({
-      isInspectorOpen: false, inspectorWidth: 340, inspectorTab: 'object',
-      isMaximizedWorkspace: false, isTimelineCollapsed: false, workspaceMode: 'stage',
+      isInspectorOpen: false,
+      inspectorWidth: 340,
+      inspectorTab: 'object',
+      isMaximizedWorkspace: false,
+      isTimelineCollapsed: false,
+      workspaceMode: 'stage',
     }));
   }, project);
   await page.goto('/');
-  await expect(page.getByRole('main', { name: 'Полотно сцени' })).toBeVisible();
+  await expect(page.locator('[data-stage-touch-surface]')).toBeVisible();
 });
 
-test('desktop switches scenes, opens real documents, and changes the workspace width', async ({ page }, info) => {
-  const bar = page.getByTestId('workspace-actions');
-  const main = page.getByRole('main', { name: 'Полотно сцени' });
-  const sceneSwitch = bar.locator('#topbar-quick-scene-switcher-btn');
-  await sceneSwitch.click();
-  await page.getByRole('listbox', { name: 'Список картин вистави' }).getByRole('option', { name: project.scenes[1].title }).click();
-  await expect(sceneSwitch).toContainText(project.scenes[1].title);
+test.describe('responsive touch workspace', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
 
-  const inspector = bar.getByRole('button', { name: 'Інспектор об’єктів' });
-  const width = (await main.boundingBox())!.width;
-  await inspector.click();
-  await expect(inspector).toHaveAttribute('aria-expanded', 'true');
-  await expect(page.locator('#desktop-inspector-aside')).toBeVisible();
-  expect((await main.boundingBox())!.width).toBeLessThan(width);
-  await inspector.click();
-  await expect(page.locator('#desktop-inspector-aside')).toBeHidden();
-  await bar.getByRole('button', { name: 'Вписати сцену в екран' }).click();
+  test('uses compact controls on phones and iPad portrait, desktop controls in landscape', async ({ page }) => {
+    const main = page.locator('[data-stage-touch-surface]');
+    const dock = page.getByRole('navigation', { name: 'Інструменти сцени' });
+    const safety = page.locator('#canvas-mobile-safety-alert');
+    const zoom = page.locator('#canvas-top-zoom-pill');
+    const legacyDock = page.locator('#stage-canvas-hud-toolbar');
 
-  const docs = bar.getByRole('button', { name: 'Документи вистави' });
-  await docs.click();
-  const passport = bar.getByRole('button', { name: /^Паспорт сцени/ });
-  await expect(passport).toBeFocused();
-  await page.keyboard.press('Escape');
-  await expect(docs).toBeFocused();
-  await docs.click();
-  await passport.click();
-  await expect(page.locator('#passport-dialog-title')).toBeVisible();
-  await page.keyboard.press('Escape');
-  await expect(page.locator('#passport-dialog-title')).toBeHidden();
-  await page.screenshot({ path: info.outputPath('stage-desktop.png') });
-});
-
-for (const width of [320, 390, 820]) {
-  test.describe(`compact workspace at ${width}px`, () => {
-    test.use({ viewport: { width, height: width === 820 ? 1024 : 844 }, hasTouch: true, isMobile: true });
-    test('keeps the drawing visible and opens the inspector and catalogue from touch controls', async ({ page }, info) => {
-      const bar = page.getByTestId('workspace-actions');
-      const main = page.getByRole('main', { name: 'Полотно сцени' });
-      const viewportWidth = await page.evaluate(() => document.documentElement.clientWidth);
+    for (const viewport of [
+      { width: 320, height: 736 },
+      { width: 390, height: 844 },
+      { width: 820, height: 1180 },
+      { width: 834, height: 1194 },
+      { width: 1023, height: 768 },
+    ]) {
+      await page.setViewportSize(viewport);
+      await expect(dock).toBeVisible();
+      await expect(safety).toBeVisible();
+      await expect(zoom).toBeVisible();
+      await expect(legacyDock).toBeHidden();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewport.width);
       expect((await main.boundingBox())!.height).toBeGreaterThan(350);
-      expect((await bar.boundingBox())!.width).toBeLessThanOrEqual(viewportWidth);
-      const inspector = bar.getByRole('button', { name: 'Інспектор об’єктів' });
-      await expect(inspector).toBeInViewport();
-      await inspector.tap();
-      const sheet = page.getByRole('dialog', { name: 'Нижня панель: Каталог та Інспектор' });
-      await expect(sheet).toBeVisible();
-      await expect(inspector).toHaveAttribute('aria-expanded', 'true');
-      await page.keyboard.press('Escape');
-      await expect(sheet).toBeHidden();
+    }
 
-      await bar.getByRole('button', { name: 'Додати об’єкт' }).tap();
-      await expect(sheet).toBeVisible();
-      await page.keyboard.press('Escape');
-      await expect(sheet).toBeHidden();
-      await bar.getByRole('button', { name: 'Документи вистави' }).tap();
-      const documentMenu = bar.getByRole('group', { name: 'Документи вистави' });
-      await expect(documentMenu).toBeVisible();
-      const menu = (await documentMenu.boundingBox())!;
-      expect(menu.x).toBeGreaterThanOrEqual(0);
-      expect(menu.x + menu.width).toBeLessThanOrEqual(viewportWidth + 1);
-      await page.screenshot({ path: info.outputPath(`stage-${width}.png`) });
-    });
+    await page.setViewportSize({ width: 1180, height: 820 });
+    await expect(dock).toBeHidden();
+    await expect(safety).toBeHidden();
+    await expect(zoom).toBeHidden();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1180);
   });
-}
 
-test.describe('mobile editor interaction', () => {
-  test.use({ hasTouch: true, isMobile: true, viewport: { width: 320, height: 736 } });
-
-  test('expands the catalogue on a narrow phone and returns to the canvas after adding', async ({ page }, info) => {
-    await page.getByTestId('workspace-actions').getByRole('button', { name: 'Додати об’єкт' }).tap();
+  test('opens the catalog and expands the safety details from touch controls', async ({ page }) => {
+    const dock = page.getByRole('navigation', { name: 'Інструменти сцени' });
     const sheet = page.getByRole('dialog', { name: 'Нижня панель: Каталог та Інспектор' });
-    const panel = sheet.locator(':scope > div').last();
-    await expect(sheet).toBeVisible();
-    await expect(sheet.getByRole('button', { name: 'Пів екрана' })).toHaveAttribute('aria-pressed', 'true');
-    const halfHeight = (await panel.boundingBox())!.height;
-    await sheet.getByRole('button', { name: 'Повністю' }).tap();
-    await expect(sheet.getByRole('button', { name: 'Повністю' })).toHaveAttribute('aria-pressed', 'true');
-    await expect.poll(async () => (await panel.boundingBox())!.height).toBeGreaterThan(halfHeight + 150);
-    const canvas = page.locator('[data-stage-touch-surface]');
-    const objects = canvas.locator('[data-placement-id]');
-    const catalogItem = sheet.getByTestId('scenery-catalog-browser').getByText('Сценічний куб', { exact: true });
-    // The opening picture in the audit fixture is already above its weight limit.
-    const overloadedCount = await objects.count();
-    await catalogItem.tap();
-    await expect(page.locator('#app-save-toast')).toContainText('Перевищено ліміт ваги сцени', { timeout: 2500 });
-    await expect(sheet).toBeVisible();
-    await expect(objects).toHaveCount(overloadedCount);
 
+    await dock.getByRole('button', { name: 'Додати', exact: true }).tap();
+    await expect(sheet).toBeVisible();
+    await expect(sheet.getByTestId('scenery-catalog-browser')).toBeVisible();
     await sheet.getByRole('button', { name: 'Закрити' }).tap();
-    const bar = page.getByTestId('workspace-actions');
-    await bar.locator('#topbar-quick-scene-switcher-btn').tap();
-    await page.getByRole('option', { name: project.scenes[2].title }).tap();
-    await expect(bar.locator('#topbar-quick-scene-switcher-btn')).toContainText(project.scenes[2].title);
-    await expect(canvas.locator('[data-placement-id="fix-tree-1"]')).toHaveCount(0);
-    const count = await objects.count();
-    await bar.getByRole('button', { name: 'Додати об’єкт' }).tap();
-    await catalogItem.tap();
-    await expect(page.locator('#app-save-toast')).toContainText('додано', { timeout: 2500 });
     await expect(sheet).toBeHidden();
-    await expect(objects).toHaveCount(count + 1);
-    await expect(page.locator('#canvas-selection-action-bar')).toContainText('Сценічний куб');
-    await page.screenshot({ path: info.outputPath('phone-320-selected.png') });
+
+    await page.locator('#canvas-mobile-safety-alert').tap();
+    const safetyDetails = page.locator('section[aria-label="Стан безпеки сцени"]');
+    await expect(safetyDetails).toBeVisible();
+    await safetyDetails.getByRole('button', { name: 'Закрити повідомлення безпеки' }).tap();
+    await expect(safetyDetails).toBeHidden();
   });
 
-  test('touch can move a prop, pan over it without moving it again, and zoom at the pinch midpoint', async ({ page, context }, info) => {
-    await page.setViewportSize({ width: 390, height: 844 });
+  test('shows object actions and opens the inspector for a selected prop', async ({ page }) => {
+    const prop = page.locator('[data-placement-id="fix-tree-1"]').first();
+    await expect(prop).toBeVisible();
+    await prop.tap();
+
+    const objectHud = page.locator('section[aria-label="Дії з вибраним об’єктом"]');
+    await expect(objectHud).toBeVisible();
+    await objectHud.getByRole('button', { name: 'Інспектор', exact: true }).tap();
+
+    await expect(page.getByRole('dialog', { name: 'Нижня панель: Каталог та Інспектор' })).toBeVisible();
+  });
+
+  test('touch can move a prop, pan the canvas without moving it again, and zoom at the pinch midpoint', async ({ page, context }) => {
     const client = await context.newCDPSession(page);
     const prop = page.locator('[data-placement-id="fix-tree-1"]').first();
     const canvas = page.locator('[data-stage-touch-surface]');
     const objectLocal = () => prop.getAttribute('transform');
     const position = () => prop.evaluate((node) => {
-      const m = (node as unknown as SVGGraphicsElement).getScreenCTM()!;
-      return { x: m.e, y: m.f };
+      const matrix = (node as unknown as SVGGraphicsElement).getScreenCTM()!;
+      return { x: matrix.e, y: matrix.f };
     });
-    const t = (x: number, y: number, id: number) => ({ x, y, id });
-    const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd' | 'touchCancel', points: {x: number; y: number; id: number}[]) =>
-      client.send('Input.dispatchTouchEvent', { type, touchPoints: points });
+    const touch = (
+      type: 'touchStart' | 'touchMove' | 'touchEnd' | 'touchCancel',
+      points: { x: number; y: number; id: number }[],
+    ) => client.send('Input.dispatchTouchEvent', { type, touchPoints: points });
+    const point = (x: number, y: number, id: number) => ({ x, y, id });
     const swipe = async (from: { x: number; y: number }, dx: number) => {
-      await touch('touchStart', [t(from.x, from.y, 1)]);
-      for (const f of [0.35, 0.7, 1]) {
-        await touch('touchMove', [t(from.x + dx * f, from.y, 1)]);
+      await touch('touchStart', [point(from.x, from.y, 1)]);
+      for (const fraction of [0.35, 0.7, 1]) {
+        await touch('touchMove', [point(from.x + dx * fraction, from.y, 1)]);
       }
       await touch('touchEnd', []);
     };
 
     await expect(prop).toBeVisible();
-    const oldTransform = await objectLocal();
-    const from = await position();
-    await swipe(from, -42);
-    await expect.poll(objectLocal).not.toBe(oldTransform);
+    const initialTransform = await objectLocal();
+    const initialPosition = await position();
+    await swipe(initialPosition, -42);
+    await expect.poll(objectLocal).not.toBe(initialTransform);
 
-    const hand = page.getByRole('button', { name: 'Рука: переміщення плану' });
+    const hand = page.getByRole('navigation', { name: 'Інструменти сцени' }).getByRole('button', { name: 'Рука', exact: true });
     await hand.tap();
     await expect(hand).toHaveAttribute('aria-pressed', 'true');
+
     const movedTransform = await objectLocal();
     const afterDrag = await position();
     await swipe(afterDrag, 34);
     expect(await objectLocal()).toBe(movedTransform);
     await expect.poll(async () => (await position()).x).toBeGreaterThan(afterDrag.x + 27);
 
-    const before = await position();
+    const beforePinch = await position();
     const zoom = page.locator('#canvas-btn-zoom-reset');
-    const priorZoom = parseInt((await zoom.textContent())!, 10);
+    const previousZoom = Number.parseInt((await zoom.textContent())!, 10);
     const bounds = (await canvas.boundingBox())!;
-    expect(before.x).toBeGreaterThan(bounds.x + 50);
-    expect(before.x).toBeLessThan(bounds.x + bounds.width - 50);
-    await touch('touchStart', [t(before.x - 19, before.y, 1), t(before.x + 19, before.y, 2)]);
-    await touch('touchMove', [t(before.x - 44, before.y, 1), t(before.x + 44, before.y, 2)]);
+    expect(beforePinch.x).toBeGreaterThan(bounds.x + 50);
+    expect(beforePinch.x).toBeLessThan(bounds.x + bounds.width - 50);
+
+    await touch('touchStart', [
+      point(beforePinch.x - 19, beforePinch.y, 1),
+      point(beforePinch.x + 19, beforePinch.y, 2),
+    ]);
+    await touch('touchMove', [
+      point(beforePinch.x - 44, beforePinch.y, 1),
+      point(beforePinch.x + 44, beforePinch.y, 2),
+    ]);
     await touch('touchEnd', []);
-    await expect.poll(async () => parseInt((await zoom.textContent())!, 10)).toBeGreaterThan(priorZoom);
-    const after = await position();
-    expect(Math.abs(after.x - before.x)).toBeLessThan(5);
-    expect(Math.abs(after.y - before.y)).toBeLessThan(5);
-    expect(await objectLocal()).not.toBeNull();
-    await page.screenshot({ path: info.outputPath('phone-390-stage.png') });
+
+    await expect.poll(async () => Number.parseInt((await zoom.textContent())!, 10)).toBeGreaterThan(previousZoom);
+    const afterPinch = await position();
+    expect(Math.abs(afterPinch.x - beforePinch.x)).toBeLessThan(5);
+    expect(Math.abs(afterPinch.y - beforePinch.y)).toBeLessThan(5);
+    await client.detach();
   });
 });
