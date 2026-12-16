@@ -125,7 +125,7 @@ export function AppHeader({
       id="app-shell-header"
       onMouseEnter={onHeaderMouseEnter}
       onMouseLeave={onHeaderMouseLeave}
-      className={`px-2 sm:px-3.5 flex items-center justify-between gap-1.5 sm:gap-3 shrink-0 z-30 select-none safe-top transition-all duration-200 ease-out border-b border-[var(--sc-border)] bg-[var(--sc-surface)] text-[var(--sc-text)] ${
+      className={`px-2 sm:px-3.5 flex items-center justify-between gap-1.5 sm:gap-3 shrink-0 ${isMenuOpen ? 'relative z-[70]' : 'z-30'} select-none safe-top transition-all duration-200 ease-out border-b border-[var(--sc-border)] bg-[var(--sc-surface)] text-[var(--sc-text)] ${
         isFocusMode && !isHeaderPeeked
           ? 'h-0 py-0 border-b-0 overflow-hidden opacity-0 pointer-events-none'
           : isFocusMode && isHeaderPeeked
@@ -274,13 +274,22 @@ export function AppHeader({
             aria-label="Меню"
             aria-expanded={isMenuOpen}
             aria-haspopup="menu"
-            className={`h-9 sm:h-10 px-2.5 sm:px-3.5 rounded-[6px] border flex items-center gap-2 text-[13px] sm:text-[14px] font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sc-focus-ring)] ${
+            className={`relative h-11 min-w-11 sm:h-10 px-2.5 sm:px-3.5 rounded-[6px] border flex items-center justify-center gap-2 text-[13px] sm:text-[14px] font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sc-focus-ring)] ${
               isMenuOpen
                 ? 'bg-[var(--sc-accent-tint)] border-[var(--sc-accent-border)] text-[var(--sc-accent-text)]'
                 : 'bg-[var(--sc-surface)] hover:bg-[var(--sc-elevated)] border-[var(--sc-border)] text-[var(--sc-text)]'
             }`}
           >
             <Menu className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
+            {syncStatus !== 'synced' && !isMenuOpen && (
+              <span
+                aria-hidden="true"
+                data-testid="menu-sync-dot"
+                className={`sm:hidden absolute top-1 right-1 h-2.5 w-2.5 rounded-full border-2 border-[var(--sc-surface)] ${
+                  syncStatus === 'saving' ? 'bg-[var(--sc-accent-solid)] animate-pulse' : 'bg-[var(--sc-warning-text)]'
+                }`}
+              />
+            )}
             <span className="hidden min-[1024px]:inline">Меню</span>
           </button>
 
@@ -294,8 +303,35 @@ export function AppHeader({
               <div
                 id="header-more-menu-popover"
                 role="menu"
-                className="absolute right-0 top-full mt-1.5 w-80 rounded-[8px] shadow-[0_8px_24px_rgba(0,0,0,0.22)] p-2 z-50 border border-[var(--sc-border)] bg-[var(--sc-surface)] text-[var(--sc-text)] select-none"
+                className="absolute right-0 top-full mt-1.5 w-[min(20rem,calc(100vw-16px))] max-h-[calc(100dvh-env(safe-area-inset-top,0px)-72px)] overflow-y-auto overscroll-contain rounded-[8px] shadow-[0_8px_24px_rgba(0,0,0,0.22)] p-2 z-50 border border-[var(--sc-border)] bg-[var(--sc-surface)] text-[var(--sc-text)] select-none"
               >
+                {/* Save status: the header badge is hidden on phones, so surface it here */}
+                <button
+                  type="button"
+                  role="menuitem"
+                  id="menu-sync-status"
+                  data-status={syncStatus}
+                  onClick={() => {
+                    onFlushSync();
+                    triggerHaptic(8);
+                  }}
+                  title={syncMeta.tooltip}
+                  className="sm:hidden w-full min-h-11 px-2.5 mb-1.5 rounded-[6px] flex items-center justify-between gap-2 text-left cursor-pointer bg-[var(--sc-elevated)] border border-[var(--sc-border)]"
+                >
+                  <span className="flex items-center gap-2 text-[13px] font-medium">
+                    {syncStatus === 'saving' ? (
+                      <Loader2 className="w-4 h-4 animate-spin text-[var(--sc-accent-text)]" />
+                    ) : syncStatus === 'unsaved' ? (
+                      <AlertTriangle className="w-4 h-4 text-[var(--sc-warning-text)]" />
+                    ) : (
+                      <Check className="w-4 h-4 text-[var(--sc-accent-text)]" />
+                    )}
+                    {syncMeta.label}
+                    {!isOnline && <span className="text-[var(--sc-warning-text)]">· офлайн</span>}
+                  </span>
+                  <span className="text-[12px] text-[var(--sc-text-muted)]">Зберегти зараз</span>
+                </button>
+
                 {/* Display Profile Setting (NOT a workspace mode or top-level section) */}
                 <div className="p-1 pb-2 mb-1.5 border-b border-[var(--sc-border)] space-y-1.5">
                   <span className="px-1 text-[12px] font-semibold block text-[var(--sc-text-muted)]">
@@ -310,7 +346,7 @@ export function AppHeader({
                         triggerHaptic(8);
                       }}
                       title={getCommandTooltip('view.profileDirector')}
-                      className={`h-9 rounded-[4px] text-[13px] font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+                      className={`h-11 min-[1024px]:h-9 rounded-[4px] text-[13px] font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
                         profile === 'director'
                           ? 'bg-[var(--sc-surface)] text-[var(--sc-text)] border border-[var(--sc-border)]'
                           : 'text-[var(--sc-text-muted)] hover:text-[var(--sc-text)] border border-transparent'
@@ -327,7 +363,7 @@ export function AppHeader({
                         triggerHaptic(8);
                       }}
                       title={getCommandTooltip('view.profileTechnician')}
-                      className={`h-9 rounded-[4px] text-[13px] font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+                      className={`h-11 min-[1024px]:h-9 rounded-[4px] text-[13px] font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
                         profile === 'technician'
                           ? 'bg-[var(--sc-surface)] text-[var(--sc-text)] border border-[var(--sc-border)]'
                           : 'text-[var(--sc-text-muted)] hover:text-[var(--sc-text)] border border-transparent'
@@ -339,6 +375,7 @@ export function AppHeader({
                   </div>
                 </div>
 
+                <span className="px-2 pt-1.5 pb-1 block text-[11px] font-semibold uppercase tracking-wide text-[var(--sc-text-muted)]">Вигляд</span>
                 {/* Workspace Panels & Theme */}
                 <div className="space-y-0.5 pb-1.5 mb-1.5 border-b border-[var(--sc-border)]">
                   {onOpenCommandPalette && (
@@ -351,7 +388,7 @@ export function AppHeader({
                         onOpenCommandPalette();
                         triggerHaptic(8);
                       }}
-                      className="w-full h-10 px-2.5 rounded-[5px] flex items-center justify-between gap-2 text-left cursor-pointer hover:bg-[var(--sc-elevated)]"
+                      className="w-full min-h-11 min-[1024px]:min-h-10 px-2.5 rounded-[5px] flex items-center justify-between gap-2 text-left cursor-pointer hover:bg-[var(--sc-elevated)]"
                     >
                       <span className="flex items-center gap-2.5 text-[13px] font-medium">
                         <Command className="w-4 h-4 text-[var(--sc-accent-text)]" />
@@ -369,7 +406,7 @@ export function AppHeader({
                       onToggleInspector();
                       triggerHaptic(8);
                     }}
-                    className="w-full h-10 px-2.5 rounded-[5px] flex items-center justify-between gap-2 text-left cursor-pointer hover:bg-[var(--sc-elevated)]"
+                    className="w-full min-h-11 min-[1024px]:min-h-10 px-2.5 rounded-[5px] flex items-center justify-between gap-2 text-left cursor-pointer hover:bg-[var(--sc-elevated)]"
                   >
                     <span className="flex items-center gap-2.5 text-[13px] font-medium">
                       <PanelRight className="w-4 h-4 text-[var(--sc-text-muted)]" />
@@ -386,7 +423,7 @@ export function AppHeader({
                       onToggleTimelineCollapsed();
                       triggerHaptic(8);
                     }}
-                    className="w-full h-10 px-2.5 rounded-[5px] flex items-center justify-between gap-2 text-left cursor-pointer hover:bg-[var(--sc-elevated)]"
+                    className="w-full min-h-11 min-[1024px]:min-h-10 px-2.5 rounded-[5px] flex items-center justify-between gap-2 text-left cursor-pointer hover:bg-[var(--sc-elevated)]"
                   >
                     <span className="flex items-center gap-2.5 text-[13px] font-medium">
                       <PanelBottom className="w-4 h-4 text-[var(--sc-text-muted)]" />
@@ -403,7 +440,7 @@ export function AppHeader({
                       onToggleTheme();
                       triggerHaptic(8);
                     }}
-                    className="w-full h-10 px-2.5 rounded-[5px] flex items-center gap-2.5 text-left cursor-pointer hover:bg-[var(--sc-elevated)]"
+                    className="w-full min-h-11 min-[1024px]:min-h-10 px-2.5 rounded-[5px] flex items-center gap-2.5 text-left cursor-pointer hover:bg-[var(--sc-elevated)]"
                   >
                     {theme === 'light' ? (
                       <Moon className="w-4 h-4 text-[var(--sc-text-muted)]" />
@@ -416,6 +453,7 @@ export function AppHeader({
                   </button>
                 </div>
 
+                <span className="px-2 pt-1.5 pb-1 block text-[11px] font-semibold uppercase tracking-wide text-[var(--sc-text-muted)]">Вистава та інструменти</span>
                 {/* On-demand Studio Modules (No permanent tabs!) */}
                 <div className="space-y-0.5">
                   <button
@@ -426,7 +464,7 @@ export function AppHeader({
                       onOpenResizeModal();
                       triggerHaptic(10);
                     }}
-                    className="w-full h-10 px-2.5 rounded-[5px] flex items-center justify-between transition-colors text-left cursor-pointer hover:bg-[var(--sc-elevated)]"
+                    className="w-full min-h-11 min-[1024px]:min-h-10 px-2.5 rounded-[5px] flex items-center justify-between transition-colors text-left cursor-pointer hover:bg-[var(--sc-elevated)]"
                   >
                     <div className="flex items-center gap-2.5">
                       <Ruler className="w-4 h-4 text-[var(--sc-accent-text)] shrink-0" />
@@ -445,7 +483,7 @@ export function AppHeader({
                       onOpenScenePassport();
                       triggerHaptic(10);
                     }}
-                    className="w-full h-10 px-2.5 rounded-[5px] flex items-center gap-2.5 transition-colors text-left cursor-pointer hover:bg-[var(--sc-elevated)]"
+                    className="w-full min-h-11 min-[1024px]:min-h-10 px-2.5 rounded-[5px] flex items-center gap-2.5 transition-colors text-left cursor-pointer hover:bg-[var(--sc-elevated)]"
                   >
                     <Download className="w-4 h-4 text-[var(--sc-accent-text)] shrink-0" />
                     <span className="font-medium text-[13px]">Паспорт сцени та експорт…</span>
@@ -459,7 +497,7 @@ export function AppHeader({
                       onOpenTechnicalRider();
                       triggerHaptic(10);
                     }}
-                    className="w-full h-10 px-2.5 rounded-[5px] flex items-center gap-2.5 transition-colors text-left cursor-pointer hover:bg-[var(--sc-elevated)]"
+                    className="w-full min-h-11 min-[1024px]:min-h-10 px-2.5 rounded-[5px] flex items-center gap-2.5 transition-colors text-left cursor-pointer hover:bg-[var(--sc-elevated)]"
                   >
                     <FileText className="w-4 h-4 text-[var(--sc-warning-text)] shrink-0" />
                     <span className="font-medium text-[13px]">Партитура та райдер…</span>
@@ -473,7 +511,7 @@ export function AppHeader({
                       onOpenQuickShift();
                       triggerHaptic(10);
                     }}
-                    className="w-full h-10 px-2.5 rounded-[5px] flex items-center gap-2.5 transition-colors text-left cursor-pointer hover:bg-[var(--sc-elevated)]"
+                    className="w-full min-h-11 min-[1024px]:min-h-10 px-2.5 rounded-[5px] flex items-center gap-2.5 transition-colors text-left cursor-pointer hover:bg-[var(--sc-elevated)]"
                   >
                     <Eye className="w-4 h-4 shrink-0 text-[var(--sc-text-muted)]" />
                     <span className="font-medium text-[13px]">Швидка перестановка…</span>
@@ -487,7 +525,7 @@ export function AppHeader({
                       onOpenSchedule();
                       triggerHaptic(10);
                     }}
-                    className="w-full h-10 px-2.5 rounded-[5px] flex items-center gap-2.5 transition-colors text-left cursor-pointer hover:bg-[var(--sc-elevated)]"
+                    className="w-full min-h-11 min-[1024px]:min-h-10 px-2.5 rounded-[5px] flex items-center gap-2.5 transition-colors text-left cursor-pointer hover:bg-[var(--sc-elevated)]"
                   >
                     <Table className="w-4 h-4 shrink-0 text-[var(--sc-text-muted)]" />
                     <span className="font-medium text-[13px]">Графік перемін…</span>
@@ -502,7 +540,7 @@ export function AppHeader({
                       onOpenImportPlan();
                       triggerHaptic(10);
                     }}
-                    className="w-full h-10 px-2.5 rounded-[5px] flex items-center gap-2.5 transition-colors text-left cursor-pointer hover:bg-[var(--sc-elevated)]"
+                    className="w-full min-h-11 min-[1024px]:min-h-10 px-2.5 rounded-[5px] flex items-center gap-2.5 transition-colors text-left cursor-pointer hover:bg-[var(--sc-elevated)]"
                   >
                     <FileUp className="w-4 h-4 text-[var(--sc-accent-text)] shrink-0" />
                     <span className="font-medium text-[13px] truncate">Імпорт плану (SVG / PDF / DXF)…</span>
@@ -516,13 +554,13 @@ export function AppHeader({
                       onOpenAiGenerator();
                       triggerHaptic(10);
                     }}
-                    className="w-full h-10 px-2.5 rounded-[5px] flex items-center gap-2.5 transition-colors text-left cursor-pointer hover:bg-[var(--sc-elevated)]"
+                    className="w-full min-h-11 min-[1024px]:min-h-10 px-2.5 rounded-[5px] flex items-center gap-2.5 transition-colors text-left cursor-pointer hover:bg-[var(--sc-elevated)]"
                   >
                     <Sparkles className="w-4 h-4 text-[var(--sc-accent-text)] shrink-0" />
                     <span className="font-medium text-[13px]">ШІ Генератор реквізиту…</span>
                   </button>
 
-                  <div className="h-px my-1 bg-[var(--sc-border)]" />
+                  <span className="px-2 pt-1.5 pb-1 block text-[11px] font-semibold uppercase tracking-wide text-[var(--sc-text-muted)]">Довідка</span>
 
                   <button
                     type="button"
@@ -532,7 +570,7 @@ export function AppHeader({
                       onOpenShortcuts();
                       triggerHaptic(8);
                     }}
-                    className="w-full h-10 px-2.5 rounded-[5px] flex items-center justify-between gap-2 transition-colors text-left cursor-pointer hover:bg-[var(--sc-elevated)]"
+                    className="w-full min-h-11 min-[1024px]:min-h-10 px-2.5 rounded-[5px] flex items-center justify-between gap-2 transition-colors text-left cursor-pointer hover:bg-[var(--sc-elevated)]"
                   >
                     <span className="flex items-center gap-2.5">
                       <Keyboard className="w-4 h-4 shrink-0 text-[var(--sc-text-muted)]" />
@@ -549,13 +587,13 @@ export function AppHeader({
                       onOpenUiKit();
                       triggerHaptic(8);
                     }}
-                    className="w-full h-10 px-2.5 rounded-[5px] flex items-center gap-2.5 transition-colors text-left cursor-pointer hover:bg-[var(--sc-elevated)]"
+                    className="w-full min-h-11 min-[1024px]:min-h-10 px-2.5 rounded-[5px] flex items-center gap-2.5 transition-colors text-left cursor-pointer hover:bg-[var(--sc-elevated)]"
                   >
                     <Palette className="w-4 h-4 text-[var(--sc-accent-text)] shrink-0" />
                     <span className="font-medium text-[13px]">Дизайн-система (UI Kit)</span>
                   </button>
 
-                  <div className="h-px my-1 bg-[var(--sc-border)]" />
+                  <span className="px-2 pt-1.5 pb-1 block text-[11px] font-semibold uppercase tracking-wide text-[var(--sc-text-muted)]">Дані</span>
 
                   <button
                     type="button"
@@ -565,7 +603,7 @@ export function AppHeader({
                       onRequestReset();
                       triggerHaptic(10);
                     }}
-                    className="w-full h-10 px-2.5 rounded-[5px] flex items-center gap-2.5 transition-colors text-left cursor-pointer hover:bg-[var(--sc-danger-tint)] text-[var(--sc-danger-text)]"
+                    className="w-full min-h-11 min-[1024px]:min-h-10 px-2.5 rounded-[5px] flex items-center gap-2.5 transition-colors text-left cursor-pointer hover:bg-[var(--sc-danger-tint)] text-[var(--sc-danger-text)]"
                   >
                     <RotateCcw className="w-4 h-4 shrink-0" />
                     <span className="font-medium text-[13px]">Скинути виставу</span>

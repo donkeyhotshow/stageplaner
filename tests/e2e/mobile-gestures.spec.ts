@@ -136,3 +136,37 @@ test.describe('iPhone gestures and touch targets', () => {
     await page.screenshot({ path: `${SHOTS}/mobile-fix__04_main.png` });
   });
 });
+
+test.describe('header and menu on phone / iPad portrait', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+
+  test('save status is reachable from the menu on phones and menu items are 44px tall', async ({ page }) => {
+    await page.getByRole('button', { name: 'Меню', exact: true }).tap();
+    const menu = page.locator('#header-more-menu-popover');
+    await expect(menu).toBeVisible();
+    await expect(menu.locator('#menu-sync-status')).toBeVisible();
+    for (const item of await menu.getByRole('menuitem').all()) {
+      if (!(await item.isVisible())) continue;
+      const b = (await item.boundingBox())!;
+      expect(b.height).toBeGreaterThanOrEqual(43.5);
+    }
+    const box = (await menu.boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(390);
+    await page.screenshot({ path: `${SHOTS}/mobile-fix__05_menu_sections.png` });
+  });
+
+  test('iPad portrait sheet is a side panel and leaves the stage visible', async ({ page }) => {
+    await page.setViewportSize({ width: 820, height: 1180 });
+    await page
+      .getByRole('navigation', { name: 'Інструменти сцени' })
+      .getByRole('button', { name: 'Додати', exact: true })
+      .tap();
+    const sheet = page.getByRole('dialog', { name: 'Нижня панель: Каталог та Інспектор' });
+    await expect(sheet).toBeVisible();
+    const box = (await sheet.locator('.sc-portrait-sheet').boundingBox())!;
+    expect(box.width).toBeLessThanOrEqual(445);
+    expect(box.x).toBeGreaterThan(300);
+    await page.screenshot({ path: `${SHOTS}/mobile-fix__06_ipad_side_panel.png` });
+  });
+});

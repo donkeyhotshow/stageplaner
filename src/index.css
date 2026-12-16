@@ -241,3 +241,21 @@ body.sc-catalog-dragging {
 body.sc-catalog-dragging .sc-sheet-root {
   pointer-events: none;
 }
+
+/* iPad portrait (768–1023px): the sheet becomes a right-hand panel so the stage stays visible
+   on the left instead of being covered edge-to-edge. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .sc-portrait-sheet {
+    width: min(440px, 52vw) !important;
+    margin-left: auto;
+    margin-right: 12px;
+    /* keep the tool dock and scene timeline reachable below the panel */
+    margin-bottom: calc(140px + env(safe-area-inset-bottom, 0px));
+    max-height: calc(100dvh - 140px - 72px - env(safe-area-inset-bottom, 0px)) !important;
+    border-radius: 16px;
+    border: 1px solid var(--sc-border);
+  }
+  .sc-sheet-scrim {
+    background: transparent !important;
+  }
+}
