@@ -18,6 +18,7 @@ import {
   getGroupBoundingBox,
   getScaledPlacementAABB,
 } from '../utils/geometry';
+import { CATALOG_DROP_EVENT, CatalogDropDetail } from '../hooks/useCatalogTouchDrag';
 import { triggerHaptic } from '../utils/CollisionEngine';
 import {
   computeLightingIntersections,
@@ -245,6 +246,7 @@ export const StageCanvas = memo(function StageCanvas({
 
   const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastCanvasTapRef = useRef<number>(0);
+  const lastTouchStartAtRef = useRef<number>(0);
   const activePenIdRef = useRef<number | null>(null);
 
   // Badge auto-dismiss timer when resting after selection or drag
@@ -784,28 +786,53 @@ export const StageCanvas = memo(function StageCanvas({
     e.dataTransfer.dropEffect = 'copy';
   };
 
+  const placeCatalogItemAt = (id: string, clientX: number, clientY: number) => {
+    const pos = clientToMeters(clientX, clientY);
+    const isSnapping =
+      layers.snapToGrid !== undefined ? layers.snapToGrid : (dimensions.snapToGrid ?? true);
+    if (isSnapping) {
+      pos.x = snap(pos.x, effectiveGridStep);
+      pos.y = snap(pos.y, effectiveGridStep);
+    }
+    pos.x = Number(pos.x.toFixed(2));
+    pos.y = Number(pos.y.toFixed(2));
+    onDropNewScenery(id, pos.x, pos.y);
+  };
+
   const handleDrop = (e: React.DragEvent) => {
     e.preventDefault();
     try {
       const dataStr = e.dataTransfer.getData('application/json');
       if (!dataStr) return;
       const data = JSON.parse(dataStr);
-      const pos = clientToMeters(e.clientX, e.clientY);
-      const isSnapping =
-        layers.snapToGrid !== undefined ? layers.snapToGrid : (dimensions.snapToGrid ?? true);
-      if (isSnapping) {
-        pos.x = snap(pos.x, effectiveGridStep);
-        pos.y = snap(pos.y, effectiveGridStep);
-      }
-      pos.x = Number(pos.x.toFixed(2));
-      pos.y = Number(pos.y.toFixed(2));
       if (data.type === 'scenery') {
-        onDropNewScenery(data.id, pos.x, pos.y);
+        placeCatalogItemAt(data.id, e.clientX, e.clientY);
       }
     } catch (err) {
       console.warn('Drop error', err);
     }
   };
+
+  // Touch / Pencil drop from the catalog (HTML5 drag is not available with touch on iOS)
+  const placeCatalogItemAtRef = useRef(placeCatalogItemAt);
+  placeCatalogItemAtRef.current = placeCatalogItemAt;
+  useEffect(() => {
+    const onCatalogDrop = (ev: Event) => {
+      const { id, clientX, clientY } = (ev as CustomEvent<CatalogDropDetail>).detail;
+      const rect = containerRef.current?.getBoundingClientRect();
+      if (!rect) return;
+      const inside =
+        clientX >= rect.left && clientX <= rect.right && clientY >= rect.top && clientY <= rect.bottom;
+      if (!inside) return;
+      // Ignore drops that land on persistent chrome (dock, header, safety orb, ...)
+      const hit = document.elementFromPoint(clientX, clientY);
+      if (hit && !containerRef.current?.contains(hit)) return;
+      placeCatalogItemAtRef.current(id, clientX, clientY);
+      triggerHaptic(14);
+    };
+    window.addEventListener(CATALOG_DROP_EVENT, onCatalogDrop);
+    return () => window.removeEventListener(CATALOG_DROP_EVENT, onCatalogDrop);
+  }, [containerRef]);
 
   const selectedPlacement = useMemo(
     () => sceneryPlacements.find((p) => p.instanceId === selectedId) || null,
@@ -1045,6 +1072,7 @@ export const StageCanvas = memo(function StageCanvas({
 
   // Touch handlers
   const handleTouchStart = (e: React.TouchEvent) => {
+    lastTouchStartAtRef.current = Date.now();
     if (activePenIdRef.current !== null) return;
     const hasStylusTouch = Array.from(e.touches).some(
       (t) => (t as Touch & { touchType?: string }).touchType === 'stylus'
@@ -1187,32 +1215,31 @@ export const StageCanvas = memo(function StageCanvas({
       } else {
         const now = Date.now();
         if (lastCanvasTapRef.current && now - lastCanvasTapRef.current < 320) {
-          handleFitToScreen();
-          triggerHaptic(14);
+          // Double tap: zoom into the tapped area; when already close, return to fit-to-screen.
+          const rect = containerRef.current?.getBoundingClientRect();
           lastCanvasTapRef.current = 0;
+          if (rect && scale < 70) {
+            const nextScale = Math.min(90, Number((scale * 2).toFixed(1)));
+            const ratio = nextScale / scale;
+            const dx = t.clientX - (rect.left + rect.width / 2);
+            const dy = t.clientY - (rect.top + rect.height / 2);
+            setScale(nextScale);
+            setPan({ x: dx - (dx - pan.x) * ratio, y: dy - (dy - pan.y) * ratio });
+          } else {
+            handleFitToScreen();
+          }
+          triggerHaptic(14);
           return;
         }
         lastCanvasTapRef.current = now;
 
-        const emptyCanvasTimer = setTimeout(() => {
-          if (
-            touchStateRef.current.hasMoved ||
-            touchStateRef.current.mode === 'drag' ||
-            touchStateRef.current.mode === 'pinch' ||
-            touchStateRef.current.mode === 'none'
-          ) {
-            return;
-          }
-          touchStateRef.current.longPressTriggered = true;
-          onOpenCatalog?.();
-          triggerHaptic(20);
-        }, 500);
-
+        // NOTE: no long-press on empty canvas — it used to open the catalog by accident while
+        // panning. The catalog is opened explicitly via the "Додати" dock button.
         touchStateRef.current = {
           mode: 'pan',
           startClientPos: { x: t.clientX, y: t.clientY },
           initialPan: { ...pan },
-          longPressTimer: emptyCanvasTimer,
+          longPressTimer: null,
           longPressTriggered: false,
           hasMoved: false,
         };
@@ -2384,6 +2411,9 @@ export const StageCanvas = memo(function StageCanvas({
         className="w-full h-full"
         data-stage-touch-surface
         onDoubleClick={() => {
+          // Touch double-taps are handled in handleTouchStart (zoom to point); the browser also
+          // synthesizes a dblclick afterwards, which must not immediately undo the zoom.
+          if (Date.now() - lastTouchStartAtRef.current < 800) return;
           handleFitToScreen();
           triggerHaptic(14);
         }}

@@ -222,3 +222,22 @@ textarea:focus-visible {
     display: block !important;
   }
 }
+
+/* Touch drag from the catalog: let the stage show through the bottom sheet. */
+body.sc-catalog-dragging .sc-portrait-sheet {
+  opacity: 0.18;
+  pointer-events: none;
+  transition: opacity 120ms ease-out;
+}
+body.sc-catalog-dragging .sc-sheet-scrim {
+  background: transparent;
+  pointer-events: none;
+}
+body.sc-catalog-dragging {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+body.sc-catalog-dragging .sc-sheet-root {
+  pointer-events: none;
+}

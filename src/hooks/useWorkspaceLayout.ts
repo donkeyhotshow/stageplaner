@@ -32,7 +32,7 @@ export const MIN_CANVAS_WIDTH = 520;
 export const MOBILE_BREAKPOINT = 1024;
 export const MOBILE_HEADER_HEIGHT = 48;
 export const MOBILE_DOCK_HEIGHT = 64;
-export const MOBILE_SCENE_STRIP_HEIGHT = 44;
+export const MOBILE_SCENE_STRIP_HEIGHT = 56;
 export const MOBILE_SAFE_BOTTOM = 12;
 export const TOUCH_TARGET_MIN = 44;
 

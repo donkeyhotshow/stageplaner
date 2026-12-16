@@ -474,7 +474,7 @@ export const TimelineCueManager = memo(function TimelineCueManager({
                     type="button"
                     data-scene-action="notes"
                     onClick={(e) => handleOpenNotes(scene, e)}
-                    className={`w-7 h-7 sm:w-8 sm:h-8 rounded-md flex items-center justify-center transition-colors cursor-pointer ${
+                    className={`w-11 h-11 min-[1024px]:w-8 min-[1024px]:h-8 rounded-md flex items-center justify-center transition-colors cursor-pointer ${
                       hasNotes
                         ? 'text-[var(--sc-warning-text)] hover:bg-[var(--sc-surface-hover)]'
                         : 'text-[var(--sc-text-muted)] hover:text-[var(--sc-text)] hover:bg-[var(--sc-surface-hover)]'
@@ -495,7 +495,7 @@ export const TimelineCueManager = memo(function TimelineCueManager({
                     const rect = e.currentTarget.getBoundingClientRect();
                     openSceneContextMenu(scene.id, rect.left, rect.top);
                   }}
-                  className={`mr-1 w-7 h-7 sm:w-8 sm:h-8 rounded-md flex items-center justify-center transition-opacity cursor-pointer text-[var(--sc-text-muted)] hover:text-[var(--sc-text)] hover:bg-[var(--sc-surface-hover)] ${
+                  className={`mr-1 w-11 h-11 min-[1024px]:w-8 min-[1024px]:h-8 rounded-md flex items-center justify-center transition-opacity cursor-pointer text-[var(--sc-text-muted)] hover:text-[var(--sc-text)] hover:bg-[var(--sc-surface-hover)] ${
                     isSelected
                       ? 'opacity-80 hover:opacity-100'
                       : 'opacity-0 group-hover:opacity-100 focus:opacity-100'
@@ -532,7 +532,7 @@ export const TimelineCueManager = memo(function TimelineCueManager({
           {workspaceMode === 'changeover' && sceneDiff && (
             <div className="hidden lg:flex items-center gap-1.5 pr-1.5 mr-1 border-r border-[var(--sc-border)]">
               <span
-                className="h-9 px-2.5 rounded-[6px] bg-[var(--sc-elevated)] border border-[var(--sc-border)] text-[13px] font-mono tabular-nums flex items-center gap-2 text-[var(--sc-text)]"
+                className="h-11 min-[1024px]:h-9 px-2.5 rounded-[6px] bg-[var(--sc-elevated)] border border-[var(--sc-border)] text-[13px] font-mono tabular-nums flex items-center gap-2 text-[var(--sc-text)]"
                 title="Зміни перестановки відносно попередньої сцени: додано / пересунуто / прибрано"
               >
                 <span className="text-[var(--sc-accent-text)]">+{sceneDiff.sceneryAdded.length}</span>
@@ -547,7 +547,7 @@ export const TimelineCueManager = memo(function TimelineCueManager({
                     onOpenQuickShift();
                     triggerHaptic(8);
                   }}
-                  className="h-9 px-3 rounded-[6px] border border-[var(--sc-accent-border)] bg-[var(--sc-accent-tint)] text-[var(--sc-accent-text)] text-[13px] font-semibold flex items-center gap-1.5 cursor-pointer hover:opacity-90"
+                  className="h-11 min-[1024px]:h-9 px-3 rounded-[6px] border border-[var(--sc-accent-border)] bg-[var(--sc-accent-tint)] text-[var(--sc-accent-text)] text-[13px] font-semibold flex items-center gap-1.5 cursor-pointer hover:opacity-90"
                   title="Покроковий монтаж перестановки"
                 >
                   <ArrowRightLeft className="w-4 h-4" />
@@ -562,7 +562,7 @@ export const TimelineCueManager = memo(function TimelineCueManager({
                     onOpenSchedule();
                     triggerHaptic(8);
                   }}
-                  className="h-9 px-3 rounded-[6px] border border-[var(--sc-border)] bg-[var(--sc-elevated)] hover:bg-[var(--sc-surface-hover)] text-[var(--sc-text)] text-[13px] font-medium flex items-center gap-1.5 cursor-pointer"
+                  className="h-11 min-[1024px]:h-9 px-3 rounded-[6px] border border-[var(--sc-border)] bg-[var(--sc-elevated)] hover:bg-[var(--sc-surface-hover)] text-[var(--sc-text)] text-[13px] font-medium flex items-center gap-1.5 cursor-pointer"
                   title="Відкрити графік перемін"
                 >
                   <Table className="w-4 h-4 text-[var(--sc-text-muted)]" />
@@ -577,7 +577,7 @@ export const TimelineCueManager = memo(function TimelineCueManager({
               type="button"
               onClick={onStepPrev}
               disabled={currentIndex <= 0}
-              className="hidden md:flex w-9 h-9 rounded-[6px] items-center justify-center transition-colors cursor-pointer text-[var(--sc-text-muted)] hover:text-[var(--sc-text)] hover:bg-[var(--sc-elevated)] disabled:opacity-35 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sc-focus-ring)]"
+              className="hidden md:flex w-11 h-11 min-[1024px]:w-9 min-[1024px]:h-9 rounded-[6px] items-center justify-center transition-colors cursor-pointer text-[var(--sc-text-muted)] hover:text-[var(--sc-text)] hover:bg-[var(--sc-elevated)] disabled:opacity-35 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sc-focus-ring)]"
               title="Попередня сцена"
               aria-label="Попередня сцена"
             >
@@ -605,7 +605,7 @@ export const TimelineCueManager = memo(function TimelineCueManager({
               type="button"
               onClick={onStepNext}
               disabled={currentIndex >= scenes.length - 1}
-              className="hidden md:flex w-9 h-9 rounded-[6px] items-center justify-center transition-colors cursor-pointer text-[var(--sc-text-muted)] hover:text-[var(--sc-text)] hover:bg-[var(--sc-elevated)] disabled:opacity-35 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sc-focus-ring)]"
+              className="hidden md:flex w-11 h-11 min-[1024px]:w-9 min-[1024px]:h-9 rounded-[6px] items-center justify-center transition-colors cursor-pointer text-[var(--sc-text-muted)] hover:text-[var(--sc-text)] hover:bg-[var(--sc-elevated)] disabled:opacity-35 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sc-focus-ring)]"
               title="Наступна сцена"
               aria-label="Наступна сцена"
             >
@@ -697,7 +697,7 @@ export const TimelineCueManager = memo(function TimelineCueManager({
                   setSceneMenu(null);
                   triggerHaptic(10);
                 }}
-                className="w-full h-9 px-2.5 rounded-[6px] flex items-center gap-2.5 cursor-pointer transition-colors hover:bg-[var(--sc-elevated)]"
+                className="w-full h-11 min-[1024px]:h-9 px-2.5 rounded-[6px] flex items-center gap-2.5 cursor-pointer transition-colors hover:bg-[var(--sc-elevated)]"
               >
                 {menuScene.locked ? (
                   <Unlock className="w-3.5 h-3.5 text-[var(--sc-warning-text)] shrink-0" />
@@ -718,7 +718,7 @@ export const TimelineCueManager = memo(function TimelineCueManager({
                 setSceneMenu(null);
                 handleOpenNotes(target);
               }}
-              className="w-full h-9 px-2.5 rounded-[6px] flex items-center gap-2.5 cursor-pointer transition-colors hover:bg-[var(--sc-elevated)]"
+              className="w-full h-11 min-[1024px]:h-9 px-2.5 rounded-[6px] flex items-center gap-2.5 cursor-pointer transition-colors hover:bg-[var(--sc-elevated)]"
             >
               <MessageSquareText className="w-3.5 h-3.5 text-[var(--sc-warning-text)] shrink-0" />
               <span className="font-medium">Вказівки режисера…</span>
@@ -733,7 +733,7 @@ export const TimelineCueManager = memo(function TimelineCueManager({
                   setSceneMenu(null);
                   triggerHaptic(12);
                 }}
-                className="w-full h-9 px-2.5 rounded-[6px] flex items-center gap-2.5 cursor-pointer transition-colors hover:bg-[var(--sc-elevated)]"
+                className="w-full h-11 min-[1024px]:h-9 px-2.5 rounded-[6px] flex items-center gap-2.5 cursor-pointer transition-colors hover:bg-[var(--sc-elevated)]"
               >
                 <Copy className="w-3.5 h-3.5 text-[var(--sc-accent-text)] shrink-0" />
                 <span className="font-medium">Дублювати сцену</span>
@@ -794,7 +794,7 @@ export const TimelineCueManager = memo(function TimelineCueManager({
                   onOpenScenePassport();
                   triggerHaptic(10);
                 }}
-                className="w-full h-9 px-2.5 rounded-[6px] flex items-center gap-2.5 cursor-pointer transition-colors hover:bg-[var(--sc-elevated)]"
+                className="w-full h-11 min-[1024px]:h-9 px-2.5 rounded-[6px] flex items-center gap-2.5 cursor-pointer transition-colors hover:bg-[var(--sc-elevated)]"
               >
                 <ScrollText className="w-3.5 h-3.5 text-[var(--sc-accent-text)] shrink-0" />
                 <span className="font-medium">Паспорт сцени…</span>
@@ -813,7 +813,7 @@ export const TimelineCueManager = memo(function TimelineCueManager({
                     setSceneMenu(null);
                     triggerHaptic(15);
                   }}
-                  className="w-full h-9 px-2.5 rounded-[6px] flex items-center gap-2.5 cursor-pointer transition-colors disabled:opacity-40 disabled:cursor-not-allowed text-[var(--sc-danger-text)] hover:bg-[var(--sc-danger-tint)]"
+                  className="w-full h-11 min-[1024px]:h-9 px-2.5 rounded-[6px] flex items-center gap-2.5 cursor-pointer transition-colors disabled:opacity-40 disabled:cursor-not-allowed text-[var(--sc-danger-text)] hover:bg-[var(--sc-danger-tint)]"
                 >
                   <Trash2 className="w-3.5 h-3.5 shrink-0" />
                   <span className="font-medium">Видалити сцену</span>

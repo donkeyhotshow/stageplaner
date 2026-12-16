@@ -216,7 +216,7 @@ test.describe('Stage 9 Visual & Functional Audit (After)', () => {
           await page.waitForTimeout(150);
           await expect(page.locator('#canvas-mobile-safety-popover')).toBeVisible();
           await capture(page, `${vp.name}__06_mobile_safety_popover.png`);
-          await page.locator('#canvas-mobile-safety-popover button[aria-label="Закрити"]').click();
+          await page.locator('#canvas-mobile-safety-popover button[aria-label="Закрити повідомлення безпеки"]').click();
           await expect(page.locator('#canvas-mobile-safety-popover')).toBeHidden();
           await page.waitForTimeout(100);
 

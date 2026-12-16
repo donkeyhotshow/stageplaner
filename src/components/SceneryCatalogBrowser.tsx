@@ -19,6 +19,7 @@ import { ScenerySilhouette, ScenerySymbolsDefs } from '../utils/scenerySilhouett
 import { getCategoryOutlineColor } from '../utils/layerVisibility';
 import { triggerHaptic } from '../utils/CollisionEngine';
 import { useCatalogPreferences } from '../hooks/useCatalogPreferences';
+import { useCatalogTouchDrag } from '../hooks/useCatalogTouchDrag';
 import { Dialog } from '../design-system';
 
 export type LibraryViewTab = 'all' | 'favorites' | 'recent' | 'custom';
@@ -96,6 +97,7 @@ export function SceneryCatalogBrowser({
   onAfterRareAction,
 }: SceneryCatalogBrowserProps) {
   const { favoriteIds, recentIds, toggleFavorite, recordRecentItem } = useCatalogPreferences();
+  const { getDragProps, shouldSuppressClick } = useCatalogTouchDrag();
   const [viewTab, setViewTab] = useState<LibraryViewTab>('all');
   const [categoryFilter, setCategoryFilter] = useState<'all' | ElementCategory>('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -397,7 +399,12 @@ export function SceneryCatalogBrowser({
                     );
                     e.dataTransfer.effectAllowed = 'copy';
                   }}
-                  onClick={() => handleAddClick(item)}
+                  data-drag-label={item.name}
+                  {...getDragProps(item.id)}
+                  onClick={() => {
+                    if (shouldSuppressClick()) return;
+                    handleAddClick(item);
+                  }}
                   role="button"
                   tabIndex={0}
                   onKeyDown={(e) => {
@@ -498,7 +505,12 @@ export function SceneryCatalogBrowser({
                     );
                     e.dataTransfer.effectAllowed = 'copy';
                   }}
-                  onClick={() => handleAddClick(item)}
+                  data-drag-label={item.name}
+                  {...getDragProps(item.id)}
+                  onClick={() => {
+                    if (shouldSuppressClick()) return;
+                    handleAddClick(item);
+                  }}
                   role="button"
                   tabIndex={0}
                   onKeyDown={(e) => {

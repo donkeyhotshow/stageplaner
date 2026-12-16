@@ -43,7 +43,7 @@ function runAppShellLayoutTests() {
   assert.equal(MOBILE_BREAKPOINT, 1024);
   assert.equal(MOBILE_HEADER_HEIGHT, 48);
   assert.equal(MOBILE_DOCK_HEIGHT, 64);
-  assert.equal(MOBILE_SCENE_STRIP_HEIGHT, 44);
+  assert.equal(MOBILE_SCENE_STRIP_HEIGHT, 56);
   assert.equal(MOBILE_SAFE_BOTTOM, 12);
   assert.equal(TOUCH_TARGET_MIN, 44);
 
@@ -126,7 +126,7 @@ function runAppShellLayoutTests() {
   assert.equal(mobileBounds.timelineH, MOBILE_SCENE_STRIP_HEIGHT);
   assert.equal(mobileBounds.statusH, 0);
   assert.equal(mobileBounds.dockReserve, MOBILE_DOCK_HEIGHT + MOBILE_SAFE_BOTTOM);
-  assert.equal(mobileBounds.canvasHeight, 844 - 48 - 44 - 76);
+  assert.equal(mobileBounds.canvasHeight, 844 - 48 - 56 - 76);
   const tabletBounds = computeAvailableCanvasBounds(834, 1194, openPrefs);
   assert.equal(tabletBounds.isMobile, true, 'iPad portrait uses the compact touch workspace');
   assert.equal(tabletBounds.dockReserve, MOBILE_DOCK_HEIGHT + MOBILE_SAFE_BOTTOM);

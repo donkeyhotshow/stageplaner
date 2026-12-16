@@ -51,6 +51,7 @@ export function MobileSafetyIndicator({ alerts, level }: MobileSafetyIndicatorPr
 
       {isExpanded && (
         <section
+          id="canvas-mobile-safety-popover"
           className="absolute right-0 top-14 w-[min(88vw,340px)] overflow-hidden rounded-2xl border border-[var(--sc-border)] bg-[var(--sc-surface)] text-[var(--sc-text)] shadow-xl"
           aria-label="Стан безпеки сцени"
         >

@@ -26,7 +26,7 @@ export function MobileSceneStrip({
 }: MobileSceneStripProps) {
   return (
     <div
-      className="fixed bottom-[calc(76px+env(safe-area-inset-bottom,0px))] left-2 right-2 z-40 flex h-12 items-center gap-1.5 rounded-2xl border border-[var(--sc-border)] bg-[var(--sc-surface)]/95 p-1.5 text-[var(--sc-text)] shadow-lg backdrop-blur-xl min-[1024px]:hidden"
+      className="fixed bottom-[calc(76px+env(safe-area-inset-bottom,0px))] left-2 right-2 z-40 flex h-14 items-center gap-1.5 rounded-2xl border border-[var(--sc-border)] bg-[var(--sc-surface)]/95 p-1.5 text-[var(--sc-text)] shadow-lg backdrop-blur-xl min-[1024px]:hidden"
       data-theme={theme}
       aria-label="Картини вистави"
     >
@@ -36,7 +36,7 @@ export function MobileSceneStrip({
           triggerHaptic(8);
           onTogglePlay?.();
         }}
-        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--sc-elevated)] text-[var(--sc-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sc-focus-ring)]"
+        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--sc-elevated)] text-[var(--sc-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sc-focus-ring)]"
         aria-label={isPlaying ? 'Пауза' : 'Відтворити'}
       >
         {isPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4 fill-current" />}
@@ -55,7 +55,7 @@ export function MobileSceneStrip({
                   onSelectScene(scene.id);
                 }
               }}
-              className={`h-10 min-w-11 shrink-0 rounded-xl px-2 font-mono text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sc-focus-ring)] ${
+              className={`h-11 min-w-11 shrink-0 rounded-xl px-2 font-mono text-[13px] font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sc-focus-ring)] ${
                 isCurrent
                   ? 'bg-[var(--sc-accent-solid)] text-[var(--sc-accent-contrast)]'
                   : 'bg-[var(--sc-elevated)] text-[var(--sc-text-muted)]'
@@ -76,7 +76,7 @@ export function MobileSceneStrip({
             triggerHaptic(10);
             onAddScene();
           }}
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[var(--sc-text-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sc-focus-ring)]"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-[var(--sc-text-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sc-focus-ring)]"
           aria-label="Додати картину"
         >
           <Plus className="h-4 w-4" />
@@ -89,7 +89,7 @@ export function MobileSceneStrip({
           triggerHaptic(8);
           onExpandTimeline?.();
         }}
-        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[var(--sc-text-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sc-focus-ring)]"
+        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-[var(--sc-text-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sc-focus-ring)]"
         aria-label="Розгорнути стрічку сцен"
       >
         <ChevronUp className="h-5 w-5" />

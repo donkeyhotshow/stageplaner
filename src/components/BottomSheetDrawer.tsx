@@ -236,7 +236,7 @@ export function BottomSheetDrawer({
                 onSelectTab('catalog');
                 triggerHaptic(10);
               }}
-              className={`min-h-[38px] px-3 rounded-[6px] text-[12px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer ${
+              className={`min-h-[44px] px-3 rounded-[6px] text-[12px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer ${
                 activeTab === 'catalog'
                   ? 'bg-[var(--sc-accent-solid)] text-[var(--sc-accent-contrast)]'
                   : 'text-[var(--sc-text-muted)] hover:text-[var(--sc-text)] hover:bg-[var(--sc-elevated)]'
@@ -253,7 +253,7 @@ export function BottomSheetDrawer({
                 onSelectTab('inspector');
                 triggerHaptic(10);
               }}
-              className={`min-h-[38px] px-3 rounded-[6px] text-[12px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer ${
+              className={`min-h-[44px] px-3 rounded-[6px] text-[12px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer ${
                 activeTab === 'inspector'
                   ? 'bg-[var(--sc-accent-solid)] text-[var(--sc-accent-contrast)]'
                   : 'text-[var(--sc-text-muted)] hover:text-[var(--sc-text)] hover:bg-[var(--sc-elevated)]'
@@ -272,7 +272,7 @@ export function BottomSheetDrawer({
                 type="button"
                 id="dock-btn-ai-prompt"
                 onClick={onOpenAiGenerator}
-                className="min-h-[38px] px-2.5 font-semibold rounded-[6px] flex items-center gap-1.5 text-[12px] cursor-pointer bg-[var(--sc-accent-tint)] hover:bg-[var(--sc-elevated)] text-[var(--sc-accent-text)] border border-[var(--sc-accent-border)] transition-colors"
+                className="min-h-[44px] px-2.5 font-semibold rounded-[6px] flex items-center gap-1.5 text-[12px] cursor-pointer bg-[var(--sc-accent-tint)] hover:bg-[var(--sc-elevated)] text-[var(--sc-accent-text)] border border-[var(--sc-accent-border)] transition-colors"
                 title="Генератор декорацій"
               >
                 <Sparkles className="w-4 h-4" />
@@ -284,7 +284,7 @@ export function BottomSheetDrawer({
               type="button"
               id="dock-btn-close"
               onClick={onClose}
-              className="w-9 h-9 rounded-[6px] border border-[var(--sc-border)] bg-[var(--sc-surface)] hover:bg-[var(--sc-elevated)] text-[var(--sc-text-muted)] hover:text-[var(--sc-text)] flex items-center justify-center transition-colors cursor-pointer"
+              className="w-11 h-11 min-[1024px]:w-9 min-[1024px]:h-9 rounded-[6px] border border-[var(--sc-border)] bg-[var(--sc-surface)] hover:bg-[var(--sc-elevated)] text-[var(--sc-text-muted)] hover:text-[var(--sc-text)] flex items-center justify-center transition-colors cursor-pointer"
               title="Закрити панель (Esc)"
               aria-label="Закрити панель"
             >
@@ -358,7 +358,7 @@ export function BottomSheetDrawer({
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex flex-col justify-end select-none ${
+      className={`sc-sheet-root fixed inset-0 z-50 flex flex-col justify-end select-none ${
         snap === 'mini' ? 'pointer-events-none' : 'pointer-events-auto'
       }`}
       role="dialog"
@@ -367,7 +367,7 @@ export function BottomSheetDrawer({
     >
       {snap !== 'mini' && (
         <div
-          className="fixed inset-0 bg-[var(--sc-overlay-scrim)] transition-opacity duration-200 cursor-pointer pointer-events-auto"
+          className="sc-sheet-scrim fixed inset-0 bg-[var(--sc-overlay-scrim)] transition-opacity duration-200 cursor-pointer pointer-events-auto"
           onClick={onClose}
           aria-hidden="true"
         />
@@ -529,7 +529,7 @@ export function BottomSheetDrawer({
                       triggerHaptic(10);
                     }}
                     disabled={isLocked}
-                    className="w-9 h-9 rounded-[4px] border border-[var(--sc-border)] bg-[var(--sc-surface)] hover:bg-[var(--sc-elevated)] text-[var(--sc-text)] flex items-center justify-center disabled:opacity-30 cursor-pointer text-[13px] font-bold"
+                    className="w-11 h-11 min-[1024px]:w-9 min-[1024px]:h-9 rounded-[4px] border border-[var(--sc-border)] bg-[var(--sc-surface)] hover:bg-[var(--sc-elevated)] text-[var(--sc-text)] flex items-center justify-center disabled:opacity-30 cursor-pointer text-[13px] font-bold"
                     title="-0.5м по осі X"
                   >
                     -
@@ -547,7 +547,7 @@ export function BottomSheetDrawer({
                       triggerHaptic(10);
                     }}
                     disabled={isLocked}
-                    className="w-9 h-9 rounded-[4px] border border-[var(--sc-border)] bg-[var(--sc-surface)] hover:bg-[var(--sc-elevated)] text-[var(--sc-text)] flex items-center justify-center disabled:opacity-30 cursor-pointer text-[13px] font-bold"
+                    className="w-11 h-11 min-[1024px]:w-9 min-[1024px]:h-9 rounded-[4px] border border-[var(--sc-border)] bg-[var(--sc-surface)] hover:bg-[var(--sc-elevated)] text-[var(--sc-text)] flex items-center justify-center disabled:opacity-30 cursor-pointer text-[13px] font-bold"
                     title="+0.5м по осі X"
                   >
                     +
@@ -572,7 +572,7 @@ export function BottomSheetDrawer({
                       triggerHaptic(10);
                     }}
                     disabled={isLocked}
-                    className="w-9 h-9 rounded-[4px] border border-[var(--sc-border)] bg-[var(--sc-surface)] hover:bg-[var(--sc-elevated)] text-[var(--sc-text)] flex items-center justify-center disabled:opacity-30 cursor-pointer text-[13px] font-bold"
+                    className="w-11 h-11 min-[1024px]:w-9 min-[1024px]:h-9 rounded-[4px] border border-[var(--sc-border)] bg-[var(--sc-surface)] hover:bg-[var(--sc-elevated)] text-[var(--sc-text)] flex items-center justify-center disabled:opacity-30 cursor-pointer text-[13px] font-bold"
                     title="-0.5м по осі Y"
                   >
                     -
@@ -590,7 +590,7 @@ export function BottomSheetDrawer({
                       triggerHaptic(10);
                     }}
                     disabled={isLocked}
-                    className="w-9 h-9 rounded-[4px] border border-[var(--sc-border)] bg-[var(--sc-surface)] hover:bg-[var(--sc-elevated)] text-[var(--sc-text)] flex items-center justify-center disabled:opacity-30 cursor-pointer text-[13px] font-bold"
+                    className="w-11 h-11 min-[1024px]:w-9 min-[1024px]:h-9 rounded-[4px] border border-[var(--sc-border)] bg-[var(--sc-surface)] hover:bg-[var(--sc-elevated)] text-[var(--sc-text)] flex items-center justify-center disabled:opacity-30 cursor-pointer text-[13px] font-bold"
                     title="+0.5м по осі Y"
                   >
                     +
@@ -656,7 +656,7 @@ export function BottomSheetDrawer({
                 <button
                   type="button"
                   onClick={() => onSelectTab('catalog')}
-                  className={`min-h-[38px] px-3 rounded-[6px] text-[12px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer ${
+                  className={`min-h-[44px] px-3 rounded-[6px] text-[12px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer ${
                     activeTab === 'catalog'
                       ? 'bg-[var(--sc-accent-solid)] text-[var(--sc-accent-contrast)]'
                       : 'text-[var(--sc-text-muted)] hover:text-[var(--sc-text)] hover:bg-[var(--sc-elevated)]'
@@ -669,7 +669,7 @@ export function BottomSheetDrawer({
                 <button
                   type="button"
                   onClick={() => onSelectTab('inspector')}
-                  className={`min-h-[38px] px-3 rounded-[6px] text-[12px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer min-w-0 ${
+                  className={`min-h-[44px] px-3 rounded-[6px] text-[12px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer min-w-0 ${
                     activeTab === 'inspector'
                       ? 'bg-[var(--sc-accent-solid)] text-[var(--sc-accent-contrast)]'
                       : 'text-[var(--sc-text-muted)] hover:text-[var(--sc-text)] hover:bg-[var(--sc-elevated)]'
@@ -691,7 +691,7 @@ export function BottomSheetDrawer({
                   <button
                     type="button"
                     onClick={onOpenAiGenerator}
-                    className="min-h-[38px] px-2.5 font-semibold rounded-[6px] flex items-center gap-1.5 text-[12px] cursor-pointer bg-[var(--sc-accent-tint)] border border-[var(--sc-accent-border)] text-[var(--sc-accent-text)] transition-colors"
+                    className="min-h-[44px] px-2.5 font-semibold rounded-[6px] flex items-center gap-1.5 text-[12px] cursor-pointer bg-[var(--sc-accent-tint)] border border-[var(--sc-accent-border)] text-[var(--sc-accent-text)] transition-colors"
                     title="Генератор декорацій"
                   >
                     <Sparkles className="w-4 h-4" />

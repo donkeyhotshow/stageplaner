@@ -75,7 +75,7 @@ test.describe('responsive touch workspace', () => {
 
     const objectHud = page.locator('section[aria-label="Дії з вибраним об’єктом"]');
     await expect(objectHud).toBeVisible();
-    await objectHud.getByRole('button', { name: 'Інспектор', exact: true }).tap();
+    await objectHud.getByRole('button', { name: 'Відкрити інспектор об’єкта' }).tap();
 
     await expect(page.getByRole('dialog', { name: 'Нижня панель: Каталог та Інспектор' })).toBeVisible();
   });
