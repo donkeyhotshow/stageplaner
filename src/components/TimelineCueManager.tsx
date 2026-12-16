@@ -474,7 +474,7 @@ export const TimelineCueManager = memo(function TimelineCueManager({
                     type="button"
                     data-scene-action="notes"
                     onClick={(e) => handleOpenNotes(scene, e)}
-                    className={`w-11 h-11 min-[1024px]:w-8 min-[1024px]:h-8 rounded-md flex items-center justify-center transition-colors cursor-pointer ${
+                    className={`${hasNotes ? 'flex' : 'hidden min-[1024px]:flex'} w-11 h-11 min-[1024px]:w-8 min-[1024px]:h-8 rounded-md items-center justify-center transition-colors cursor-pointer ${
                       hasNotes
                         ? 'text-[var(--sc-warning-text)] hover:bg-[var(--sc-surface-hover)]'
                         : 'text-[var(--sc-text-muted)] hover:text-[var(--sc-text)] hover:bg-[var(--sc-surface-hover)]'
@@ -495,7 +495,7 @@ export const TimelineCueManager = memo(function TimelineCueManager({
                     const rect = e.currentTarget.getBoundingClientRect();
                     openSceneContextMenu(scene.id, rect.left, rect.top);
                   }}
-                  className={`mr-1 w-11 h-11 min-[1024px]:w-8 min-[1024px]:h-8 rounded-md flex items-center justify-center transition-opacity cursor-pointer text-[var(--sc-text-muted)] hover:text-[var(--sc-text)] hover:bg-[var(--sc-surface-hover)] ${
+                  className={`${isSelected ? 'flex' : 'hidden min-[1024px]:flex'} mr-1 w-11 h-11 min-[1024px]:w-8 min-[1024px]:h-8 rounded-md items-center justify-center transition-opacity cursor-pointer text-[var(--sc-text-muted)] hover:text-[var(--sc-text)] hover:bg-[var(--sc-surface-hover)] ${
                     isSelected
                       ? 'opacity-80 hover:opacity-100'
                       : 'opacity-0 group-hover:opacity-100 focus:opacity-100'

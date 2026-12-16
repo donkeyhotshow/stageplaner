@@ -234,8 +234,8 @@ export function SceneryCatalogBrowser({
             )}
           </div>
 
-          {/* Grid / List View Switch */}
-          <div
+          {/* Grid / List View Switch (hidden in the compact phone sheet: grid is always used) */}
+          {!compact && (<div
             role="group"
             aria-label="Режим відображення каталогу"
             className="flex items-center p-0.5 rounded-[6px] border border-[var(--sc-border)] bg-[var(--sc-elevated)] shrink-0"
@@ -268,7 +268,7 @@ export function SceneryCatalogBrowser({
             >
               <List className="w-3.5 h-3.5" />
             </button>
-          </div>
+          </div>)}
         </div>
 
         {/* Collections View Tabs: Усі | Обрані | Нещодавні | Власні */}
@@ -588,14 +588,14 @@ export function SceneryCatalogBrowser({
               type="button"
               id="library-btn-create-custom"
               onClick={() => setIsCustomModalOpen(true)}
-              className="h-8 px-2.5 rounded-[4px] border border-[var(--sc-border)] bg-[var(--sc-elevated)] hover:bg-[var(--sc-surface-hover)] text-[11px] font-semibold text-[var(--sc-text)] flex items-center gap-1 cursor-pointer transition-colors whitespace-nowrap"
+              className={`${compact ? 'h-11 w-full justify-center text-[13px]' : 'h-8 text-[11px]'} px-2.5 rounded-[4px] border border-[var(--sc-border)] bg-[var(--sc-elevated)] hover:bg-[var(--sc-surface-hover)] font-semibold text-[var(--sc-text)] flex items-center gap-1 cursor-pointer transition-colors whitespace-nowrap`}
               title="Створити власний пресет декорації або реквізиту"
             >
               <Wrench className="w-3.5 h-3.5 text-[var(--sc-accent-text)] shrink-0" />
               <span>Власний об’єкт</span>
             </button>
           )}
-          {onOpenImportPlan && (
+          {!compact && onOpenImportPlan && (
             <button
               type="button"
               id="library-btn-import-plan"
@@ -611,7 +611,7 @@ export function SceneryCatalogBrowser({
               <span>SVG/PDF/DXF</span>
             </button>
           )}
-          {onOpenAiGenerator && (
+          {!compact && onOpenAiGenerator && (
             <button
               type="button"
               id="library-btn-ai-generator"

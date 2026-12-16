@@ -354,7 +354,7 @@ export function BottomSheetDrawer({
   // ==========================================
   const heightStyle = snap === 'mini'
     ? (isNarrowScreen ? 'calc(108px + env(safe-area-inset-bottom, 0px))' : 'calc(120px + env(safe-area-inset-bottom, 0px))')
-    : snap === 'medium' ? '48dvh' : '85dvh';
+    : snap === 'medium' ? '56dvh' : '85dvh';
 
   return (
     <div
@@ -389,47 +389,26 @@ export function BottomSheetDrawer({
       >
         {/* Pull Handle Bar */}
         <div
-          className="w-full flex items-center justify-between px-3 pt-2 pb-1 cursor-grab active:cursor-grabbing touch-none select-none shrink-0"
+          className={`w-full flex items-center justify-between px-3 ${snap === 'mini' ? 'pt-2 pb-1' : 'pt-2.5 pb-1'} cursor-grab active:cursor-grabbing touch-none select-none shrink-0`}
           onTouchStart={handleTouchStart}
           onTouchMove={handleTouchMove}
           onTouchEnd={handleTouchEnd}
           onTouchCancel={cancelHandleDrag}
         >
-          <div className="flex items-center gap-1">
-            {(['mini', 'medium', 'full'] as const).map((pt) => {
-              const label = pt === 'mini' ? 'Згорнути' : pt === 'medium' ? 'Пів екрана' : 'Повністю';
-              const active = snap === pt;
-              return (
-                <button
-                  key={pt}
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setSnap(pt);
-                  }}
-                  aria-pressed={active}
-                  className={`min-h-[44px] px-2 sm:px-3 py-1 rounded-[6px] text-[12px] font-semibold transition-colors cursor-pointer ${
-                    active
-                      ? 'bg-[var(--sc-accent-solid)] text-[var(--sc-accent-contrast)]'
-                      : 'text-[var(--sc-text-muted)] hover:text-[var(--sc-text)] hover:bg-[var(--sc-elevated)]'
-                  }`}
-                >
-                  {label}
-                </button>
-              );
-            })}
-          </div>
+          {snap === 'mini' && <div aria-hidden="true" className="w-11 h-11 shrink-0" />}
 
-          <div aria-hidden="true" className="hidden min-[375px]:block w-9 h-1 rounded-full bg-[var(--sc-border)]" />
+          <div aria-hidden="true" className={`w-10 h-1.5 rounded-full bg-[var(--sc-text-subtle)] opacity-60 ${snap === 'mini' ? '' : 'mx-auto'}`} />
 
-          <button
-            type="button"
-            onClick={onClose}
-            className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-[6px] flex items-center justify-center transition-colors cursor-pointer bg-[var(--sc-elevated)] hover:bg-[var(--sc-surface-hover)] text-[var(--sc-text-muted)] hover:text-[var(--sc-text)]"
-            aria-label="Закрити"
-          >
-            <X className="w-5 h-5" />
-          </button>
+          {snap === 'mini' && (
+            <button
+              type="button"
+              onClick={onClose}
+              className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-[6px] flex items-center justify-center transition-colors cursor-pointer bg-[var(--sc-elevated)] hover:bg-[var(--sc-surface-hover)] text-[var(--sc-text-muted)] hover:text-[var(--sc-text)]"
+              aria-label="Закрити"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          )}
         </div>
 
         {/* --- 1. MINI SNAP POINT --- */}
@@ -687,18 +666,6 @@ export function BottomSheetDrawer({
               </div>
 
               <div className="flex items-center gap-1.5 shrink-0">
-                {activeTab === 'catalog' && onOpenAiGenerator && (
-                  <button
-                    type="button"
-                    onClick={onOpenAiGenerator}
-                    className="min-h-[44px] px-2.5 font-semibold rounded-[6px] flex items-center gap-1.5 text-[12px] cursor-pointer bg-[var(--sc-accent-tint)] border border-[var(--sc-accent-border)] text-[var(--sc-accent-text)] transition-colors"
-                    title="Генератор декорацій"
-                  >
-                    <Sparkles className="w-4 h-4" />
-                    <span>Ескіз</span>
-                  </button>
-                )}
-
                 <button
                   type="button"
                   onClick={() => setSnap(snap === 'full' ? 'medium' : 'full')}
@@ -710,6 +677,14 @@ export function BottomSheetDrawer({
                   ) : (
                     <Maximize2 className="w-4 h-4" />
                   )}
+                </button>
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="w-11 h-11 rounded-[6px] flex items-center justify-center transition-colors cursor-pointer bg-[var(--sc-elevated)] hover:bg-[var(--sc-surface-hover)] text-[var(--sc-text-muted)] hover:text-[var(--sc-text)]"
+                  aria-label="Закрити"
+                >
+                  <X className="w-5 h-5" />
                 </button>
               </div>
             </div>

@@ -1617,7 +1617,7 @@ export const StageCanvas = memo(function StageCanvas({
             setScale((prev) => Math.max(16, Number((prev / 1.15).toFixed(1))));
             triggerHaptic(6);
           }}
-          className="w-8 h-8 rounded-[4px] flex items-center justify-center transition-colors cursor-pointer active:scale-95 text-[var(--sc-text-muted)] hover:bg-[var(--sc-elevated)] hover:text-[var(--sc-text)]"
+          className="hidden min-[768px]:flex w-8 h-8 rounded-[4px] flex items-center justify-center transition-colors cursor-pointer active:scale-95 text-[var(--sc-text-muted)] hover:bg-[var(--sc-elevated)] hover:text-[var(--sc-text)]"
           title="Зменшити масштаб (-)"
           aria-label="Зменшити масштаб"
         >
@@ -1631,7 +1631,7 @@ export const StageCanvas = memo(function StageCanvas({
             setScale((prev) => (Math.abs(prev - 42) < 1 ? 28 : 42));
             triggerHaptic(8);
           }}
-          className="h-8 px-2.5 rounded-[4px] flex items-center font-medium transition-colors cursor-pointer font-mono tabular-nums hover:bg-[var(--sc-elevated)] text-[var(--sc-text)]"
+          className="h-11 min-[768px]:h-8 px-3 min-[768px]:px-2.5 rounded-[4px] flex items-center font-medium transition-colors cursor-pointer font-mono tabular-nums hover:bg-[var(--sc-elevated)] text-[var(--sc-text)]"
           title="Масштаб 100% (клік для перемикання)"
         >
           <span className="text-xs font-semibold">{Math.round((scale / 42) * 100)}%</span>
@@ -1644,14 +1644,14 @@ export const StageCanvas = memo(function StageCanvas({
             setScale((prev) => Math.min(90, Number((prev * 1.15).toFixed(1))));
             triggerHaptic(6);
           }}
-          className="w-8 h-8 rounded-[4px] flex items-center justify-center transition-colors cursor-pointer active:scale-95 text-[var(--sc-text-muted)] hover:bg-[var(--sc-elevated)] hover:text-[var(--sc-text)]"
+          className="hidden min-[768px]:flex w-8 h-8 rounded-[4px] flex items-center justify-center transition-colors cursor-pointer active:scale-95 text-[var(--sc-text-muted)] hover:bg-[var(--sc-elevated)] hover:text-[var(--sc-text)]"
           title="Збільшити масштаб (+)"
           aria-label="Збільшити масштаб"
         >
           <ZoomIn className="w-4 h-4" />
         </button>
 
-        <div className="w-px h-4 mx-0.5 bg-[var(--sc-border)]" />
+        <div className="hidden min-[768px]:block w-px h-4 mx-0.5 bg-[var(--sc-border)]" />
 
         <button
           type="button"
@@ -1660,7 +1660,7 @@ export const StageCanvas = memo(function StageCanvas({
             handleFitToScreen();
             triggerHaptic(12);
           }}
-          className="w-8 h-8 rounded-[4px] flex items-center justify-center transition-colors cursor-pointer active:scale-95 text-[var(--sc-text-muted)] hover:bg-[var(--sc-elevated)] hover:text-[var(--sc-text)]"
+          className="!w-11 !h-11 min-[768px]:!w-8 min-[768px]:!h-8 w-8 h-8 rounded-[4px] flex items-center justify-center transition-colors cursor-pointer active:scale-95 text-[var(--sc-text-muted)] hover:bg-[var(--sc-elevated)] hover:text-[var(--sc-text)]"
           title="Вписати планшет сцени у вікно"
           aria-label="Вписати у вікно"
         >
