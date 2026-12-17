@@ -390,6 +390,7 @@ export function BottomSheetDrawer({
         {/* Pull Handle Bar */}
         <div
           className={`w-full flex items-center justify-between px-3 ${snap === 'mini' ? 'pt-2 pb-1' : 'pt-2.5 pb-1'} cursor-grab active:cursor-grabbing touch-none select-none shrink-0`}
+          onClick={() => { if (snap !== 'mini') setSnap(snap === 'full' ? 'medium' : 'full'); }}
           onTouchStart={handleTouchStart}
           onTouchMove={handleTouchMove}
           onTouchEnd={handleTouchEnd}
@@ -666,18 +667,6 @@ export function BottomSheetDrawer({
               </div>
 
               <div className="flex items-center gap-1.5 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => setSnap(snap === 'full' ? 'medium' : 'full')}
-                  className="w-10 h-10 rounded-[6px] transition-colors cursor-pointer border border-[var(--sc-border)] bg-[var(--sc-elevated)] hover:bg-[var(--sc-surface-hover)] text-[var(--sc-text-muted)] hover:text-[var(--sc-text)] flex items-center justify-center"
-                  title={snap === 'full' ? 'Стиснути до 50%' : 'Розгорнути на весь екран'}
-                >
-                  {snap === 'full' ? (
-                    <Minimize2 className="w-4 h-4" />
-                  ) : (
-                    <Maximize2 className="w-4 h-4" />
-                  )}
-                </button>
                 <button
                   type="button"
                   onClick={onClose}

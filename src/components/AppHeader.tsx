@@ -198,6 +198,37 @@ export function AppHeader({
         </button>
       </div>}
 
+      {/* Phones: undo/redo float over the canvas (top-left) instead of crowding the header */}
+      {!isFocusMode && (
+        <div
+          className="sm:hidden absolute left-3 top-[calc(100%+12px)] z-20 flex items-center rounded-full border border-[var(--sc-border)] bg-[var(--sc-surface)]/95 shadow-md backdrop-blur-xl"
+          role="group"
+          aria-label="Скасувати і повторити"
+        >
+          <button
+            type="button"
+            id="mobile-btn-undo"
+            onClick={onUndo}
+            disabled={!canUndo}
+            className="w-11 h-11 rounded-full flex items-center justify-center text-[var(--sc-text)] disabled:opacity-35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sc-focus-ring)]"
+            aria-label="Скасувати"
+          >
+            <Undo2 className="w-5 h-5" />
+          </button>
+          <span aria-hidden="true" className="w-px h-5 bg-[var(--sc-border)]" />
+          <button
+            type="button"
+            id="mobile-btn-redo"
+            onClick={onRedo}
+            disabled={!canRedo}
+            className="w-11 h-11 rounded-full flex items-center justify-center text-[var(--sc-text)] disabled:opacity-35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sc-focus-ring)]"
+            aria-label="Повторити"
+          >
+            <Redo2 className="w-5 h-5" />
+          </button>
+        </div>
+      )}
+
       {/* Right Zone: Undo/Redo + Save Status + Global Menu */}
       <div className="flex items-center gap-1 sm:gap-1.5 shrink-0 justify-end">
         {/* Undo / Redo */}
@@ -206,7 +237,7 @@ export function AppHeader({
           id="header-btn-undo"
           onClick={onUndo}
           disabled={!canUndo}
-          className="w-8 sm:w-10 h-9 sm:h-10 rounded-[6px] flex items-center justify-center transition-colors cursor-pointer shrink-0 text-[var(--sc-text-muted)] hover:text-[var(--sc-text)] hover:bg-[var(--sc-elevated)] disabled:opacity-35 disabled:cursor-not-allowed disabled:hover:bg-transparent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sc-focus-ring)]"
+          className="hidden sm:flex w-8 sm:w-10 h-9 sm:h-10 rounded-[6px] flex items-center justify-center transition-colors cursor-pointer shrink-0 text-[var(--sc-text-muted)] hover:text-[var(--sc-text)] hover:bg-[var(--sc-elevated)] disabled:opacity-35 disabled:cursor-not-allowed disabled:hover:bg-transparent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sc-focus-ring)]"
           title={getCommandTooltip('edit.undo')}
           aria-label="Скасувати"
         >
@@ -217,7 +248,7 @@ export function AppHeader({
           id="header-btn-redo"
           onClick={onRedo}
           disabled={!canRedo}
-          className="w-8 sm:w-10 h-9 sm:h-10 rounded-[6px] flex items-center justify-center transition-colors cursor-pointer shrink-0 text-[var(--sc-text-muted)] hover:text-[var(--sc-text)] hover:bg-[var(--sc-elevated)] disabled:opacity-35 disabled:cursor-not-allowed disabled:hover:bg-transparent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sc-focus-ring)]"
+          className="hidden sm:flex w-8 sm:w-10 h-9 sm:h-10 rounded-[6px] flex items-center justify-center transition-colors cursor-pointer shrink-0 text-[var(--sc-text-muted)] hover:text-[var(--sc-text)] hover:bg-[var(--sc-elevated)] disabled:opacity-35 disabled:cursor-not-allowed disabled:hover:bg-transparent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sc-focus-ring)]"
           title={getCommandTooltip('edit.redo')}
           aria-label="Повторити"
         >

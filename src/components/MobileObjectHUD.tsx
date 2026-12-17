@@ -58,18 +58,6 @@ export function MobileObjectHUD({
           {item ? CATEGORY_LABELS[item.category] : 'Декорація'}
         </span>
       </button>
-      <button type="button" className={actionClass} onClick={onRotate90} aria-label="Повернути на 90 градусів">
-        <RotateCw className="h-5 w-5" />
-      </button>
-      <button
-        type="button"
-        className={actionClass}
-        onClick={onToggleLock}
-        aria-label={locked ? 'Зняти фіксацію' : 'Зафіксувати'}
-        aria-pressed={locked}
-      >
-        {locked ? <Unlock className="h-5 w-5" /> : <Lock className="h-5 w-5" />}
-      </button>
       <button type="button" className={actionClass} onClick={onDuplicate} aria-label="Дублювати об’єкт">
         <Copy className="h-5 w-5" />
       </button>

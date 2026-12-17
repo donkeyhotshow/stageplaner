@@ -38,7 +38,8 @@ test.describe('responsive touch workspace', () => {
       await page.setViewportSize(viewport);
       await expect(dock).toBeVisible();
       await expect(safety).toBeVisible();
-      await expect(zoom).toBeVisible();
+      if (viewport.width >= 768) await expect(zoom).toBeVisible();
+      else await expect(zoom).toBeHidden();
       await expect(legacyDock).toBeHidden();
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewport.width);
       expect((await main.boundingBox())!.height).toBeGreaterThan(350);
@@ -108,8 +109,11 @@ test.describe('responsive touch workspace', () => {
     await swipe(initialPosition, -42);
     await expect.poll(objectLocal).not.toBe(initialTransform);
 
-    const hand = page.getByRole('navigation', { name: 'Інструменти сцени' }).getByRole('button', { name: 'Рука', exact: true });
-    await hand.tap();
+    const dock = page.getByRole('navigation', { name: 'Інструменти сцени' });
+    await dock.getByRole('button', { name: 'Ще', exact: true }).tap();
+    await page.getByLabel('Додаткові інструменти').getByRole('button', { name: 'Рука', exact: true }).tap();
+    // the first dock slot now shows the active tool
+    const hand = dock.getByRole('button', { name: 'Рука', exact: true });
     await expect(hand).toHaveAttribute('aria-pressed', 'true');
 
     const movedTransform = await objectLocal();

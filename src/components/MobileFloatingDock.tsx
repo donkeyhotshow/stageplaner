@@ -73,6 +73,15 @@ export function MobileFloatingDock({
     onOpenAddLibrary();
   };
 
+  const TOOL_META: Record<string, { label: string; Icon: typeof MousePointer2 }> = {
+    select: { label: 'Вибір', Icon: MousePointer2 },
+    marquee: { label: 'Рамка', Icon: SquareDashed },
+    move: { label: 'Рука', Icon: Hand },
+    ruler: { label: 'Лінійка', Icon: Ruler },
+  };
+  // The first slot always shows the current tool; tapping it returns to plain selection.
+  const activeToolMeta = TOOL_META[activeTool] ?? TOOL_META.select;
+
   const buttonClass = (active: boolean) =>
     `flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-xl px-2 text-[11px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sc-focus-ring)] ${
       active
@@ -81,7 +90,7 @@ export function MobileFloatingDock({
     }`;
 
   const trayButtonClass = (active = false) =>
-    `flex min-h-11 min-w-11 flex-1 items-center justify-center gap-2 rounded-xl border border-[var(--sc-border)] px-3 text-xs font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sc-focus-ring)] ${
+    `flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-xl border border-[var(--sc-border)] px-3 text-xs font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sc-focus-ring)] ${
       active
         ? 'bg-[var(--sc-accent-solid)] text-[var(--sc-accent-contrast)]'
         : 'bg-[var(--sc-surface)] text-[var(--sc-text)]'
@@ -99,11 +108,31 @@ export function MobileFloatingDock({
 
       {isExpanded && (
         <div
-          className="fixed left-1/2 z-50 flex w-[min(94vw,360px)] -translate-x-1/2 gap-2 rounded-2xl border border-[var(--sc-border)] bg-[var(--sc-surface)]/95 p-2 shadow-xl backdrop-blur-xl min-[1024px]:hidden"
+          className="fixed left-1/2 z-50 grid w-[min(94vw,360px)] -translate-x-1/2 grid-cols-3 gap-2 rounded-2xl border border-[var(--sc-border)] bg-[var(--sc-surface)]/95 p-2 shadow-xl backdrop-blur-xl min-[1024px]:hidden"
           style={trayStyle}
           data-theme={theme}
           aria-label="Додаткові інструменти"
         >
+          <button
+            type="button"
+            className={trayButtonClass(activeTool === 'marquee')}
+            onClick={() => selectTool('marquee')}
+            aria-label="Рамка"
+            aria-pressed={activeTool === 'marquee'}
+          >
+            <SquareDashed className="h-5 w-5" />
+            <span>Рамка</span>
+          </button>
+          <button
+            type="button"
+            className={trayButtonClass(activeTool === 'move')}
+            onClick={() => selectTool('move')}
+            aria-label="Рука"
+            aria-pressed={activeTool === 'move'}
+          >
+            <Hand className="h-5 w-5" />
+            <span>Рука</span>
+          </button>
           <button
             type="button"
             className={trayButtonClass(activeTool === 'ruler')}
@@ -171,33 +200,14 @@ export function MobileFloatingDock({
       >
         <button
           type="button"
-          className={buttonClass(activeTool === 'select')}
+          className={buttonClass(true)}
           onClick={() => selectTool('select')}
-          aria-label="Вибір"
-          aria-pressed={activeTool === 'select'}
+          aria-label={activeToolMeta.label}
+          aria-pressed="true"
+          title={activeTool === 'select' ? undefined : 'Повернутися до вибору'}
         >
-          <MousePointer2 className="h-5 w-5" />
-          <span>Вибір</span>
-        </button>
-        <button
-          type="button"
-          className={buttonClass(activeTool === 'marquee')}
-          onClick={() => selectTool('marquee')}
-          aria-label="Рамка"
-          aria-pressed={activeTool === 'marquee'}
-        >
-          <SquareDashed className="h-5 w-5" />
-          <span>Рамка</span>
-        </button>
-        <button
-          type="button"
-          className={buttonClass(activeTool === 'move')}
-          onClick={() => selectTool('move')}
-          aria-label="Рука"
-          aria-pressed={activeTool === 'move'}
-        >
-          <Hand className="h-5 w-5" />
-          <span>Рука</span>
+          <activeToolMeta.Icon className="h-5 w-5" />
+          <span>{activeToolMeta.label}</span>
         </button>
         <button
           type="button"
