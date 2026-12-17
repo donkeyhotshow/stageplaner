@@ -277,7 +277,7 @@ test.describe('Stage 9 Visual & Functional Audit (After)', () => {
       await page.waitForTimeout(120);
     };
 
-    await openMenuAndCapture('ШІ Генератор', 'modal__01_ai_scenery_light_theme.png');
+    // ШІ-генератор вимкнено через src/featureFlags.ts
     await openMenuAndCapture('Графік перемін', 'modal__02_changeover_schedule_light_theme.png');
     await openMenuAndCapture('Швидка перестановка', 'modal__03_quick_shift_light_theme.png');
     await openMenuAndCapture('Паспорт сцени', 'modal__04_scene_passport_light_theme.png');

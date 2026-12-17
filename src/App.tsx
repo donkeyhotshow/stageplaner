@@ -37,6 +37,7 @@ import { applyLayerVisibilityPatch } from './utils/layerVisibility';
 import { getSpotlightRadiusSpec, isLightingItem } from './utils/lightingZones';
 import { StageCanvas, StageCanvasZoomController } from './components/StageCanvas';
 import { PropertyInspector } from './components/PropertyInspector';
+import { FEATURES } from './featureFlags';
 import { LeftToolbar } from './components/LeftToolbar';
 import { TimelineCueManager } from './components/TimelineCueManager';
 import { QuickSceneSwitcher } from './components/QuickSceneSwitcher';
@@ -2083,6 +2084,7 @@ function AppWorkspace() {
   );
 
   const handleCanvasOpenAi = useCallback(() => setIsAiGeneratorOpen(true), []);
+  const aiGeneratorEntry = FEATURES.aiGenerator ? handleCanvasOpenAi : undefined;
   const handleCanvasOpenResize = useCallback(() => setIsResizeModalOpen(true), []);
   const handleOpenShortcuts = useCallback(() => setIsShortcutsOpen(true), []);
   const handleTogglePlay = useCallback(() => setIsPlaying((p) => !p), []);
@@ -2951,7 +2953,7 @@ function AppWorkspace() {
               onToggleLockSelected={handleToggleLockSelected}
               onOpenProperties={handleCanvasOpenProperties}
               onOpenCatalog={handleLeftToolbarOpenAdd}
-              onOpenAiGenerator={handleCanvasOpenAi}
+              onOpenAiGenerator={aiGeneratorEntry}
               onRotateSelected={handleRotateSelected}
               onAlignSelected={handleAlignSelected}
               onDistributeSelected={handleDistributeSelected}
@@ -3064,7 +3066,7 @@ function AppWorkspace() {
               }}
               onCreateCustomScenery={handleCreateCustomScenery}
               onOpenImportPlan={handleOpenImportPlan}
-              onOpenAiGenerator={handleCanvasOpenAi}
+              onOpenAiGenerator={aiGeneratorEntry}
               onOpenQuickAdd={handleOpenQuickAddFromInspector}
               objectChangeLogs={currentScene?.objectChangeLogs}
               onRevertChangeLog={handleRevertChangeLog}

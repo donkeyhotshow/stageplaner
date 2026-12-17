@@ -1,3 +1,4 @@
+import { FEATURES } from '../featureFlags';
 import React, { useState, useRef } from 'react';
 import {
   Theater,
@@ -577,6 +578,7 @@ export function AppHeader({
                     <span className="font-medium text-[13px] truncate">Імпорт плану (SVG / PDF / DXF)…</span>
                   </button>
 
+                  {FEATURES.aiGenerator && (
                   <button
                     type="button"
                     role="menuitem"
@@ -590,6 +592,7 @@ export function AppHeader({
                     <Sparkles className="w-4 h-4 text-[var(--sc-accent-text)] shrink-0" />
                     <span className="font-medium text-[13px]">ШІ Генератор реквізиту…</span>
                   </button>
+                  )}
 
                   <span className="px-2 pt-1.5 pb-1 block text-[11px] font-semibold uppercase tracking-wide text-[var(--sc-text-muted)]">Довідка</span>
 
@@ -601,7 +604,7 @@ export function AppHeader({
                       onOpenShortcuts();
                       triggerHaptic(8);
                     }}
-                    className="w-full min-h-11 min-[1024px]:min-h-10 px-2.5 rounded-[5px] flex items-center justify-between gap-2 transition-colors text-left cursor-pointer hover:bg-[var(--sc-elevated)]"
+                    className="w-full min-h-11 min-[1024px]:min-h-10 px-2.5 rounded-[5px] hidden min-[1024px]:flex items-center justify-between gap-2 transition-colors text-left cursor-pointer hover:bg-[var(--sc-elevated)]"
                   >
                     <span className="flex items-center gap-2.5">
                       <Keyboard className="w-4 h-4 shrink-0 text-[var(--sc-text-muted)]" />
@@ -610,6 +613,7 @@ export function AppHeader({
                     <kbd className="text-[11px] font-mono text-[var(--sc-text-subtle)]">?</kbd>
                   </button>
 
+                  {FEATURES.uiKit && (
                   <button
                     type="button"
                     role="menuitem"
@@ -623,6 +627,7 @@ export function AppHeader({
                     <Palette className="w-4 h-4 text-[var(--sc-accent-text)] shrink-0" />
                     <span className="font-medium text-[13px]">Дизайн-система (UI Kit)</span>
                   </button>
+                  )}
 
                   <span className="px-2 pt-1.5 pb-1 block text-[11px] font-semibold uppercase tracking-wide text-[var(--sc-text-muted)]">Дані</span>
 
