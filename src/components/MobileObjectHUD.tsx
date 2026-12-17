@@ -56,7 +56,6 @@ export function MobileObjectHUD({
         </span>
         <span className="block truncate text-[12px] leading-tight text-[var(--sc-text-muted)]">
           {item ? CATEGORY_LABELS[item.category] : 'Декорація'}
-          {item?.weight != null ? ` · ${item.weight} кг` : ''} · Z {placement.z.toFixed(1)} м
         </span>
       </button>
       <button type="button" className={actionClass} onClick={onRotate90} aria-label="Повернути на 90 градусів">

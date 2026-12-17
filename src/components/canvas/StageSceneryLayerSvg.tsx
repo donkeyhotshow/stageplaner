@@ -305,7 +305,7 @@ export const StageSceneryLayerSvg = memo(function StageSceneryLayerSvg({
                 const loadInfo = safetyReport?.platformLoadsById?.[placement.instanceId];
                 if (!loadInfo || !loadInfo.isOverloaded || loadInfo.isIgnored) return null;
                 return (
-                  <g className="pointer-events-none select-none">
+                  <g className="sc-phone-hide pointer-events-none select-none">
                     <rect
                       x={-w / 2 - 3}
                       y={-d / 2 - 3}
@@ -365,7 +365,7 @@ export const StageSceneryLayerSvg = memo(function StageSceneryLayerSvg({
                 return (
                   <g
                     transform={`translate(0, ${labelYOffset}) rotate(${-rot})`}
-                    className="pointer-events-none select-none transition-transform duration-100 ease-out"
+                    className="sc-phone-hide pointer-events-none select-none transition-transform duration-100 ease-out"
                     filter="drop-shadow(0 1px 4px rgba(0,0,0,0.14))"
                   >
                     <rect

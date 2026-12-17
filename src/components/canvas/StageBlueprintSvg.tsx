@@ -189,7 +189,7 @@ export const StageBlueprintSvg = memo(function StageBlueprintSvg({
       </g>
 
       {/* Top CAD Horizontal Dimension Line */}
-      <g className="pointer-events-none select-none">
+      <g className="sc-phone-hide pointer-events-none select-none">
         <line
           x1={toSvgX(-halfW)}
           y1={toSvgY(dimensions.depth)}
@@ -233,7 +233,7 @@ export const StageBlueprintSvg = memo(function StageBlueprintSvg({
       </g>
 
       {/* Left CAD Vertical Dimension Line */}
-      <g className="pointer-events-none select-none">
+      <g className="sc-phone-hide pointer-events-none select-none">
         <line
           x1={toSvgX(-halfW)}
           y1={toSvgY(dimensions.depth)}
@@ -382,7 +382,7 @@ export const StageBlueprintSvg = memo(function StageBlueprintSvg({
           fontFamily="monospace"
           fontWeight="600"
           textAnchor="middle"
-          className="pointer-events-none select-none"
+          className="sc-phone-hide pointer-events-none select-none"
         >
           PL
         </text>
@@ -406,7 +406,7 @@ export const StageBlueprintSvg = memo(function StageBlueprintSvg({
           fontFamily="monospace"
           fontWeight="600"
           textAnchor="middle"
-          className="pointer-events-none select-none"
+          className="sc-phone-hide pointer-events-none select-none"
         >
           CL
         </text>

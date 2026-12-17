@@ -259,3 +259,11 @@ body.sc-catalog-dragging .sc-sheet-root {
     background: transparent !important;
   }
 }
+
+/* Phones and small tablets: hide technical drawing annotations (dimension lines, CL/PL labels,
+   name tag over the selected object, overload tag). The info lives in the HUD / inspector / safety list. */
+@media (max-width: 1023px) {
+  .sc-phone-hide {
+    display: none;
+  }
+}

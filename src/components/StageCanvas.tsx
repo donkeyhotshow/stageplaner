@@ -1631,7 +1631,7 @@ export const StageCanvas = memo(function StageCanvas({
             setScale((prev) => (Math.abs(prev - 42) < 1 ? 28 : 42));
             triggerHaptic(8);
           }}
-          className="h-11 min-[768px]:h-8 px-3 min-[768px]:px-2.5 rounded-[4px] flex items-center font-medium transition-colors cursor-pointer font-mono tabular-nums hover:bg-[var(--sc-elevated)] text-[var(--sc-text)]"
+          className="hidden min-[768px]:flex h-11 min-[768px]:h-8 px-3 min-[768px]:px-2.5 rounded-[4px] items-center font-medium transition-colors cursor-pointer font-mono tabular-nums hover:bg-[var(--sc-elevated)] text-[var(--sc-text)]"
           title="Масштаб 100% (клік для перемикання)"
         >
           <span className="text-xs font-semibold">{Math.round((scale / 42) * 100)}%</span>

@@ -870,7 +870,7 @@ function AppWorkspace() {
         id: 'weight-limit',
         level: 'critical',
         title: 'Перевищено допустиме навантаження',
-        detail: `${safetyReport.totalStageWeightKg.toFixed(1)} кг із ${safetyReport.maxTotalWeightKg ?? '—'} кг`,
+        detail: `${safetyReport.totalStageWeightKg.toFixed(0)} кг із ${safetyReport.maxTotalWeightKg ?? '—'} кг`,
       });
     }
     if (safetyReport.heightLimitExceeded) {
@@ -878,7 +878,7 @@ function AppWorkspace() {
         id: 'height-limit',
         level: 'critical',
         title: 'Перевищено допустиму висоту',
-        detail: `${safetyReport.maxStageElevationZ.toFixed(1)} м із ${safetyReport.maxHeightZ ?? '—'} м`,
+        detail: `${safetyReport.maxStageElevationZ.toFixed(1).replace(/\.0$/, "")} м із ${safetyReport.maxHeightZ ?? '—'} м`,
       });
     }
     safetyReport.overloadedPlatforms
@@ -888,7 +888,7 @@ function AppWorkspace() {
           id: `platform-${platform.platformInstanceId}`,
           level: 'warning',
           title: `Перевантажено: ${platform.platformName}`,
-          detail: `${platform.currentLoadKg.toFixed(1)} кг із ${platform.maxLoadKg} кг`,
+          detail: `${platform.currentLoadKg.toFixed(0)} кг із ${platform.maxLoadKg} кг`,
         });
       });
     safetyReport.boundaryViolations.forEach((violation) => {
