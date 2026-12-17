@@ -25,7 +25,6 @@ import {
   ChevronRight,
   PanelBottomClose,
   ArrowRightLeft,
-  Table,
 } from 'lucide-react';
 import { triggerHaptic } from '../utils/CollisionEngine';
 import { getCommandTooltip } from '../utils/commandRegistry';
@@ -65,7 +64,6 @@ interface TimelineCueManagerProps {
   onToggleShowOnlyChanges?: () => void;
   onOpenQuickShift?: () => void;
   onOpenScenePassport?: () => void;
-  onOpenSchedule?: () => void;
   onReorderScenes?: (newScenes: StageScene[]) => void;
   onOpenDrawer?: () => void;
   workspaceMode?: WorkspaceMode;
@@ -120,7 +118,6 @@ export const TimelineCueManager = memo(function TimelineCueManager({
   onUpdateScene,
   onOpenQuickShift,
   onOpenScenePassport,
-  onOpenSchedule,
   onReorderScenes,
   workspaceMode = 'stage',
   onToggleCollapse,
@@ -552,21 +549,6 @@ export const TimelineCueManager = memo(function TimelineCueManager({
                 >
                   <ArrowRightLeft className="w-4 h-4" />
                   <span>Монтаж</span>
-                </button>
-              )}
-              {onOpenSchedule && (
-                <button
-                  type="button"
-                  id="timeline-btn-schedule"
-                  onClick={() => {
-                    onOpenSchedule();
-                    triggerHaptic(8);
-                  }}
-                  className="h-11 min-[1024px]:h-9 px-3 rounded-[6px] border border-[var(--sc-border)] bg-[var(--sc-elevated)] hover:bg-[var(--sc-surface-hover)] text-[var(--sc-text)] text-[13px] font-medium flex items-center gap-1.5 cursor-pointer"
-                  title="Відкрити графік перемін"
-                >
-                  <Table className="w-4 h-4 text-[var(--sc-text-muted)]" />
-                  <span>Графік</span>
                 </button>
               )}
             </div>

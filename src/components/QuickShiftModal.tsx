@@ -5,6 +5,7 @@ import {
   ChevronLeft,
   Sparkles,
   Clock,
+  Table,
   Check,
 } from 'lucide-react';
 import { Badge, Button, Dialog, Tabs } from '../design-system';
@@ -15,6 +16,7 @@ interface QuickShiftModalProps {
   catalog: SceneryItem[];
   diff: SceneDifference;
   onClose: () => void;
+  onOpenSchedule?: () => void;
   onCompleteShift: () => void;
   onHighlightPlacement?: (instanceId: string, type: 'added' | 'removed' | 'moved') => void;
 }
@@ -27,6 +29,7 @@ export function QuickShiftModal({
   catalog,
   diff,
   onClose,
+  onOpenSchedule,
   onCompleteShift,
   onHighlightPlacement,
 }: QuickShiftModalProps) {
@@ -78,6 +81,12 @@ export function QuickShiftModal({
       title="Покроковий чек-лист перестановки сцени"
       description={`Швидкий монтаж · ${currentScene.number} → ${targetScene.number}`}
       headerActions={
+        <>
+        {onOpenSchedule && (
+          <Button variant="outline" size="sm" leftIcon={<Table />} onClick={onOpenSchedule}>
+            Весь графік
+          </Button>
+        )}
         <div className="flex items-center gap-1.5 px-2.5 py-1 bg-[var(--sc-bg)] rounded-[6px] border border-[var(--sc-border)] font-mono text-[12px] text-[var(--sc-warning-text)]">
           <Clock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
           <span className="tabular-nums font-semibold">{formatTimer(seconds)}</span>
@@ -91,6 +100,7 @@ export function QuickShiftModal({
             {isTimerRunning ? '❚❚' : '▶'}
           </button>
         </div>
+        </>
       }
       bodyClassName="p-0 flex flex-col"
       footer={

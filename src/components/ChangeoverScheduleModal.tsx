@@ -15,11 +15,13 @@ import { Badge, Button, Dialog } from '../design-system';
 interface ChangeoverScheduleModalProps {
   project: ProductionProject;
   onClose: () => void;
+  onStartShift?: (sceneId: string) => void;
 }
 
 export function ChangeoverScheduleModal({
   project,
   onClose,
+  onStartShift,
 }: ChangeoverScheduleModalProps) {
   const [copied, setCopied] = useState(false);
   const catalogMap = useMemo(
@@ -51,6 +53,7 @@ export function ChangeoverScheduleModal({
           : 'Монтувальна служба';
 
       return {
+        sceneId: scene.id,
         stepNumber: idx + 1,
         fromScene: prevScene ? prevScene.number : 'Початок вистави',
         toScene: scene.number,
@@ -164,6 +167,7 @@ export function ChangeoverScheduleModal({
               <th className="py-2.5 px-3">Хто відповідає</th>
               <th className="py-2.5 px-3 w-16 text-center">Час</th>
               <th className="py-2.5 px-3">Примітки</th>
+              {onStartShift && <th className="py-2.5 px-3 print:hidden" aria-label="Монтаж" />}
             </tr>
           </thead>
           <tbody className="divide-y divide-[var(--sc-border-subtle)] print:divide-slate-200">
@@ -234,6 +238,18 @@ export function ChangeoverScheduleModal({
                 <td className="py-2.5 px-3 text-[var(--sc-text-muted)] print:text-slate-600 text-[11px] max-w-xs truncate">
                   {row.notes}
                 </td>
+                {onStartShift && (
+                  <td className="py-2 px-3 print:hidden">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => onStartShift(row.sceneId)}
+                      title="Відкрити покроковий чек-лист цієї переміни"
+                    >
+                      Монтаж
+                    </Button>
+                  </td>
+                )}
               </tr>
             ))}
           </tbody>

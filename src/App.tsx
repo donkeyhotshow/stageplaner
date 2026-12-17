@@ -2112,7 +2112,6 @@ function AppWorkspace() {
   );
   const handleOpenQuickShift = useCallback(() => setIsQuickShiftOpen(true), []);
   const handleOpenScenePassport = useCallback(() => setIsScenePassportOpen(true), []);
-  const handleOpenSchedule = useCallback(() => setIsChangeoverScheduleOpen(true), []);
   const handleCloseInspector = useCallback(() => setIsDesktopInspectorOpen(false), [setIsDesktopInspectorOpen]);
   const handleOpenQuickAddFromInspector = useCallback(() => {
     if (typeof window !== 'undefined' && window.innerWidth >= 1024 && window.innerWidth < 1200) {
@@ -2831,7 +2830,6 @@ function AppWorkspace() {
         onOpenTechnicalRider={handleOpenTechnicalRider}
         onOpenScenePassport={handleOpenScenePassport}
         onOpenQuickShift={handleOpenQuickShift}
-        onOpenSchedule={handleOpenSchedule}
         onOpenImportPlan={handleOpenImportPlan}
         onOpenAiGenerator={handleCanvasOpenAi}
         onOpenShortcuts={handleOpenShortcuts}
@@ -3133,7 +3131,6 @@ function AppWorkspace() {
           onChangeCompareScene={setCompareSceneId}
           onOpenQuickShift={handleOpenQuickShift}
           onOpenScenePassport={handleOpenScenePassport}
-          onOpenSchedule={handleOpenSchedule}
           onOpenResizeModal={handleCanvasOpenResize}
           onReorderScenes={handleReorderScenes}
           stageDimensions={project.dimensions}
@@ -3453,6 +3450,10 @@ function AppWorkspace() {
             catalog={project.catalog}
             diff={sceneDiff}
             onClose={() => setIsQuickShiftOpen(false)}
+            onOpenSchedule={() => {
+              setIsQuickShiftOpen(false);
+              setIsChangeoverScheduleOpen(true);
+            }}
             onCompleteShift={() => {
               showSaveToast('Зміну сцени успішно завершено!');
             }}
@@ -3475,6 +3476,12 @@ function AppWorkspace() {
           <ChangeoverScheduleModal
             project={project}
             onClose={() => setIsChangeoverScheduleOpen(false)}
+            onStartShift={(sceneId) => {
+              setCurrentSceneId(sceneId);
+              setCompareSceneId(null);
+              setIsChangeoverScheduleOpen(false);
+              setIsQuickShiftOpen(true);
+            }}
           />
         )}
 

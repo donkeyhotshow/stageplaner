@@ -278,8 +278,14 @@ test.describe('Stage 9 Visual & Functional Audit (After)', () => {
     };
 
     // ШІ-генератор вимкнено через src/featureFlags.ts
-    await openMenuAndCapture('Графік перемін', 'modal__02_changeover_schedule_light_theme.png');
-    await openMenuAndCapture('Швидка перестановка', 'modal__03_quick_shift_light_theme.png');
+    await openMenuAndCapture('Перестановки сцен', 'modal__03_quick_shift_light_theme.png');
+    await page.locator('#header-btn-more-menu').click();
+    await page.locator('#header-more-menu-popover button', { hasText: 'Перестановки сцен' }).first().click();
+    await page.getByRole('button', { name: 'Весь графік' }).click();
+    await page.waitForTimeout(300);
+    await capture(page, 'modal__02_changeover_schedule_light_theme.png');
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(120);
     await openMenuAndCapture('Паспорт сцени', 'modal__04_scene_passport_light_theme.png');
     await openMenuAndCapture('Партитура та райдер', 'modal__05_technical_rider_light_theme.png');
 

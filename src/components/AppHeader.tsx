@@ -15,7 +15,6 @@ import {
   FileText,
   Download,
   Eye,
-  Table,
   FileUp,
   Sparkles,
   Keyboard,
@@ -63,7 +62,6 @@ export interface AppHeaderProps {
   onOpenTechnicalRider: () => void;
   onOpenScenePassport: () => void;
   onOpenQuickShift: () => void;
-  onOpenSchedule: () => void;
   onOpenImportPlan: () => void;
   onOpenAiGenerator: () => void;
   onOpenShortcuts: () => void;
@@ -105,7 +103,6 @@ export function AppHeader({
   onOpenTechnicalRider,
   onOpenScenePassport,
   onOpenQuickShift,
-  onOpenSchedule,
   onOpenImportPlan,
   onOpenAiGenerator,
   onOpenShortcuts,
@@ -546,21 +543,7 @@ export function AppHeader({
                     className="w-full min-h-11 min-[1024px]:min-h-10 px-2.5 rounded-[5px] flex items-center gap-2.5 transition-colors text-left cursor-pointer hover:bg-[var(--sc-elevated)]"
                   >
                     <Eye className="w-4 h-4 shrink-0 text-[var(--sc-text-muted)]" />
-                    <span className="font-medium text-[13px]">Швидка перестановка…</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    role="menuitem"
-                    onClick={() => {
-                      setIsMenuOpen(false);
-                      onOpenSchedule();
-                      triggerHaptic(10);
-                    }}
-                    className="w-full min-h-11 min-[1024px]:min-h-10 px-2.5 rounded-[5px] flex items-center gap-2.5 transition-colors text-left cursor-pointer hover:bg-[var(--sc-elevated)]"
-                  >
-                    <Table className="w-4 h-4 shrink-0 text-[var(--sc-text-muted)]" />
-                    <span className="font-medium text-[13px]">Графік перемін…</span>
+                    <span className="font-medium text-[13px]">Перестановки сцен…</span>
                   </button>
 
                   <button
