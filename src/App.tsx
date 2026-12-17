@@ -8,6 +8,8 @@ import {
   EasingType,
   UserProfile,
   StageDimensions,
+  ActorPlacement,
+  Point,
 } from './types';
 import { INITIAL_PRODUCTION, STANDARD_CATALOG } from './data/defaultCatalog';
 import { 
@@ -38,6 +40,7 @@ import { getSpotlightRadiusSpec, isLightingItem } from './utils/lightingZones';
 import { StageCanvas, StageCanvasZoomController } from './components/StageCanvas';
 import { PropertyInspector } from './components/PropertyInspector';
 import { FEATURES } from './featureFlags';
+import { ActorsDialog } from './components/ActorsDialog';
 import { LeftToolbar } from './components/LeftToolbar';
 import { TimelineCueManager } from './components/TimelineCueManager';
 import { QuickSceneSwitcher } from './components/QuickSceneSwitcher';
@@ -283,7 +286,11 @@ function AppWorkspace() {
   const [zoomPercent, setZoomPercent] = useState<number>(100);
   const interactionStartSnapshotRef = useRef<StagePlacement[] | null>(null);
 
+  const [selectedActorId, setSelectedActorId] = useState<string | null>(null);
+  const [isActorsOpen, setIsActorsOpen] = useState(false);
+
   const handleSelect = useCallback((id: string | null, multi: boolean = false) => {
+    setSelectedActorId(null);
     if (!id) {
       setSelectedIds([]);
       return;
@@ -1699,6 +1706,61 @@ function AppWorkspace() {
     }));
   }, []);
 
+  const updateSceneActors = useCallback(
+    (sceneId: string, mutate: (actors: ActorPlacement[]) => ActorPlacement[]) => {
+      setProject((prev) => ({
+        ...prev,
+        scenes: prev.scenes.map((s) => (s.id === sceneId ? { ...s, actors: mutate(s.actors ?? []) } : s)),
+        updatedAt: new Date().toISOString(),
+      }));
+    },
+    []
+  );
+
+  const handleMoveActor = useCallback(
+    (actorId: string, point: Point) => {
+      updateSceneActors(currentSceneId, (list) =>
+        list.map((a) => (a.actorId === actorId ? { ...a, x: point.x, y: point.y } : a))
+      );
+    },
+    [currentSceneId, updateSceneActors]
+  );
+
+  const handleChangeActorPath = useCallback(
+    (actorId: string, waypoints: Point[]) => {
+      updateSceneActors(currentSceneId, (list) =>
+        list.map((a) => (a.actorId === actorId ? { ...a, waypoints } : a))
+      );
+    },
+    [currentSceneId, updateSceneActors]
+  );
+
+  const handleToggleActor = useCallback(
+    (actorId: string) => {
+      updateSceneActors(currentSceneId, (list) => {
+        const existing = list.find((a) => a.actorId === actorId);
+        if (existing) {
+          return list.map((a) => (a.actorId === actorId ? { ...a, visible: !a.visible, waypoints: [] } : a));
+        }
+        // нова поява: де актор був у попередній сцені, або перед сценою біля CL
+        const before = prevScene?.actors?.find((a) => a.actorId === actorId && a.visible);
+        return [
+          ...list,
+          {
+            actorId,
+            instanceId: `${actorId}-${currentSceneId}`,
+            x: before?.x ?? 0,
+            y: before?.y ?? Math.min(3, project.dimensions.depth / 2),
+            rotation: 0,
+            z: 0,
+            visible: true,
+          },
+        ];
+      });
+    },
+    [currentSceneId, prevScene, project.dimensions.depth, updateSceneActors]
+  );
+
   const handleReorderScenes = useCallback((newScenes: StageScene[]) => {
     setProject((prev) => {
       const { scenes, pictures } = reorderScenesWithAutoNumbering(newScenes, prev.pictures);
@@ -2830,6 +2892,7 @@ function AppWorkspace() {
         onOpenTechnicalRider={handleOpenTechnicalRider}
         onOpenScenePassport={handleOpenScenePassport}
         onOpenQuickShift={handleOpenQuickShift}
+        onOpenActors={() => setIsActorsOpen(true)}
         onOpenImportPlan={handleOpenImportPlan}
         onOpenAiGenerator={handleCanvasOpenAi}
         onOpenShortcuts={handleOpenShortcuts}
@@ -2924,6 +2987,13 @@ function AppWorkspace() {
               collidingIds={collidingIds}
               layers={layers}
               sceneDiff={sceneDiff}
+              actors={currentScene?.actors}
+              prevActors={prevScene?.actors}
+              actorsRoster={project.actorsRoster}
+              selectedActorId={selectedActorId}
+              onSelectActor={setSelectedActorId}
+              onMoveActor={handleMoveActor}
+              onChangeActorPath={handleChangeActorPath}
               highlightedDiff={highlightedDiff}
               playbackProgress={playbackProgress}
               canUndo={canUndo}
@@ -3435,6 +3505,20 @@ function AppWorkspace() {
                 showSaveToast(`ШІ зберіг «${newItem.name}» у каталог`);
               }
             }}
+          />
+        )}
+
+        {isActorsOpen && currentScene && (
+          <ActorsDialog
+            roster={project.actorsRoster}
+            sceneActors={currentScene.actors ?? []}
+            sceneLabel={currentScene.number}
+            hasPrevScene={!!prevScene}
+            selectedActorId={selectedActorId}
+            onToggleActor={handleToggleActor}
+            onSelectActor={setSelectedActorId}
+            onClearPath={(id) => handleChangeActorPath(id, [])}
+            onClose={() => setIsActorsOpen(false)}
           />
         )}
 

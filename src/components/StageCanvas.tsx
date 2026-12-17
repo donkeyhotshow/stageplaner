@@ -1,3 +1,5 @@
+import { StageActorPathsSvg } from './canvas/StageActorPathsSvg';
+import { StageActorsSvg } from './canvas/StageActorsSvg';
 import React, { useState, useEffect, useRef, useMemo, useCallback, memo } from 'react';
 import {
   StageDimensions,
@@ -6,6 +8,9 @@ import {
   LayerVisibility,
   SceneDifference,
   UserProfile,
+  ActorPlacement,
+  ActorProfile,
+  Point,
 } from '../types';
 import { StageSafetyReport } from '../types/safety';
 import { PhysicsSafetySettings } from '../types/settings';
@@ -95,6 +100,13 @@ interface StageCanvasProps {
   collidingIds: Set<string>;
   layers: LayerVisibility;
   sceneDiff?: SceneDifference;
+  actors?: ActorPlacement[];
+  prevActors?: ActorPlacement[];
+  actorsRoster?: ActorProfile[];
+  selectedActorId?: string | null;
+  onSelectActor?: (actorId: string | null) => void;
+  onMoveActor?: (actorId: string, point: Point) => void;
+  onChangeActorPath?: (actorId: string, waypoints: Point[]) => void;
   highlightedDiff?: { instanceId: string; type: 'added' | 'removed' | 'moved' } | null;
   playbackProgress?: number;
   onChangeLayers?: (updated: Partial<LayerVisibility>) => void;
@@ -167,6 +179,13 @@ export const StageCanvas = memo(function StageCanvas({
   collidingIds,
   layers,
   sceneDiff,
+  actors,
+  prevActors,
+  actorsRoster,
+  selectedActorId,
+  onSelectActor,
+  onMoveActor,
+  onChangeActorPath,
   highlightedDiff,
   onChangeLayers,
   onSelect,
@@ -2512,6 +2531,35 @@ export const StageCanvas = memo(function StageCanvas({
             onPlacementContextMenu={handlePlacementContextMenu}
             onUnlockClick={handleUnlockBadgeClick}
           />
+
+          {actors && actors.length > 0 && actorsRoster && layers.actors !== false && (
+            <>
+              {layers.blockingArrows !== false && (
+                <StageActorPathsSvg
+                  actors={actors}
+                  prevActors={prevActors}
+                  roster={actorsRoster}
+                  selectedActorId={selectedActorId ?? null}
+                  interactive={!isHandPanMode}
+                  toSvgX={toSvgX}
+                  toSvgY={toSvgY}
+                  toMeters={clientToMeters}
+                  onChangePath={(id, wp) => onChangeActorPath?.(id, wp)}
+                />
+              )}
+              <StageActorsSvg
+                actors={actors}
+                roster={actorsRoster}
+                selected={selectedActorId ?? ''}
+                interactive={!isHandPanMode}
+                toSvgX={toSvgX}
+                toSvgY={toSvgY}
+                toMeters={clientToMeters}
+                onMove={(id, point) => onMoveActor?.(id, point)}
+                onSelect={(id) => onSelectActor?.(id)}
+              />
+            </>
+          )}
 
           <SelectionGizmoSvg
             multiSelectionBounds={multiSelectionBounds}

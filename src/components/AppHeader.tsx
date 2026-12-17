@@ -15,6 +15,7 @@ import {
   FileText,
   Download,
   Eye,
+  Route,
   FileUp,
   Sparkles,
   Keyboard,
@@ -62,6 +63,7 @@ export interface AppHeaderProps {
   onOpenTechnicalRider: () => void;
   onOpenScenePassport: () => void;
   onOpenQuickShift: () => void;
+  onOpenActors: () => void;
   onOpenImportPlan: () => void;
   onOpenAiGenerator: () => void;
   onOpenShortcuts: () => void;
@@ -103,6 +105,7 @@ export function AppHeader({
   onOpenTechnicalRider,
   onOpenScenePassport,
   onOpenQuickShift,
+  onOpenActors,
   onOpenImportPlan,
   onOpenAiGenerator,
   onOpenShortcuts,
@@ -530,6 +533,21 @@ export function AppHeader({
                   >
                     <FileText className="w-4 h-4 text-[var(--sc-warning-text)] shrink-0" />
                     <span className="font-medium text-[13px]">Партитура та райдер…</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    role="menuitem"
+                    id="header-menu-actors"
+                    onClick={() => {
+                      setIsMenuOpen(false);
+                      onOpenActors();
+                      triggerHaptic(10);
+                    }}
+                    className="w-full min-h-11 min-[1024px]:min-h-10 px-2.5 rounded-[5px] flex items-center gap-2.5 transition-colors text-left cursor-pointer hover:bg-[var(--sc-elevated)]"
+                  >
+                    <Route className="w-4 h-4 shrink-0 text-[var(--sc-accent-text)]" />
+                    <span className="font-medium text-[13px]">Актори та шляхи…</span>
                   </button>
 
                   <button
