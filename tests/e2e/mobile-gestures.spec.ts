@@ -93,7 +93,7 @@ test.describe('iPhone gestures and touch targets', () => {
     const readZoom = async () => Number.parseInt((await zoom.textContent())!, 10);
     const canvas = (await page.locator('[data-stage-touch-surface]').boundingBox())!;
     const x = canvas.x + canvas.width * 0.5;
-    const y = canvas.y + canvas.height * 0.62; // empty area under the stage
+    const y = canvas.y + canvas.height * 0.2; // empty area above the stage
 
     const initial = await readZoom();
     await page.touchscreen.tap(x, y);

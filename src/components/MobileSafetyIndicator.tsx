@@ -3,7 +3,6 @@ import {
   AlertCircle,
   AlertTriangle,
   CheckCircle2,
-  ChevronDown,
   X,
 } from 'lucide-react';
 
@@ -33,7 +32,7 @@ export function MobileSafetyIndicator({ alerts, level }: MobileSafetyIndicatorPr
       <button
         type="button"
         id="canvas-mobile-safety-alert"
-        className={`flex h-12 min-w-12 items-center justify-center gap-1 rounded-full border border-[var(--sc-border)] bg-[var(--sc-surface)]/95 px-2 text-[var(--sc-text)] shadow-lg backdrop-blur-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sc-focus-ring)] ${
+        className={`flex h-11 min-w-11 items-center justify-center gap-1 rounded-full border border-[var(--sc-border)] bg-[var(--sc-surface)]/95 px-2.5 text-[var(--sc-text)] shadow-lg backdrop-blur-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sc-focus-ring)] ${
           level === 'critical' ? 'animate-pulse border-[var(--sc-danger-border)] text-[var(--sc-danger-text)]' : ''
         }`}
         onClick={() => setIsExpanded((expanded) => !expanded)}
@@ -46,7 +45,6 @@ export function MobileSafetyIndicator({ alerts, level }: MobileSafetyIndicatorPr
             {alerts.length}
           </span>
         )}
-        <ChevronDown className={`h-4 w-4 transition-transform ${isExpanded ? 'rotate-180' : ''}`} />
       </button>
 
       {isExpanded && (

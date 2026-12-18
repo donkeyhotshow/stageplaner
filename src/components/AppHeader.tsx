@@ -420,13 +420,13 @@ export function AppHeader({
                         onOpenCommandPalette();
                         triggerHaptic(8);
                       }}
-                      className="w-full min-h-11 min-[1024px]:min-h-10 px-2.5 rounded-[5px] flex items-center justify-between gap-2 text-left cursor-pointer hover:bg-[var(--sc-elevated)]"
+                      className="w-full min-h-11 min-[1024px]:min-h-10 px-2.5 rounded-[5px] hidden min-[1024px]:flex items-center justify-between gap-2 text-left cursor-pointer hover:bg-[var(--sc-elevated)]"
                     >
                       <span className="flex items-center gap-2.5 text-[13px] font-medium">
                         <Command className="w-4 h-4 text-[var(--sc-accent-text)]" />
                         <span>Палітра команд…</span>
                       </span>
-                      <kbd className="text-[11px] font-mono text-[var(--sc-text-subtle)]">Ctrl+K</kbd>
+                      <kbd className="hidden min-[1024px]:inline text-[11px] font-mono text-[var(--sc-text-subtle)]">Ctrl+K</kbd>
                     </button>
                   )}
 
@@ -438,13 +438,13 @@ export function AppHeader({
                       onToggleInspector();
                       triggerHaptic(8);
                     }}
-                    className="w-full min-h-11 min-[1024px]:min-h-10 px-2.5 rounded-[5px] flex items-center justify-between gap-2 text-left cursor-pointer hover:bg-[var(--sc-elevated)]"
+                    className="w-full min-h-11 min-[1024px]:min-h-10 px-2.5 rounded-[5px] hidden min-[1024px]:flex items-center justify-between gap-2 text-left cursor-pointer hover:bg-[var(--sc-elevated)]"
                   >
                     <span className="flex items-center gap-2.5 text-[13px] font-medium">
                       <PanelRight className="w-4 h-4 text-[var(--sc-text-muted)]" />
                       <span>{isInspectorOpen ? 'Згорнути інспектор' : 'Відкрити інспектор'}</span>
                     </span>
-                    <kbd className="text-[11px] font-mono text-[var(--sc-text-subtle)]">I</kbd>
+                    <kbd className="hidden min-[1024px]:inline text-[11px] font-mono text-[var(--sc-text-subtle)]">I</kbd>
                   </button>
 
                   <button
@@ -455,13 +455,13 @@ export function AppHeader({
                       onToggleTimelineCollapsed();
                       triggerHaptic(8);
                     }}
-                    className="w-full min-h-11 min-[1024px]:min-h-10 px-2.5 rounded-[5px] flex items-center justify-between gap-2 text-left cursor-pointer hover:bg-[var(--sc-elevated)]"
+                    className="w-full min-h-11 min-[1024px]:min-h-10 px-2.5 rounded-[5px] hidden min-[1024px]:flex items-center justify-between gap-2 text-left cursor-pointer hover:bg-[var(--sc-elevated)]"
                   >
                     <span className="flex items-center gap-2.5 text-[13px] font-medium">
                       <PanelBottom className="w-4 h-4 text-[var(--sc-text-muted)]" />
                       <span>{isTimelineCollapsed ? 'Показати стрічку сцен' : 'Згорнути стрічку сцен'}</span>
                     </span>
-                    <kbd className="text-[11px] font-mono text-[var(--sc-text-subtle)]">T</kbd>
+                    <kbd className="hidden min-[1024px]:inline text-[11px] font-mono text-[var(--sc-text-subtle)]">T</kbd>
                   </button>
 
                   <button
@@ -595,7 +595,7 @@ export function AppHeader({
                   </button>
                   )}
 
-                  <span className="px-2 pt-1.5 pb-1 block text-[11px] font-semibold uppercase tracking-wide text-[var(--sc-text-muted)]">Довідка</span>
+                  <span className="px-2 pt-1.5 pb-1 hidden min-[1024px]:block text-[11px] font-semibold uppercase tracking-wide text-[var(--sc-text-muted)]">Довідка</span>
 
                   <button
                     type="button"
@@ -611,7 +611,7 @@ export function AppHeader({
                       <Keyboard className="w-4 h-4 shrink-0 text-[var(--sc-text-muted)]" />
                       <span className="font-medium text-[13px]">Гарячі клавіші</span>
                     </span>
-                    <kbd className="text-[11px] font-mono text-[var(--sc-text-subtle)]">?</kbd>
+                    <kbd className="hidden min-[1024px]:inline text-[11px] font-mono text-[var(--sc-text-subtle)]">?</kbd>
                   </button>
 
                   {FEATURES.uiKit && (

@@ -128,6 +128,7 @@ export const LightingOverlaySvg = memo(function LightingOverlaySvg({
             return (
               <g
                 key={`light-radius-${circle.instanceId}`}
+                className={isActive ? undefined : 'sc-light-pool'}
                 data-lighting-radius={circle.instanceId}
                 data-radius-meters={circle.radius}
                 data-center-x={circle.centerX}

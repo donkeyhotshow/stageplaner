@@ -11,17 +11,21 @@ export interface StageCanvasZoomController {
 export function computeAutoCenteredViewport(
   containerWidth: number,
   containerHeight: number,
-  dimensions: StageDimensions
+  dimensions: StageDimensions,
+  compact = false
 ): { scale: number; pan: { x: number; y: number } } {
   const cw = Math.max(240, containerWidth);
   const ch = Math.max(240, containerHeight);
   const wings = dimensions.wingsWidth || 3;
   const apron = dimensions.apronDepth || 1.5;
 
-  const totalW = dimensions.width + wings * 2 + 1.5;
-  const totalD = dimensions.depth + apron + 2.5;
-  const fitScale = Math.min((cw - 60) / totalW, (ch - 60) / totalD);
-  const scale = Math.round(Math.max(16, Math.min(42, fitScale)));
+  // На телефоні вписуємо саму сцену (без кулісів), щоб вона займала ширину екрана
+  const totalW = compact ? dimensions.width + 0.8 : dimensions.width + wings * 2 + 1.5;
+  const totalD = compact ? dimensions.depth + apron + 1.5 : dimensions.depth + apron + 2.5;
+  const fitScale = compact
+    ? Math.min((cw - 16) / totalW, (ch - 40) / totalD)
+    : Math.min((cw - 60) / totalW, (ch - 60) / totalD);
+  const scale = Math.round(Math.max(16, Math.min(compact ? 70 : 42, fitScale)));
   const panY = Math.round(((dimensions.depth - apron) / 2) * scale);
 
   return {
@@ -74,7 +78,7 @@ export function useCanvasViewport({
       const nextH = el.clientHeight || 640;
       setContainerSize({ width: nextW, height: nextH });
       if (!hasUserAdjustedViewportRef.current && el.clientWidth > 0 && el.clientHeight > 0) {
-        const centered = computeAutoCenteredViewport(nextW, nextH, dimensions);
+        const centered = computeAutoCenteredViewport(nextW, nextH, dimensions, nextW < 768);
         setScale(centered.scale);
         setPan(centered.pan);
       }
@@ -144,9 +148,11 @@ export function useCanvasViewport({
   const handleFitToScreen = useCallback(() => {
     const cw = containerRef.current?.clientWidth || containerSize.width || 800;
     const ch = containerRef.current?.clientHeight || containerSize.height || 600;
-    const totalW = dimensions.width + (dimensions.wingsWidth || 3) * 2 + 1.5;
-    const totalD = dimensions.depth + (dimensions.apronDepth || 1.5) + 2.5;
-    const newScale = Math.max(16, Math.min(80, Math.min((cw - 60) / totalW, (ch - 60) / totalD)));
+    const compact = cw < 768;
+    const totalW = compact ? dimensions.width + 0.8 : dimensions.width + (dimensions.wingsWidth || 3) * 2 + 1.5;
+    const totalD = compact ? dimensions.depth + (dimensions.apronDepth || 1.5) + 1.5 : dimensions.depth + (dimensions.apronDepth || 1.5) + 2.5;
+    const margin = compact ? 16 : 60;
+    const newScale = Math.max(16, Math.min(80, Math.min((cw - margin) / totalW, (ch - (compact ? 40 : 60)) / totalD)));
     hasUserAdjustedViewportRef.current = true;
     setScale(Math.round(newScale));
     const targetPanY = ((dimensions.depth - (dimensions.apronDepth || 1.5)) / 2) * newScale;

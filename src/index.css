@@ -267,3 +267,8 @@ body.sc-catalog-dragging .sc-sheet-root {
     display: none;
   }
 }
+
+/* Телефон: плями світла приглушені, поки прилад не вибрано */
+@media (max-width: 1023px) {
+  .sc-light-pool { opacity: 0.35; }
+}

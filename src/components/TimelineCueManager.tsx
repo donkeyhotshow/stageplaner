@@ -471,7 +471,7 @@ export const TimelineCueManager = memo(function TimelineCueManager({
                     type="button"
                     data-scene-action="notes"
                     onClick={(e) => handleOpenNotes(scene, e)}
-                    className={`${hasNotes ? 'flex' : 'hidden min-[1024px]:flex'} w-11 h-11 min-[1024px]:w-8 min-[1024px]:h-8 rounded-md items-center justify-center transition-colors cursor-pointer ${
+                    className={`hidden min-[1024px]:flex w-11 h-11 min-[1024px]:w-8 min-[1024px]:h-8 rounded-md items-center justify-center transition-colors cursor-pointer ${
                       hasNotes
                         ? 'text-[var(--sc-warning-text)] hover:bg-[var(--sc-surface-hover)]'
                         : 'text-[var(--sc-text-muted)] hover:text-[var(--sc-text)] hover:bg-[var(--sc-surface-hover)]'
