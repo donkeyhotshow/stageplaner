@@ -148,7 +148,7 @@ export function WorkspaceUiProvider({ children }: { children: React.ReactNode })
 
   const openInspectorSheet = useCallback(() => {
     setBottomSheetTab('inspector');
-    setBottomSheetSnap('mini');
+    setBottomSheetSnap('medium');
     setIsBottomSheetOpen(true);
     triggerHaptic(10);
   }, []);

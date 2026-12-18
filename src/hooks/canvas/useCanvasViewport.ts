@@ -26,7 +26,9 @@ export function computeAutoCenteredViewport(
     ? Math.min((cw - 16) / totalW, (ch - 40) / totalD)
     : Math.min((cw - 60) / totalW, (ch - 60) / totalD);
   const scale = Math.round(Math.max(16, Math.min(compact ? 70 : 42, fitScale)));
-  const panY = Math.round(((dimensions.depth - apron) / 2) * scale);
+  // На телефоні піднімаємо сцену вгору (під ряд кнопок), а місце внизу лишаємо для панелей
+  const lift = compact ? Math.max(0, Math.round((ch - totalD * scale) / 2 - 64)) : 0;
+  const panY = Math.round(((dimensions.depth - apron) / 2) * scale) - lift;
 
   return {
     scale,
@@ -156,7 +158,8 @@ export function useCanvasViewport({
     hasUserAdjustedViewportRef.current = true;
     setScale(Math.round(newScale));
     const targetPanY = ((dimensions.depth - (dimensions.apronDepth || 1.5)) / 2) * newScale;
-    setPan({ x: 0, y: Math.round(targetPanY) });
+    const lift = compact ? Math.max(0, Math.round((ch - totalD * newScale) / 2 - 64)) : 0;
+    setPan({ x: 0, y: Math.round(targetPanY) - lift });
   }, [dimensions, containerSize.width, containerSize.height]);
 
   useEffect(() => {
