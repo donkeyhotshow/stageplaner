@@ -77,12 +77,6 @@ export default defineConfig(() => {
             ) {
               return 'stage-canvas';
             }
-            if (
-              id.includes('/src/components/PropertyInspector') ||
-              id.includes('/src/components/inspector/')
-            ) {
-              return 'property-inspector';
-            }
             if (id.includes('/src/data/defaultCatalog')) {
               return 'catalog-data';
             }

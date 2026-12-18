@@ -38,7 +38,6 @@ import {
 import { applyLayerVisibilityPatch } from './utils/layerVisibility';
 import { getSpotlightRadiusSpec, isLightingItem } from './utils/lightingZones';
 import { StageCanvas, StageCanvasZoomController } from './components/StageCanvas';
-import { PropertyInspector } from './components/PropertyInspector';
 import { FEATURES } from './featureFlags';
 import { ActorsDialog } from './components/ActorsDialog';
 import { LeftToolbar } from './components/LeftToolbar';
@@ -114,6 +113,9 @@ import {
 } from 'lucide-react';
 import { Button, Dialog } from './design-system';
 
+const PropertyInspector = React.lazy(() =>
+  import('./components/PropertyInspector').then((m) => ({ default: m.PropertyInspector }))
+);
 const DesignSystemShowcase = React.lazy(() =>
   import('./components/DesignSystemShowcase').then((m) => ({ default: m.DesignSystemShowcase }))
 );
@@ -3087,6 +3089,7 @@ function AppWorkspace() {
                 }`}
               />
             )}
+            <React.Suspense fallback={<div className="p-4 text-[12px] text-[var(--sc-text-muted)]">Завантаження…</div>}>
             <PropertyInspector
               theme={theme}
               activeTab={inspectorTab}
@@ -3143,6 +3146,7 @@ function AppWorkspace() {
                 handleCloseInspector();
               }}
             />
+            </React.Suspense>
           </aside>
         )}
       </div>
