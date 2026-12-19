@@ -65,7 +65,13 @@ export function ChangeoverScheduleModal({
         groupedDiff,
         rawDiff,
         estTimeSec: scene.changeoverDurationSec ?? (scene.durationSec
-          ? Math.min(60, Math.max(10, Math.round(sc  const handleCopyTsv = async () => {
+          ? Math.min(60, Math.max(10, Math.round(scene.durationSec * 0.15)))
+          : 15),
+      };
+    });
+  }, [project.scenes, catalogMap]);
+
+  const handleCopyTsv = async () => {
     const rows: Array<Array<string | number>> = [
       ['№', 'Звідки', 'Куди', 'Назва картини', 'Тип переміни', 'Що змінюється (декорації)', 'Хто відповідає', 'Орієнт. час (сек)', 'Вказівки'],
       ...scheduleRows.map((r) => [
@@ -74,7 +80,7 @@ export function ChangeoverScheduleModal({
       ]),
     ];
     try {
-      await navigator.clipboard.writeText(rows.map(encodeTsvRow).join('\\n'));
+      await navigator.clipboard.writeText(rows.map(encodeTsvRow).join('\n'));
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2000);
     } catch {
@@ -90,7 +96,7 @@ export function ChangeoverScheduleModal({
         r.groupedDiff.summaryText, r.performer, r.estTimeSec, r.notes,
       ]),
     ];
-    const csv = '\\uFEFF' + rows.map(encodeCsvRow).join('\\r\\n') + '\\r\\n';
+    const csv = '\uFEFF' + rows.map(encodeCsvRow).join('\r\n') + '\r\n';
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
@@ -100,10 +106,6 @@ export function ChangeoverScheduleModal({
     link.click();
     link.remove();
     window.setTimeout(() => URL.revokeObjectURL(url), 0);
-  };er_schedule.csv`);
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
   };
 
   return (
