@@ -108,3 +108,12 @@
 - Tightened the desktop add-catalog palette to 244px, softened its elevation and border, and moved item previews toward square plan-symbol tiles.
 - Changed the stage floor from warm paper beige to white with clearer but restrained half-metre / metre grid contrast.
 - Responsive visual review and CI validation are still required before acceptance.
+
+
+### Workspace sizing and zoom pass — 2026-12-20 *(IN PROGRESS)*
+- Standardized the left tool rail to 60px and primary tool buttons to 44px.
+- Made zoom controls visible at phone, tablet and desktop widths; touch layouts use 44px controls while desktop uses compact 36px controls.
+- Corrected zoom reset to return to the documented 100% scale instead of toggling between 100% and a nonstandard 67% value.
+- Increased catalog search, collection tabs, category filters and layout toggles to 44px touch targets below desktop breakpoint; desktop retains compact controls.
+- Reduced the intermediate-width catalog overlay from 348px to 320px to preserve more usable stage canvas.
+- CI and responsive visual review remain pending.
