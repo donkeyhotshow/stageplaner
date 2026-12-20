@@ -134,7 +134,6 @@ interface StageCanvasProps {
   isMobile?: boolean;
   profile?: UserProfile;
   theme?: 'light' | 'dark';
-  onToggleTheme?: () => void;
   onSeparateCollision?: (instanceId: string) => void;
   onDuplicateScenery?: (instanceId: string) => void;
   onDuplicateSelected?: () => void;
