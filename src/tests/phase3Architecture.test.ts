@@ -137,10 +137,11 @@ function runPhase3ArchitectureTests() {
   assert.ok(catalogBrowserSrc.includes('aspect-square max-h-[88px]'), 'Catalog items must use square visual previews');
   assert.ok(stageCanvasSrc.includes('sc-drafting-canvas'), 'Stage canvas must apply the drafting-grid surface');
   assert.ok(blueprintSrc.includes("fill={isLight ? '#FFFFFF' : '#221F1C'}"), 'Stage plan floor must use a clean white drafting surface');
-  assert.ok(stageCanvasSrc.includes('absolute top-3 left-3 z-20 flex items-center gap-1 p-1.5'), 'Zoom controls must remain visible on phone, tablet and desktop');
+  assert.ok(stageCanvasSrc.includes('absolute top-14 right-3 z-20 flex items-center gap-1 p-1.5'), 'Zoom controls must remain visible on phone, tablet and desktop');
   assert.ok(stageCanvasSrc.includes('setScale(42)'), 'Zoom reset must return to the documented 100% scale');
   assert.ok(stageCanvasSrc.includes('min-[1024px]:w-9 min-[1024px]:h-9'), 'Zoom controls must use larger touch targets below desktop breakpoint');
   assert.ok(leftToolbarSrc.includes('w-[60px] relative flex flex-col'), 'Tool rail must use the compact 60px desktop width');
+  assert.ok(read('src/components/AppHeader.tsx').includes('h-11 sm:h-9 px-2 sm:px-4'), 'Workspace mode tabs must remain 44px on touch layouts');
   assert.ok(leftToolbarSrc.includes('w-full h-11 px-1'), 'Primary tool buttons must provide 44px touch targets');
   assert.ok(catalogBrowserSrc.includes('h-11 min-[1024px]:h-8'), 'Catalog collection controls must use 44px touch targets on touch layouts');
 
