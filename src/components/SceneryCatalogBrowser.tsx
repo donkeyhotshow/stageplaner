@@ -243,7 +243,7 @@ export function SceneryCatalogBrowser({
             <button
               type="button"
               onClick={() => handleToggleLayout('grid')}
-              className={`w-8 h-8 rounded-[4px] flex items-center justify-center transition-colors cursor-pointer ${
+              className={`w-11 h-11 min-[1024px]:w-8 min-[1024px]:h-8 rounded-[4px] flex items-center justify-center transition-colors cursor-pointer ${
                 layoutMode === 'grid'
                   ? 'bg-[var(--sc-surface)] text-[var(--sc-text)] border border-[var(--sc-border)]'
                   : 'text-[var(--sc-text-muted)] hover:text-[var(--sc-text)]'
@@ -257,7 +257,7 @@ export function SceneryCatalogBrowser({
             <button
               type="button"
               onClick={() => handleToggleLayout('list')}
-              className={`w-8 h-8 rounded-[4px] flex items-center justify-center transition-colors cursor-pointer ${
+              className={`w-11 h-11 min-[1024px]:w-8 min-[1024px]:h-8 rounded-[4px] flex items-center justify-center transition-colors cursor-pointer ${
                 layoutMode === 'list'
                   ? 'bg-[var(--sc-surface)] text-[var(--sc-text)] border border-[var(--sc-border)]'
                   : 'text-[var(--sc-text-muted)] hover:text-[var(--sc-text)]'
