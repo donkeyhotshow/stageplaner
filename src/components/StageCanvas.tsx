@@ -1476,7 +1476,7 @@ export const StageCanvas = memo(function StageCanvas({
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
       onTouchCancel={handleTouchEnd}
-      className="flex-1 h-full relative overflow-hidden select-none cursor-default touch-none transition-colors bg-[var(--sc-canvas)]"
+      className="sc-drafting-canvas flex-1 h-full relative overflow-hidden select-none cursor-default touch-none transition-colors"
       style={{
         cursor: isPanning
           ? 'grabbing'
