@@ -5,6 +5,11 @@
 
 ## UX priority pass — 2026-12-20 *(IN PROGRESS)*
 
+### Light-only visual direction
+- Locked the application to one light architectural theme; removed theme switching from the header menu, left toolbar and design-system showcase.
+- Removed the dark theme token override so persisted legacy dark preferences cannot switch the application into a dark palette.
+- Kept the existing light tokens as the single source of truth; the selected visual reference is the light desktop stage-plan interface, with the second reference used only for responsive layout ideas.
+
 ### Delivered in this pass
 - Consolidated offline and save/sync status into one header control. The header no longer spends a separate slot on an offline badge; the unified status control reports offline state and retains an accessible label/tooltip.
 - Removed the Quick Add → Inspector catalog handoff. Both entry points now use the same `SceneryCatalogBrowser` and the same collection navigation (`Усі`, `Обрані`, `Нещодавні`, `Власні`) rather than presenting different collection controls in compact and full views.
