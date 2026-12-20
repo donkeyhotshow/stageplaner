@@ -170,6 +170,15 @@ export function createApiV1Router(options: ApiV1RouterOptions = {}): Router {
       (typeof req.body?.expectedUpdatedAt === 'string' ? req.body.expectedUpdatedAt : undefined) || ifMatch;
     const existing = projectMap.get(req.params.id);
 
+    if (existing && !expectedUpdatedAt) {
+      return res.status(409).json({
+        error: 'Для оновлення наявного проєкту потрібна очікувана серверна версія.',
+        conflict: true,
+        serverUpdatedAt: existing.updatedAt,
+        serverProject: existing,
+      });
+    }
+
     if (existing && expectedUpdatedAt && existing.updatedAt && existing.updatedAt !== expectedUpdatedAt) {
       return res.status(409).json({
         error: 'Конфлікт версій проєкту: на сервері вже є новіші зміни.',
