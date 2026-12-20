@@ -484,15 +484,6 @@ export const LeftToolbar = memo(function LeftToolbar({
                   </button>
                 );
               })}
-
-
-                      <span className="font-medium text-[var(--sc-text)]">
-                        {isLight ? 'Темний інтерфейс' : 'Світлий інтерфейс'}
-                      </span>
-                    </span>
-                  </button>
-                </>
-              )}
             </div>
           </div>
         </>
