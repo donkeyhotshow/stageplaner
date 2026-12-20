@@ -117,6 +117,18 @@ function runPhase3ArchitectureTests() {
   assert.ok(appSrc.includes('React.Suspense'), 'App.tsx must wrap lazy overlays with React.Suspense');
   assert.ok(viteConfigSrc.includes('manualChunks'), 'vite.config.ts must configure manualChunks');
 
+  // The product ships a single light architectural theme; dark mode is not an available UI state.
+  const appHeaderSrc = read('src/components/AppHeader.tsx');
+  const leftToolbarSrc = read('src/components/LeftToolbar.tsx');
+  const showcaseSrc = read('src/components/DesignSystemShowcase.tsx');
+  const themeCssSrc = read('src/index.css');
+  assert.ok(appSrc.includes("const theme = 'light' as const"), 'Application theme must remain light');
+  assert.ok(!appSrc.includes('stagecraft_theme'), 'Legacy persisted dark theme preference must not be restored');
+  assert.ok(!appHeaderSrc.includes('onToggleTheme'), 'Header must not expose a theme switch');
+  assert.ok(!leftToolbarSrc.includes('onToggleTheme'), 'Left toolbar must not expose a theme switch');
+  assert.ok(!showcaseSrc.includes('Перемикач теми стенду'), 'Design-system showcase must not expose a dark theme selector');
+  assert.ok(!themeCssSrc.includes('.dark {'), 'Dark theme token override must not be available');
+
   console.log('✓ phase3Architecture verification tests passed');
 }
 
