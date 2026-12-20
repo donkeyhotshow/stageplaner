@@ -1,4 +1,4 @@
-import { expect, test, Page } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { VISUAL_AUDIT_FIXTURE_PROJECT as fixture } from '../../src/tests/fixtures/visualAuditFixture';
 
 const remoteProject = {
