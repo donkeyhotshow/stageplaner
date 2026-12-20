@@ -165,7 +165,7 @@ export function AppHeader({
             triggerHaptic(8);
           }}
           title={getCommandTooltip('mode.stage')}
-          className={`h-8 sm:h-9 px-2 sm:px-4 rounded-[6px] text-[12px] sm:text-[14px] font-semibold transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sc-focus-ring)] ${
+          className={`h-11 sm:h-9 px-2 sm:px-4 rounded-[6px] text-[12px] sm:text-[14px] font-semibold transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sc-focus-ring)] ${
             workspaceMode === 'stage'
               ? 'bg-[var(--sc-surface)] text-[var(--sc-text)] border border-[var(--sc-border)]'
               : 'text-[var(--sc-text-muted)] hover:text-[var(--sc-text)] border border-transparent'
@@ -183,7 +183,7 @@ export function AppHeader({
             triggerHaptic(8);
           }}
           title={getCommandTooltip('mode.changeover')}
-          className={`h-8 sm:h-9 px-2 sm:px-4 rounded-[6px] text-[12px] sm:text-[14px] font-semibold transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sc-focus-ring)] ${
+          className={`h-11 sm:h-9 px-2 sm:px-4 rounded-[6px] text-[12px] sm:text-[14px] font-semibold transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sc-focus-ring)] ${
             workspaceMode === 'changeover'
               ? 'bg-[var(--sc-accent-tint)] text-[var(--sc-accent-text)] border border-[var(--sc-accent-border)]'
               : 'text-[var(--sc-text-muted)] hover:text-[var(--sc-text)] border border-transparent'
