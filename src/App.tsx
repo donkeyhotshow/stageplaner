@@ -3767,9 +3767,8 @@ function AppWorkspace() {
 
       <Dialog
         open={Boolean(serverConflict)}
-        onClose={() => {
-          if (!isResolvingServerConflict) setServerConflict(null);
-        }}
+        onClose={() => undefined}
+        dismissible={false}
         size="lg"
         icon={<AlertTriangle className="text-[var(--sc-warning-text)]" />}
         title="Конфлікт версій проєкту"
