@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { ProductionProject } from '../types';
+import { encodeCsvRow, encodeTsvRow, sanitizeExportFilename } from '../utils/spreadsheetExport';
 import { computeSceneDifference } from '../utils/geometry';
 import { groupSceneDifference } from '../utils/diffGrouping';
 import {
@@ -70,29 +71,41 @@ export function ChangeoverScheduleModal({
     });
   }, [project.scenes, catalogMap]);
 
-  const handleCopyTsv = () => {
-    let tsv = `№\tЗвідки\tКуди\tНазва картини\tТип переміни\tЩо змінюється (декорації)\tХто відповідає\tОрієнт. час (сек)\tВказівки\n`;
-    scheduleRows.forEach((r) => {
-      tsv += `${r.stepNumber}\t${r.fromScene}\t${r.toScene}\t"${r.sceneTitle}"\t${r.transitionType}\t"${r.groupedDiff.summaryText}"\t${r.performer}\t${r.estTimeSec}\t"${r.notes}"\n`;
-    });
-    navigator.clipboard.writeText(tsv);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+  const handleCopyTsv = async () => {
+    const rows: Array<Array<string | number>> = [
+      ['№', 'Звідки', 'Куди', 'Назва картини', 'Тип переміни', 'Що змінюється (декорації)', 'Хто відповідає', 'Орієнт. час (сек)', 'Вказівки'],
+      ...scheduleRows.map((r) => [
+        r.stepNumber, r.fromScene, r.toScene, r.sceneTitle, r.transitionType,
+        r.groupedDiff.summaryText, r.performer, r.estTimeSec, r.notes,
+      ]),
+    ];
+    try {
+      await navigator.clipboard.writeText(rows.map(encodeTsvRow).join('\n'));
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false);
+    }
   };
 
   const handleDownloadCsv = () => {
-    let csv = `\uFEFF№,Звідки,Куди,Назва картини,Тип переміни,Що змінюється,Хто відповідає,Час (с),Вказівки\n`;
-    scheduleRows.forEach((r) => {
-      csv += `${r.stepNumber},"${r.fromScene}","${r.toScene}","${r.sceneTitle}","${r.transitionType}","${r.groupedDiff.summaryText}","${r.performer}",${r.estTimeSec},"${r.notes}"\n`;
-    });
+    const rows: Array<Array<string | number>> = [
+      ['№', 'Звідки', 'Куди', 'Назва картини', 'Тип переміни', 'Що змінюється', 'Хто відповідає', 'Час (с)', 'Вказівки'],
+      ...scheduleRows.map((r) => [
+        r.stepNumber, r.fromScene, r.toScene, r.sceneTitle, r.transitionType,
+        r.groupedDiff.summaryText, r.performer, r.estTimeSec, r.notes,
+      ]),
+    ];
+    const csv = '\uFEFF' + rows.map(encodeCsvRow).join('\r\n') + '\r\n';
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.setAttribute('download', `${project.title.replace(/\s+/g, '_')}_changeover_schedule.csv`);
+    link.download = `${sanitizeExportFilename(project.title)}_changeover_schedule.csv`;
     document.body.appendChild(link);
     link.click();
     link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 0);
   };
 
   return (
