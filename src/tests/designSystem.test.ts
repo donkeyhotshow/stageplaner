@@ -9,7 +9,6 @@ import {
   Button,
   Checkbox,
   ContextMenu,
-  DARK_TOKENS,
   DESIGN_METRICS,
   Dialog,
   Drawer,
@@ -46,15 +45,7 @@ function test(name: string, fn: () => void) {
 
 console.log('Running Design System Tokens, Contrast & Primitive Audit Tests...');
 
-test('Dark & Light design tokens match exact specification', () => {
-  assert.equal(DARK_TOKENS.background, '#16191E');
-  assert.equal(DARK_TOKENS.surface, '#242930');
-  assert.equal(DARK_TOKENS.elevated, '#30363E');
-  assert.equal(DARK_TOKENS.border, '#424A54');
-  assert.equal(DARK_TOKENS.accent, '#5BD4B0');
-  assert.equal(DARK_TOKENS.warning, '#E9C36B');
-  assert.equal(DARK_TOKENS.danger, '#E16A70');
-
+test('Light design tokens match the single supported theme', () => {
   assert.equal(LIGHT_TOKENS.background, '#F4F5F7');
   assert.equal(LIGHT_TOKENS.surface, '#FFFFFF');
   assert.equal(LIGHT_TOKENS.elevated, '#E9EDF1');
@@ -85,24 +76,10 @@ test('Light theme passes WCAG 2.1 AA contrast (>= 4.5:1) across text & semantic 
   assert.ok(getContrastRatio(LIGHT_TOKENS.dangerContrast, LIGHT_TOKENS.danger) >= 4.5);
 });
 
-test('Dark theme passes WCAG 2.1 AA contrast (>= 4.5:1) across text & semantic controls', () => {
-  assert.ok(getContrastRatio(DARK_TOKENS.text, DARK_TOKENS.background) >= 4.5);
-  assert.ok(getContrastRatio(DARK_TOKENS.text, DARK_TOKENS.surface) >= 4.5);
-  assert.ok(getContrastRatio(DARK_TOKENS.textMuted, DARK_TOKENS.surface) >= 4.5);
-  assert.ok(getContrastRatio(DARK_TOKENS.textMuted, DARK_TOKENS.elevated) >= 4.5);
-  assert.ok(getContrastRatio(DARK_TOKENS.accentText, DARK_TOKENS.elevated) >= 4.5);
-  assert.ok(getContrastRatio(DARK_TOKENS.accentContrast, DARK_TOKENS.accentSolid) >= 4.5);
-  assert.ok(getContrastRatio(DARK_TOKENS.warningText, DARK_TOKENS.surface) >= 4.5);
-  assert.ok(getContrastRatio(DARK_TOKENS.dangerText, DARK_TOKENS.elevated) >= 4.5);
-  assert.ok(getContrastRatio(DARK_TOKENS.dangerContrast, DARK_TOKENS.danger) >= 4.5);
-});
-
 test('Object organizational palette stays visually distinct from system danger and warning colors', () => {
   const reservedSystemColors = [
     LIGHT_TOKENS.danger,
-    DARK_TOKENS.danger,
     LIGHT_TOKENS.warning,
-    DARK_TOKENS.warning,
     '#EF4444',
     '#E5484D',
   ];
@@ -155,14 +132,11 @@ test('All 19 unified primitives are exported cleanly from src/design-system', ()
   }
 });
 
-test('src/index.css registers Tailwind v4 class-based dark variant', () => {
+test('src/index.css keeps the application on the single light theme', () => {
   const css = fs.readFileSync(path.resolve('src/index.css'), 'utf8');
-  assert.ok(
-    css.includes('@custom-variant dark (&:where(.dark, .dark *));'),
-    'src/index.css must declare @custom-variant dark for class-based theme toggling'
-  );
-  assert.ok(css.includes('--sc-bg: #16191E;'));
-  assert.ok(css.includes('--sc-bg: #F4F5F7;'));
+  assert.ok(!css.includes('@custom-variant dark'), 'dark theme variant must not be registered');
+  assert.ok(css.includes('--sc-bg: #F4F5F7;'), 'light canvas token must be present');
+  assert.ok(!css.includes('--sc-bg: #16191E;'), 'dark canvas token must not be present');
 });
 
 console.log(`Passed: ${passed}, Failed: ${failed}`);
