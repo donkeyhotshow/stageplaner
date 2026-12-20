@@ -211,7 +211,7 @@ export const PropertyInspector = memo(function PropertyInspector({
                 role="tab"
                 aria-selected={active}
                 onClick={() => handleTabChange(t.id)}
-                className={`h-7 px-1 rounded-[4px] text-[11px] font-semibold truncate transition-colors cursor-pointer whitespace-nowrap ${
+                className={`h-11 min-[1024px]:h-7 px-1 rounded-[4px] text-[11px] font-semibold truncate transition-colors cursor-pointer whitespace-nowrap ${
                   active
                     ? 'bg-[var(--sc-surface)] text-[var(--sc-text)] border border-[var(--sc-border)]'
                     : 'text-[var(--sc-text-muted)] hover:text-[var(--sc-text)] border border-transparent'
@@ -229,7 +229,7 @@ export const PropertyInspector = memo(function PropertyInspector({
             type="button"
             id="inspector-btn-collapse"
             onClick={onClose}
-            className="w-8 h-8 rounded-[6px] flex items-center justify-center text-[var(--sc-text-muted)] hover:text-[var(--sc-text)] hover:bg-[var(--sc-elevated)] shrink-0 cursor-pointer"
+            className="w-11 h-11 min-[1024px]:w-8 min-[1024px]:h-8 rounded-[6px] flex items-center justify-center text-[var(--sc-text-muted)] hover:text-[var(--sc-text)] hover:bg-[var(--sc-elevated)] shrink-0 cursor-pointer"
             title={getCommandTooltip('workspace.toggleInspector', 'Згорнути інспектор')}
             aria-label="Згорнути інспектор"
           >
