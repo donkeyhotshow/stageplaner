@@ -257,17 +257,6 @@ export function AppHeader({
         </button>
 
         {/* Save / Offline Status */}
-        {!isOnline && (
-          <div
-            id="header-offline-badge"
-            title="Відсутнє мережеве з'єднання. Зміни зберігаються локально."
-            className="hidden sm:flex h-10 px-2.5 rounded-[6px] bg-[var(--sc-warning-tint)] text-[var(--sc-warning-text)] text-[13px] font-medium items-center gap-1.5 shrink-0 whitespace-nowrap"
-          >
-            <WifiOff className="w-4 h-4 shrink-0" />
-            <span className="hidden lg:inline">Офлайн</span>
-          </div>
-        )}
-
         <button
           type="button"
           id="header-sync-status-badge"
@@ -276,8 +265,8 @@ export function AppHeader({
             onFlushSync();
             triggerHaptic(8);
           }}
-          title={syncMeta.tooltip}
-          aria-label={`Статус збереження: ${syncMeta.label}`}
+          title={isOnline ? syncMeta.tooltip : "Офлайн: зміни зберігаються локально та синхронізуються після відновлення з'єднання."}
+          aria-label={isOnline ? `Статус збереження: ${syncMeta.label}` : 'Офлайн. Зміни зберігаються локально'}
           className={`hidden sm:flex h-10 px-2.5 rounded-[6px] text-[13px] font-medium items-center gap-1.5 transition-colors cursor-pointer shrink-0 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sc-focus-ring)] ${
             syncStatus === 'saving'
               ? 'text-[var(--sc-accent-text)] hover:bg-[var(--sc-elevated)]'
@@ -286,7 +275,9 @@ export function AppHeader({
               : 'text-[var(--sc-text-muted)] hover:bg-[var(--sc-elevated)]'
           }`}
         >
-          {syncStatus === 'saving' ? (
+          {!isOnline ? (
+            <WifiOff className="w-4 h-4 shrink-0 text-[var(--sc-warning-text)]" />
+          ) : syncStatus === 'saving' ? (
             <Loader2 className="w-4 h-4 animate-spin shrink-0" />
           ) : syncStatus === 'unsaved' ? (
             <AlertTriangle className="w-4 h-4 shrink-0" />
