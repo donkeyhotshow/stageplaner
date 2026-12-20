@@ -9,6 +9,7 @@
 - Locked the application to one light architectural theme; removed theme switching from the header menu, left toolbar and design-system showcase.
 - Removed the dark theme token override so persisted legacy dark preferences cannot switch the application into a dark palette.
 - Kept the existing light tokens as the single source of truth; the selected visual reference is the light desktop stage-plan interface, with the second reference used only for responsive layout ideas.
+- Locked the design-system showcase to light tokens and added regression assertions preventing dark-theme controls or token overrides from returning.
 
 ### Delivered in this pass
 - Consolidated offline and save/sync status into one header control. The header no longer spends a separate slot on an offline badge; the unified status control reports offline state and retains an accessible label/tooltip.
