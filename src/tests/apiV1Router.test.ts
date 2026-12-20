@@ -205,6 +205,15 @@ test('API v1: keeps endpoints open without Bearer auth, rate limits, and detects
       const put1Body = (await put1.json()) as { savedAt: string };
       assert.ok(put1Body.savedAt);
 
+      const unversionedUpdate = await fetch(`${baseUrl}/api/v1/projects/${proj.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...proj, title: 'Unsafe overwrite attempt' }),
+      });
+      assert.equal(unversionedUpdate.status, 409);
+      const unversionedBody = (await unversionedUpdate.json()) as { conflict: boolean };
+      assert.equal(unversionedBody.conflict, true);
+
       const conflictRes = await fetch(`${baseUrl}/api/v1/projects/${proj.id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
