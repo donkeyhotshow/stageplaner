@@ -771,7 +771,6 @@ function AppWorkspace() {
     offlineSyncState.isOnline,
     persistProjectNow,
     showSaveToast,
-    serverConflict,
   ]);
 
   // Synchronize active stage placements when user changes scene manually (when not playing animation)
