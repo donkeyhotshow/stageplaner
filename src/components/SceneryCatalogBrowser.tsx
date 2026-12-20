@@ -211,7 +211,7 @@ export function SceneryCatalogBrowser({
       </svg>
 
       {/* Search + Grid/List Layout Toggle */}
-      <div className="space-y-2 shrink-0 pb-2 border-b border-[var(--sc-border)]">
+      <div className="space-y-2.5 shrink-0 pb-2.5 border-b border-[var(--sc-border-subtle)]">
         <div className="flex items-center gap-1.5">
           <div className="relative flex-1 min-w-0">
             <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--sc-text-muted)] pointer-events-none" />
@@ -220,7 +220,7 @@ export function SceneryCatalogBrowser({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Пошук реквізиту, світла, категорії…"
-              className="w-full h-9 pl-8 pr-7 rounded-[6px] border border-[var(--sc-border)] bg-[var(--sc-elevated)] text-[12px] text-[var(--sc-text)] placeholder:text-[var(--sc-text-subtle)] focus:outline-none focus:bg-[var(--sc-surface)] focus:border-[var(--sc-accent)] transition-colors"
+              className="w-full h-9 pl-8 pr-7 rounded-[7px] border border-[var(--sc-border)] bg-[var(--sc-surface)] text-[12px] text-[var(--sc-text)] placeholder:text-[var(--sc-text-subtle)] focus:outline-none focus:ring-2 focus:ring-[var(--sc-focus-ring)]/15 focus:border-[var(--sc-accent)] transition-colors"
             />
             {searchQuery && (
               <button
@@ -275,7 +275,7 @@ export function SceneryCatalogBrowser({
         <div
           role="tablist"
           aria-label="Колекції бібліотеки"
-          className="grid grid-cols-4 gap-0.5 p-0.5 rounded-[6px] border border-[var(--sc-border)] bg-[var(--sc-elevated)]"
+          className="grid grid-cols-4 gap-0.5 p-0.5 rounded-[7px] border border-[var(--sc-border-subtle)] bg-[var(--sc-elevated)]"
         >
           {VIEW_TABS.map((tab) => {
             const active = viewTab === tab.id;
@@ -289,7 +289,7 @@ export function SceneryCatalogBrowser({
                   setViewTab(tab.id);
                   triggerHaptic(6);
                 }}
-                className={`h-7 px-1.5 rounded-[4px] text-[11px] font-semibold truncate transition-colors cursor-pointer whitespace-nowrap ${
+                className={`h-8 px-1.5 rounded-[5px] text-[11px] font-semibold truncate transition-colors cursor-pointer whitespace-nowrap ${
                   active
                     ? 'bg-[var(--sc-surface)] text-[var(--sc-text)] border border-[var(--sc-border)]'
                     : 'text-[var(--sc-text-muted)] hover:text-[var(--sc-text)] border border-transparent'
@@ -417,17 +417,17 @@ export function SceneryCatalogBrowser({
                     }
                   }}
                   title={`${item.name} (${item.width}×${item.depth} м) — клік або перетягніть на сцену`}
-                  className={`group relative p-2 rounded-[6px] border text-left transition-colors cursor-pointer flex flex-col gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sc-focus-ring)] ${
+                  className={`group relative p-2 rounded-[8px] border text-left transition-all duration-150 cursor-pointer flex flex-col gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sc-focus-ring)] hover:-translate-y-px hover:shadow-[0_3px_10px_rgba(25,35,50,0.08)] ${
                     isJustAdded
                       ? 'border-[var(--sc-accent-border)] bg-[var(--sc-accent-tint)]'
                       : 'border-[var(--sc-border)] bg-[var(--sc-surface)] hover:bg-[var(--sc-elevated)]'
                   }`}
                 >
                   {/* Top SVG Preview Frame */}
-                  <div className="w-full h-12 rounded-[4px] bg-[var(--sc-canvas)] border border-[var(--sc-border)] flex items-center justify-center relative overflow-hidden">
+                  <div className="w-full aspect-square max-h-[88px] rounded-[6px] bg-[var(--sc-canvas)] border border-[var(--sc-border-subtle)] flex items-center justify-center relative overflow-hidden">
                     <svg
-                      width="44"
-                      height="32"
+                      width="64"
+                      height="48"
                       viewBox="-24 -18 48 36"
                       className="overflow-visible transition-transform duration-150 group-hover:scale-105"
                     >
@@ -474,7 +474,7 @@ export function SceneryCatalogBrowser({
 
                   {/* Clean Unboxed Metadata */}
                   <div className="min-w-0">
-                    <div className="text-[12px] font-semibold truncate text-[var(--sc-text)] leading-tight">
+                    <div className="text-[11px] font-semibold truncate text-[var(--sc-text)] leading-tight">
                       {item.name}
                     </div>
                     <div className="flex items-center justify-between gap-1 mt-0.5 text-[10px]">
