@@ -20,7 +20,7 @@ assert.equal(
   '1,"Сцена ""А""","рядок 1\nрядок 2"'
 );
 
-assert.equal(encodeTsvRow([1, 'A\tB', 'C\nD', '+cmd']), '1,A B,C D,\'+cmd');
+assert.equal(encodeTsvRow([1, 'A\tB', 'C\nD', '+cmd']), '1\tA B\tC D\t\'+cmd');
 assert.equal(sanitizeSpreadsheetText('=1'), '\'=1');
 assert.equal(sanitizeSpreadsheetText('ordinary text'), 'ordinary text');
 assert.equal(sanitizeExportFilename('План: вистави/А?'), 'План__вистави_А_');
