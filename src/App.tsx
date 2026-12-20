@@ -2936,9 +2936,9 @@ function AppWorkspace() {
         }}
       />
 
-      {/* 2. WORKSPACE SHELL (ToolRail 46px | StageCanvas | Resizable Inspector 280-460px) */}
+      {/* 2. WORKSPACE SHELL (ToolRail 60px | StageCanvas | Resizable Inspector 280-460px) */}
       <div className="flex-1 w-full min-h-0 relative overflow-hidden flex flex-row transition-colors bg-[var(--sc-canvas)]">
-        {/* Left ToolRail (46px compact rail, hidden in Focus mode unless edge-peeked) */}
+        {/* Left ToolRail (60px compact rail, hidden in Focus mode unless edge-peeked) */}
         {(!isFocusMode || isRailPeeked) && (
           <div
             onMouseEnter={() => {
