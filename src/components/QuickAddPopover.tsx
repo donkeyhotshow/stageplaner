@@ -12,7 +12,6 @@ interface QuickAddPopoverProps {
   onCreateCustomScenery?: (item: SceneryItem) => void;
   onOpenImportPlan?: () => void;
   onOpenAiGenerator?: () => void;
-  onOpenFullCatalog?: () => void;
   theme?: 'light' | 'dark';
 }
 
@@ -25,7 +24,6 @@ export function QuickAddPopover({
   onCreateCustomScenery,
   onOpenImportPlan,
   onOpenAiGenerator,
-  onOpenFullCatalog,
   theme = 'light',
 }: QuickAddPopoverProps) {
   if (!isOpen) return null;
@@ -48,19 +46,6 @@ export function QuickAddPopover({
           </p>
         </div>
         <div className="flex items-center gap-1 shrink-0">
-          {onOpenFullCatalog && (
-            <button
-              type="button"
-              onClick={() => {
-                onClose();
-                onOpenFullCatalog();
-              }}
-              className="h-7 px-2 rounded-[4px] border border-[var(--sc-border)] bg-[var(--sc-elevated)] hover:bg-[var(--sc-surface-hover)] text-[11px] font-medium text-[var(--sc-text-muted)] hover:text-[var(--sc-text)] cursor-pointer"
-              title="Закріпити бібліотеку в правому інспекторі"
-            >
-              В інспектор
-            </button>
-          )}
           <button
             type="button"
             onClick={onClose}
