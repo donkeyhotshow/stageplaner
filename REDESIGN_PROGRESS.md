@@ -122,3 +122,4 @@
 
 - Fixed the remaining missing Sun icon import used by the drop-shadow layer toggle (CI TypeScript failure).
 - Normalized object-inspector inputs, segmented controls and compact icon actions to 44px touch targets below the desktop breakpoint while preserving dense 24–32px desktop controls.
+- Extended the touch-target pass to the mobile bottom-sheet inspector (tab strip and collapse control) and catalog grid/list toggles; the mobile inspector uses a separate PropertyInspector component from the desktop ObjectInspectorPanel.
