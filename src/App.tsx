@@ -2631,7 +2631,7 @@ function AppWorkspace() {
 
   // Unified EditorShortcutRouter + Priority Escape Stack (works on desktop & tablets with keyboards)
   useEditorShortcutRouter({
-    isModalOpen: isAnyModalOpen,
+    isModalOpen: isAnyModalOpen || Boolean(serverConflict),
     isPaletteOpen: isCommandPaletteOpen,
     isQuickAddOpen,
     activeTool,
