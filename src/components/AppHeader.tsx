@@ -21,8 +21,6 @@ import {
   Keyboard,
   Palette,
   RotateCcw,
-  Sun,
-  Moon,
   PanelRight,
   PanelBottom,
   Command,
@@ -41,8 +39,6 @@ export interface AppHeaderProps {
   onChangeWorkspaceMode: (mode: WorkspaceMode) => void;
   profile: UserProfile;
   onChangeProfile: (profile: UserProfile) => void;
-  theme: 'light' | 'dark';
-  onToggleTheme: () => void;
   canUndo: boolean;
   canRedo: boolean;
   onUndo: () => void;
@@ -83,8 +79,6 @@ export function AppHeader({
   onChangeWorkspaceMode,
   profile,
   onChangeProfile,
-  theme,
-  onToggleTheme,
   canUndo,
   canRedo,
   onUndo,
@@ -455,25 +449,6 @@ export function AppHeader({
                     <kbd className="hidden min-[1024px]:inline text-[11px] font-mono text-[var(--sc-text-subtle)]">T</kbd>
                   </button>
 
-                  <button
-                    type="button"
-                    role="menuitem"
-                    onClick={() => {
-                      setIsMenuOpen(false);
-                      onToggleTheme();
-                      triggerHaptic(8);
-                    }}
-                    className="w-full min-h-11 min-[1024px]:min-h-10 px-2.5 rounded-[5px] flex items-center gap-2.5 text-left cursor-pointer hover:bg-[var(--sc-elevated)]"
-                  >
-                    {theme === 'light' ? (
-                      <Moon className="w-4 h-4 text-[var(--sc-text-muted)]" />
-                    ) : (
-                      <Sun className="w-4 h-4 text-[var(--sc-warning-text)]" />
-                    )}
-                    <span className="text-[13px] font-medium">
-                      {theme === 'light' ? 'Темна тема оформлення' : 'Світла тема оформлення'}
-                    </span>
-                  </button>
                 </div>
 
                 <span className="px-2 pt-1.5 pb-1 block text-[11px] font-semibold uppercase tracking-wide text-[var(--sc-text-muted)]">Вистава та інструменти</span>
