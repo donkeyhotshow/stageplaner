@@ -49,13 +49,11 @@ import {
 
 export interface DesignSystemShowcaseProps {
   theme: 'light' | 'dark';
-  onToggleTheme: () => void;
   onExit: () => void;
 }
 
 export function DesignSystemShowcase({
   theme,
-  onToggleTheme,
   onExit,
 }: DesignSystemShowcaseProps) {
   const tokens = theme === 'dark' ? DARK_TOKENS : LIGHT_TOKENS;
@@ -152,19 +150,7 @@ export function DesignSystemShowcase({
           <span className="hidden md:inline text-[12px] font-mono text-[var(--sc-text-muted)]">
             {lastAction}
           </span>
-          <Tabs
-            aria-label="Перемикач теми стенду"
-            variant="segmented"
-            size="sm"
-            value={theme}
-            onChange={(next) => {
-              if (next !== theme) onToggleTheme();
-            }}
-            items={[
-              { id: 'light', label: 'Світла', icon: <Sun /> },
-              { id: 'dark', label: 'Темна', icon: <Moon /> },
-            ]}
-          />
+          <Badge variant="accent" size="sm">Світла тема</Badge>
         </div>
       </header>
 
@@ -177,11 +163,11 @@ export function DesignSystemShowcase({
               <div>
                 <h2 className="text-[14px] font-semibold">1. Кольорові токени та WCAG-контрастність</h2>
                 <p className="text-[12px] text-[var(--sc-text-muted)]">
-                  Компактна палітра для темного та світлого режимів з кроком сітки 4 px та радіусами 4–8 px.
+                  Єдина світла архітектурна палітра з кроком сітки 4 px та радіусами 4–8 px.
                 </p>
               </div>
               <Badge variant="neutral" size="md" mono>
-                Тема: {theme === 'dark' ? 'Dark (#16191E)' : 'Light (#F4F5F7)'}
+                Тема: Light (#F4F5F7)
               </Badge>
             </div>
 
