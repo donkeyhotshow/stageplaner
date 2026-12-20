@@ -144,6 +144,10 @@ function runPhase3ArchitectureTests() {
   assert.ok(read('src/components/AppHeader.tsx').includes('h-11 sm:h-9 px-2 sm:px-4'), 'Workspace mode tabs must remain 44px on touch layouts');
   assert.ok(leftToolbarSrc.includes('w-full h-11 px-1'), 'Primary tool buttons must provide 44px touch targets');
   assert.ok(catalogBrowserSrc.includes('h-11 min-[1024px]:h-8'), 'Catalog collection controls must use 44px touch targets on touch layouts');
+  const inspectorSrc = read('src/components/inspector/ObjectInspectorPanel.tsx');
+  assert.ok(inspectorSrc.includes('w-11 h-11 min-[1024px]:w-6 min-[1024px]:h-6'), 'Inspector icon actions must use 44px touch targets below desktop breakpoint');
+  assert.ok(inspectorSrc.includes('h-11 min-[1024px]:h-8'), 'Inspector controls must use consistent touch sizing on tablet');
+  assert.ok(leftToolbarSrc.includes('  Sun,'), 'Drop-shadow layer icon must remain imported after theme cleanup');
 
   console.log('✓ phase3Architecture verification tests passed');
 }
