@@ -117,3 +117,5 @@
 - Increased catalog search, collection tabs, category filters and layout toggles to 44px touch targets below desktop breakpoint; desktop retains compact controls.
 - Reduced the intermediate-width catalog overlay from 348px to 320px to preserve more usable stage canvas.
 - CI and responsive visual review remain pending.
+- Moved the zoom strip to the upper-right below the safety status area so it no longer collides with the left-side catalog popover.
+- Raised touch-mode workspace tabs to 44px while retaining 36px desktop tabs.
