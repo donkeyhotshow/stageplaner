@@ -230,6 +230,6 @@ test('API v1: keeps endpoints open without Bearer auth, rate limits, and detects
       const overLimit = await fetch(`${baseUrl}/api/v1/projects`);
       assert.equal(overLimit.status, 429);
     },
-    { rateLimitMax: 4 }
+    { rateLimitMax: 5 }
   );
 });
