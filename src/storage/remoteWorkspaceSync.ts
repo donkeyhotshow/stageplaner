@@ -73,6 +73,33 @@ export async function pushProjectToServer(
   }
 
   try {
+    // A first push has no known server revision. Never blindly overwrite an
+    // existing remote project: fetch it and surface a conflict for resolution.
+    if (!expectedUpdatedAt) {
+      const remote = await fetchWithTimeout(`/api/v1/projects/${encodeURIComponent(project.id)}`, {
+        method: 'GET',
+        headers: { Accept: 'application/json' },
+      });
+      if (remote.ok) {
+        const body = (await remote.json()) as { project?: ProductionProject };
+        return {
+          ok: false,
+          status: 409,
+          conflict: true,
+          serverUpdatedAt: body.project?.updatedAt,
+          serverProject: body.project,
+          error: 'На сервері вже існує проєкт. Автоматичне перезаписування заблоковано.',
+        };
+      }
+      if (remote.status !== 404) {
+        return {
+          ok: false,
+          status: remote.status,
+          error: `Не вдалося перевірити серверну версію проєкту (HTTP ${remote.status})`,
+        };
+      }
+    }
+
     const headers: Record<string, string> = {
       'Content-Type': 'application/json',
     };
