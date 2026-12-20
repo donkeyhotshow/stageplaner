@@ -53,7 +53,7 @@ async function prepareConflict(page: Page) {
   await page.locator('#header-project-switcher-btn').click();
   await page.getByRole('button', { name: 'Назва' }).click();
   await page.getByRole('textbox', { name: 'Назва вистави' }).fill('Локальна редакція');
-  await page.getByRole('button', { name: 'ОК' }).click();
+  await page.getByRole('button', { name: 'ОК', exact: true }).click();
   await expect(page.getByRole('dialog', { name: 'Конфлікт версій проєкту' })).toBeVisible({
     timeout: 8000,
   });
