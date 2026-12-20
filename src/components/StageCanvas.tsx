@@ -1626,7 +1626,7 @@ export const StageCanvas = memo(function StageCanvas({
       {/* FLOATING TOP-LEFT ZOOM STRIP (Mobile < 768px only; Tablet/Desktop uses StatusBar) */}
       <div
         id="canvas-top-zoom-pill"
-        className="absolute top-3 left-3 z-20 flex items-center gap-1 p-1.5 border rounded-[10px] shadow-[0_4px_14px_rgba(25,35,50,0.12)] text-xs max-w-[calc(100%-24px)] overflow-x-auto no-scrollbar bg-[var(--sc-surface)] border-[var(--sc-border)] text-[var(--sc-text)]"
+        className="absolute top-14 right-3 z-20 flex items-center gap-1 p-1.5 border rounded-[10px] shadow-[0_4px_14px_rgba(25,35,50,0.12)] text-xs max-w-[calc(100%-24px)] overflow-x-auto no-scrollbar bg-[var(--sc-surface)] border-[var(--sc-border)] text-[var(--sc-text)]"
       >
         <button
           type="button"
