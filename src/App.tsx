@@ -448,35 +448,8 @@ function AppWorkspace() {
     [inspectorWidth, setInspectorWidth]
   );
 
-  // Theme: Professional Light Architectural Studio vs Dark Theatre Mode
-  const [theme, setTheme] = useState<'light' | 'dark'>(() => {
-    try {
-      const saved = localStorage.getItem('stagecraft_theme');
-      return (saved === 'dark' || saved === 'light') ? saved : 'light';
-    } catch {
-      return 'light';
-    }
-  });
-
-  useEffect(() => {
-    if (typeof document === 'undefined') return;
-    document.documentElement.classList.toggle('dark', theme === 'dark');
-    const metaTheme = document.querySelector('meta[name="theme-color"]');
-    if (metaTheme) {
-      metaTheme.setAttribute('content', theme === 'dark' ? '#16191E' : '#F4F5F7');
-    }
-  }, [theme]);
-
-  const handleToggleTheme = useCallback(() => {
-    setTheme((curr) => {
-      const next = curr === 'light' ? 'dark' : 'light';
-      try {
-        localStorage.setItem('stagecraft_theme', next);
-      } catch {}
-      triggerHaptic(15);
-      return next;
-    });
-  }, []);
+  // StageCraft uses a single light architectural theme.
+  const theme = 'light' as const;
 
   // Compact touch workspace for phones and portrait tablets (< 1024px).
   const [isMobile, setIsMobile] = useState<boolean>(() => {
@@ -2902,7 +2875,6 @@ function AppWorkspace() {
       >
         <DesignSystemShowcase
           theme={theme}
-          onToggleTheme={handleToggleTheme}
           onExit={() => {
             setIsUiKitOpen(false);
             if (typeof window !== 'undefined' && window.location.search.includes('uikit=')) {
@@ -2925,8 +2897,6 @@ function AppWorkspace() {
         onChangeWorkspaceMode={handleChangeWorkspaceMode}
         profile={profile}
         onChangeProfile={handleToggleProfile}
-        theme={theme}
-        onToggleTheme={handleToggleTheme}
         canUndo={canUndo}
         canRedo={canRedo}
         onUndo={handleUndo}
@@ -2966,9 +2936,9 @@ function AppWorkspace() {
         }}
       />
 
-      {/* 2. WORKSPACE SHELL (ToolRail 46px | StageCanvas | Resizable Inspector 280-460px) */}
+      {/* 2. WORKSPACE SHELL (ToolRail 60px | StageCanvas | Resizable Inspector 280-460px) */}
       <div className="flex-1 w-full min-h-0 relative overflow-hidden flex flex-row transition-colors bg-[var(--sc-canvas)]">
-        {/* Left ToolRail (46px compact rail, hidden in Focus mode unless edge-peeked) */}
+        {/* Left ToolRail (60px compact rail, hidden in Focus mode unless edge-peeked) */}
         {(!isFocusMode || isRailPeeked) && (
           <div
             onMouseEnter={() => {
@@ -2992,8 +2962,6 @@ function AppWorkspace() {
               onChangeLayers={handleChangeLayers}
               gridStep={project.dimensions.gridStep || 0.5}
               onChangeGridStep={handleChangeGridStep}
-              theme={theme}
-              onToggleTheme={handleToggleTheme}
               isQuickAddOpen={isQuickAddOpen}
               onOpenAddLibrary={handleLeftToolbarOpenAdd}
               onOpenRuler={handleLeftToolbarToggleRuler}
@@ -3024,11 +2992,6 @@ function AppWorkspace() {
                   onCreateCustomScenery={handleCreateCustomScenery}
                   onOpenImportPlan={handleOpenImportPlan}
                   onOpenAiGenerator={() => setIsAiGeneratorOpen(true)}
-                  onOpenFullCatalog={() => {
-                    setIsQuickAddOpen(false);
-                    setInspectorTab('library');
-                    setIsDesktopInspectorOpen(true);
-                  }}
                 />
               </React.Suspense>
             )}
@@ -3059,7 +3022,6 @@ function AppWorkspace() {
               onInteractionStart={handleInteractionStart}
               onInteractionEnd={handleInteractionEnd}
               theme={theme}
-              onToggleTheme={handleToggleTheme}
               onSeparateCollision={handleSeparateCollision}
               onChangeLayers={handleChangeLayers}
               onSelect={handleSelect}

@@ -41,7 +41,7 @@ export const StageBlueprintSvg = memo(function StageBlueprintSvg({
         y={toSvgY(dimensions.depth + 1.5)}
         width={(dimensions.width + 4) * scale}
         height={0.8 * scale}
-        fill={isLight ? '#E2E8F0' : '#1e293b'}
+        fill={isLight ? '#E5E9EF' : '#1e293b'}
         stroke={isLight ? '#CBD5E1' : '#334155'}
         strokeWidth="1"
       />
@@ -109,8 +109,8 @@ export const StageBlueprintSvg = memo(function StageBlueprintSvg({
         y={toSvgY(dimensions.depth)}
         width={dimensions.width * scale}
         height={dimensions.depth * scale}
-        fill={isLight ? '#FAF7F2' : '#221F1C'}
-        stroke={isLight ? '#E2DCD2' : 'rgba(255, 255, 255, 0.08)'}
+        fill={isLight ? '#FFFFFF' : '#221F1C'}
+        stroke={isLight ? '#CBD3DE' : 'rgba(255, 255, 255, 0.08)'}
         strokeWidth="1.2"
       />
       <rect
@@ -316,10 +316,10 @@ export const StageBlueprintSvg = memo(function StageBlueprintSvg({
                 stroke={
                   yVal % 1 === 0
                     ? isLight
-                      ? 'rgba(100, 116, 139, 0.04)'
+                      ? 'rgba(100, 116, 139, 0.085)'
                       : 'rgba(255, 255, 255, 0.03)'
                     : isLight
-                    ? 'rgba(100, 116, 139, 0.022)'
+                    ? 'rgba(100, 116, 139, 0.045)'
                     : 'rgba(255, 255, 255, 0.015)'
                 }
                 strokeWidth="0.35"

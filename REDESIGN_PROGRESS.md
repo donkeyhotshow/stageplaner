@@ -3,6 +3,32 @@
 > Останнє оновлення: `2026-12-13`  
 > Базові документи: `UI_REDESIGN_PLAN.md`, `FEATURE_PRESERVATION_MATRIX.md`, `BASELINE_METRICS.md`, `screenshots/before/`
 
+## UX priority pass — 2026-12-20 *(IN PROGRESS)*
+
+### Light-only visual direction
+- Locked the application to one light architectural theme; removed theme switching from the header menu, left toolbar and design-system showcase.
+- Removed the dark theme token override so persisted legacy dark preferences cannot switch the application into a dark palette.
+- Kept the existing light tokens as the single source of truth; the selected visual reference is the light desktop stage-plan interface, with the second reference used only for responsive layout ideas.
+- Locked the design-system showcase to light tokens and added regression assertions preventing dark-theme controls or token overrides from returning.
+
+### Delivered in this pass
+- Consolidated offline and save/sync status into one header control. The header no longer spends a separate slot on an offline badge; the unified status control reports offline state and retains an accessible label/tooltip.
+- Removed the Quick Add → Inspector catalog handoff. Both entry points now use the same `SceneryCatalogBrowser` and the same collection navigation (`Усі`, `Обрані`, `Нещодавні`, `Власні`) rather than presenting different collection controls in compact and full views.
+- Added architecture assertions to prevent reintroducing a second compact collection-navigation implementation or a competing catalog handoff.
+
+### Delivered in the inspector pass
+- Increased inspector accordion headers to a 44px minimum touch target and connected each trigger to its content with `aria-controls` / `aria-labelledby`.
+- Replaced abbreviated lock labels with explicit states and exposed the lock toggle through `aria-pressed`.
+- Routed visibility changes through the same scoped update path as other object properties; locked objects can no longer bypass the inspector's edit guard through the visibility control.
+- Added architecture assertions for touch target size, accordion semantics, lock state and scoped visibility updates.
+
+### Remaining work (not yet accepted)
+1. Simplify the rest of the top-level menu and validate header density at desktop, tablet and phone widths.
+2. Verify catalog favorites/recent/custom flows end-to-end.
+3. Audit selection, transform handles, snapping, multi-selection and keyboard/touch parity.
+4. Surface object and scene states (lock, collision, visibility, active scene, unsaved state) contextually on the canvas without adding modal dialogs.
+5. Capture and compare before/after screenshots at `1920×1080`, `1024×768`, `768×1024` and `390×844`; run TypeScript, unit/integration, production build and Playwright E2E.
+
 ## Post-redesign UX hardening — 2026-12-20 *(ЗАВЕРШЕНО)*
 
 - Додано повноцінний сценарій розв'язання конфлікту синхронізації: порівняння локальної та серверної версій, явний вибір джерела, захист серверного перезапису через If-Match і повторне відображення конфлікту, якщо серверна ревізія змінилася під час підтвердження.
@@ -74,3 +100,26 @@
 | Відомий баг `RecoveryPromptModal` | Не з’являвся через race | **Повністю виправлено й підтверджено E2E** |
 | Перекриття Header (`390×844`) | Перекривав вкладку `Планшет` | **Усунено, підтверджено bounding-box перевіркою** |
 | Панелі на `1024×768` | Здавлювали сцену до `~268 px` | **Взаємне авто-згортання `QuickAdd` ↔ Інспектор** |
+
+
+### Light canvas and catalog pass — 2026-12-20 *(IN PROGRESS)*
+- Reworked the workspace surface into a subtle architectural drafting grid with major and minor lines.
+- Shifted primary selection/focus accents from teal to restrained drafting blue while keeping success feedback green.
+- Tightened the desktop add-catalog palette to 244px, softened its elevation and border, and moved item previews toward square plan-symbol tiles.
+- Changed the stage floor from warm paper beige to white with clearer but restrained half-metre / metre grid contrast.
+- Responsive visual review and CI validation are still required before acceptance.
+
+
+### Workspace sizing and zoom pass — 2026-12-20 *(IN PROGRESS)*
+- Standardized the left tool rail to 60px and primary tool buttons to 44px.
+- Made zoom controls visible at phone, tablet and desktop widths; touch layouts use 44px controls while desktop uses compact 36px controls.
+- Corrected zoom reset to return to the documented 100% scale instead of toggling between 100% and a nonstandard 67% value.
+- Increased catalog search, collection tabs, category filters and layout toggles to 44px touch targets below desktop breakpoint; desktop retains compact controls.
+- Reduced the intermediate-width catalog overlay from 348px to 320px to preserve more usable stage canvas.
+- CI and responsive visual review remain pending.
+- Moved the zoom strip to the upper-right below the safety status area so it no longer collides with the left-side catalog popover.
+- Raised touch-mode workspace tabs to 44px while retaining 36px desktop tabs.
+
+- Fixed the remaining missing Sun icon import used by the drop-shadow layer toggle (CI TypeScript failure).
+- Normalized object-inspector inputs, segmented controls and compact icon actions to 44px touch targets below the desktop breakpoint while preserving dense 24–32px desktop controls.
+- Extended the touch-target pass to the mobile bottom-sheet inspector (tab strip and collapse control) and catalog grid/list toggles; the mobile inspector uses a separate PropertyInspector component from the desktop ObjectInspectorPanel.

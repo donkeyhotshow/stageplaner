@@ -21,8 +21,6 @@ import {
   Keyboard,
   Palette,
   RotateCcw,
-  Sun,
-  Moon,
   PanelRight,
   PanelBottom,
   Command,
@@ -41,8 +39,6 @@ export interface AppHeaderProps {
   onChangeWorkspaceMode: (mode: WorkspaceMode) => void;
   profile: UserProfile;
   onChangeProfile: (profile: UserProfile) => void;
-  theme: 'light' | 'dark';
-  onToggleTheme: () => void;
   canUndo: boolean;
   canRedo: boolean;
   onUndo: () => void;
@@ -83,8 +79,6 @@ export function AppHeader({
   onChangeWorkspaceMode,
   profile,
   onChangeProfile,
-  theme,
-  onToggleTheme,
   canUndo,
   canRedo,
   onUndo,
@@ -171,7 +165,7 @@ export function AppHeader({
             triggerHaptic(8);
           }}
           title={getCommandTooltip('mode.stage')}
-          className={`h-8 sm:h-9 px-2 sm:px-4 rounded-[6px] text-[12px] sm:text-[14px] font-semibold transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sc-focus-ring)] ${
+          className={`h-11 sm:h-9 px-2 sm:px-4 rounded-[6px] text-[12px] sm:text-[14px] font-semibold transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sc-focus-ring)] ${
             workspaceMode === 'stage'
               ? 'bg-[var(--sc-surface)] text-[var(--sc-text)] border border-[var(--sc-border)]'
               : 'text-[var(--sc-text-muted)] hover:text-[var(--sc-text)] border border-transparent'
@@ -189,7 +183,7 @@ export function AppHeader({
             triggerHaptic(8);
           }}
           title={getCommandTooltip('mode.changeover')}
-          className={`h-8 sm:h-9 px-2 sm:px-4 rounded-[6px] text-[12px] sm:text-[14px] font-semibold transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sc-focus-ring)] ${
+          className={`h-11 sm:h-9 px-2 sm:px-4 rounded-[6px] text-[12px] sm:text-[14px] font-semibold transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sc-focus-ring)] ${
             workspaceMode === 'changeover'
               ? 'bg-[var(--sc-accent-tint)] text-[var(--sc-accent-text)] border border-[var(--sc-accent-border)]'
               : 'text-[var(--sc-text-muted)] hover:text-[var(--sc-text)] border border-transparent'
@@ -257,17 +251,6 @@ export function AppHeader({
         </button>
 
         {/* Save / Offline Status */}
-        {!isOnline && (
-          <div
-            id="header-offline-badge"
-            title="Відсутнє мережеве з'єднання. Зміни зберігаються локально."
-            className="hidden sm:flex h-10 px-2.5 rounded-[6px] bg-[var(--sc-warning-tint)] text-[var(--sc-warning-text)] text-[13px] font-medium items-center gap-1.5 shrink-0 whitespace-nowrap"
-          >
-            <WifiOff className="w-4 h-4 shrink-0" />
-            <span className="hidden lg:inline">Офлайн</span>
-          </div>
-        )}
-
         <button
           type="button"
           id="header-sync-status-badge"
@@ -276,8 +259,8 @@ export function AppHeader({
             onFlushSync();
             triggerHaptic(8);
           }}
-          title={syncMeta.tooltip}
-          aria-label={`Статус збереження: ${syncMeta.label}`}
+          title={isOnline ? syncMeta.tooltip : "Офлайн: зміни зберігаються локально та синхронізуються після відновлення з'єднання."}
+          aria-label={isOnline ? `Статус збереження: ${syncMeta.label}` : 'Офлайн. Зміни зберігаються локально'}
           className={`hidden sm:flex h-10 px-2.5 rounded-[6px] text-[13px] font-medium items-center gap-1.5 transition-colors cursor-pointer shrink-0 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sc-focus-ring)] ${
             syncStatus === 'saving'
               ? 'text-[var(--sc-accent-text)] hover:bg-[var(--sc-elevated)]'
@@ -286,7 +269,9 @@ export function AppHeader({
               : 'text-[var(--sc-text-muted)] hover:bg-[var(--sc-elevated)]'
           }`}
         >
-          {syncStatus === 'saving' ? (
+          {!isOnline ? (
+            <WifiOff className="w-4 h-4 shrink-0 text-[var(--sc-warning-text)]" />
+          ) : syncStatus === 'saving' ? (
             <Loader2 className="w-4 h-4 animate-spin shrink-0" />
           ) : syncStatus === 'unsaved' ? (
             <AlertTriangle className="w-4 h-4 shrink-0" />
@@ -464,25 +449,6 @@ export function AppHeader({
                     <kbd className="hidden min-[1024px]:inline text-[11px] font-mono text-[var(--sc-text-subtle)]">T</kbd>
                   </button>
 
-                  <button
-                    type="button"
-                    role="menuitem"
-                    onClick={() => {
-                      setIsMenuOpen(false);
-                      onToggleTheme();
-                      triggerHaptic(8);
-                    }}
-                    className="w-full min-h-11 min-[1024px]:min-h-10 px-2.5 rounded-[5px] flex items-center gap-2.5 text-left cursor-pointer hover:bg-[var(--sc-elevated)]"
-                  >
-                    {theme === 'light' ? (
-                      <Moon className="w-4 h-4 text-[var(--sc-text-muted)]" />
-                    ) : (
-                      <Sun className="w-4 h-4 text-[var(--sc-warning-text)]" />
-                    )}
-                    <span className="text-[13px] font-medium">
-                      {theme === 'light' ? 'Темна тема оформлення' : 'Світла тема оформлення'}
-                    </span>
-                  </button>
                 </div>
 
                 <span className="px-2 pt-1.5 pb-1 block text-[11px] font-semibold uppercase tracking-wide text-[var(--sc-text-muted)]">Вистава та інструменти</span>

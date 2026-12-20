@@ -38,8 +38,7 @@ test.describe('responsive touch workspace', () => {
       await page.setViewportSize(viewport);
       await expect(dock).toBeVisible();
       await expect(safety).toBeVisible();
-      if (viewport.width >= 768) await expect(zoom).toBeVisible();
-      else await expect(zoom).toBeHidden();
+      await expect(zoom).toBeVisible();
       await expect(legacyDock).toBeHidden();
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewport.width);
       expect((await main.boundingBox())!.height).toBeGreaterThan(350);
@@ -48,7 +47,7 @@ test.describe('responsive touch workspace', () => {
     await page.setViewportSize({ width: 1180, height: 820 });
     await expect(dock).toBeHidden();
     await expect(safety).toBeHidden();
-    await expect(zoom).toBeHidden();
+    await expect(zoom).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1180);
   });
 

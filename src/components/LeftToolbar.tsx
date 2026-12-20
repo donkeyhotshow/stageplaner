@@ -4,10 +4,9 @@ import {
   Sparkles,
   Tag,
   Compass,
-  Sun,
   Layers,
-  Moon,
   Lightbulb,
+  Sun,
   CircleDot,
   Magnet,
   Minimize2,
@@ -32,8 +31,6 @@ interface LeftToolbarProps {
   onChangeLayers?: (updated: Partial<LayerVisibility>) => void;
   gridStep?: number;
   onChangeGridStep?: (step: number) => void;
-  theme?: 'light' | 'dark';
-  onToggleTheme?: () => void;
   isQuickAddOpen?: boolean;
   onOpenAddLibrary?: () => void;
   onOpenRuler?: () => void;
@@ -56,8 +53,6 @@ export const LeftToolbar = memo(function LeftToolbar({
   onChangeLayers,
   gridStep = 0.5,
   onChangeGridStep,
-  theme = 'light',
-  onToggleTheme,
   isQuickAddOpen = false,
   onOpenAddLibrary,
   onOpenRuler,
@@ -66,7 +61,6 @@ export const LeftToolbar = memo(function LeftToolbar({
   onOpenShortcuts,
   className = '',
 }: LeftToolbarProps) {
-  const isLight = theme === 'light';
   const [openPopover, setOpenPopover] = useState<'snap' | 'view' | null>(null);
 
   useEscapeLayer(
@@ -167,7 +161,7 @@ export const LeftToolbar = memo(function LeftToolbar({
   };
 
   const baseButtonClass = (active: boolean) =>
-    `w-full h-12 px-1 rounded-[8px] flex flex-col items-center justify-center gap-1 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sc-focus-ring)] ${
+    `w-full h-11 px-1 rounded-[8px] flex flex-col items-center justify-center gap-1 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sc-focus-ring)] ${
       active
         ? 'bg-[var(--sc-accent-tint)] text-[var(--sc-accent-text)] border border-[var(--sc-accent-border)] font-semibold'
         : 'text-[var(--sc-text-muted)] hover:text-[var(--sc-text)] hover:bg-[var(--sc-elevated)] border border-transparent'
@@ -182,7 +176,7 @@ export const LeftToolbar = memo(function LeftToolbar({
   return (
     <aside
       id="left-tools-rail"
-      className={`w-[68px] relative flex flex-col items-center justify-between py-2 select-none shrink-0 z-25 border-r border-[var(--sc-border)] bg-[var(--sc-surface)] transition-colors ${className}`}
+      className={`w-[60px] relative flex flex-col items-center justify-between py-2 select-none shrink-0 z-25 border-r border-[var(--sc-border)] bg-[var(--sc-surface)] transition-colors ${className}`}
       aria-label="Панель інструментів"
     >
       {/* Primary Permanent Tools (Вибір, Рамка, Рука | Додати, Лінійка | Прив’язки, Вигляд) */}
@@ -491,31 +485,6 @@ export const LeftToolbar = memo(function LeftToolbar({
                   </button>
                 );
               })}
-
-              {onToggleTheme && (
-                <>
-                  <div className="h-px my-1 bg-[var(--sc-border)]" />
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onToggleTheme();
-                      triggerHaptic(8);
-                    }}
-                    className="w-full h-9 px-2.5 rounded-[6px] flex items-center justify-between gap-2 transition-colors cursor-pointer hover:bg-[var(--sc-elevated)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sc-focus-ring)]"
-                  >
-                    <span className="flex items-center gap-2">
-                      {isLight ? (
-                        <Moon className="w-[18px] h-[18px] text-[var(--sc-text-muted)]" />
-                      ) : (
-                        <Sun className="w-[18px] h-[18px] text-[var(--sc-warning-text)]" />
-                      )}
-                      <span className="font-medium text-[var(--sc-text)]">
-                        {isLight ? 'Темний інтерфейс' : 'Світлий інтерфейс'}
-                      </span>
-                    </span>
-                  </button>
-                </>
-              )}
             </div>
           </div>
         </>

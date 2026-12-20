@@ -1,25 +1,24 @@
 @import "tailwindcss";
-@custom-variant dark (&:where(.dark, .dark *));
 
 @layer base {
   :root {
     color-scheme: light;
     /* Light Theme Design Tokens */
     --sc-bg: #F4F5F7;
-    --sc-canvas: #ECEFF3;
+    --sc-canvas: #F1F3F6;
     --sc-surface: #FFFFFF;
     --sc-elevated: #E9EDF1;
     --sc-border: #D9DEE4;
     --sc-border-subtle: #E6E9EE;
 
-    --sc-accent: #16876B;
-    --sc-accent-solid: #137A60;
-    --sc-accent-hover: #106953;
-    --sc-accent-active: #0D5744;
-    --sc-accent-text: #106B54;
+    --sc-accent: #356DE6;
+    --sc-accent-solid: #3267D6;
+    --sc-accent-hover: #2859C2;
+    --sc-accent-active: #214AA5;
+    --sc-accent-text: #2858B8;
     --sc-accent-contrast: #FFFFFF;
-    --sc-accent-tint: rgba(22, 135, 107, 0.12);
-    --sc-accent-border: rgba(22, 135, 107, 0.42);
+    --sc-accent-tint: rgba(53, 109, 230, 0.10);
+    --sc-accent-border: rgba(53, 109, 230, 0.38);
 
     --sc-warning: #A77819;
     --sc-warning-text: #7D570B;
@@ -37,7 +36,7 @@
     --sc-text: #16191E;
     --sc-text-muted: #505864;
     --sc-text-subtle: #66707E;
-    --sc-focus-ring: #16876B;
+    --sc-focus-ring: #356DE6;
     --sc-overlay-scrim: rgba(22, 25, 30, 0.48);
 
     /* Backward-compatible legacy token aliases */
@@ -52,46 +51,7 @@
     --accent-peach: var(--sc-accent-tint);
     --selection-blue: var(--sc-accent);
     --color-error: var(--sc-danger);
-    --color-success: var(--sc-accent);
-  }
-
-  .dark {
-    color-scheme: dark;
-    /* Dark Theme Design Tokens */
-    --sc-bg: #16191E;
-    --sc-canvas: #121519;
-    --sc-surface: #242930;
-    --sc-elevated: #30363E;
-    --sc-border: #424A54;
-    --sc-border-subtle: #313740;
-
-    --sc-accent: #5BD4B0;
-    --sc-accent-solid: #5BD4B0;
-    --sc-accent-hover: #70DEC0;
-    --sc-accent-active: #47BE9B;
-    --sc-accent-text: #5BD4B0;
-    --sc-accent-contrast: #0D1B17;
-    --sc-accent-tint: rgba(91, 212, 176, 0.15);
-    --sc-accent-border: rgba(91, 212, 176, 0.45);
-
-    --sc-warning: #E9C36B;
-    --sc-warning-text: #E9C36B;
-    --sc-warning-contrast: #1A1405;
-    --sc-warning-tint: rgba(233, 195, 107, 0.16);
-    --sc-warning-border: rgba(233, 195, 107, 0.45);
-
-    --sc-danger: #E16A70;
-    --sc-danger-hover: #EA7E84;
-    --sc-danger-text: #F28B90;
-    --sc-danger-contrast: #1A090A;
-    --sc-danger-tint: rgba(225, 106, 112, 0.16);
-    --sc-danger-border: rgba(225, 106, 112, 0.48);
-
-    --sc-text: #ECEFF4;
-    --sc-text-muted: #A6B0BD;
-    --sc-text-subtle: #85909E;
-    --sc-focus-ring: #5BD4B0;
-    --sc-overlay-scrim: rgba(10, 12, 16, 0.68);
+    --color-success: #16865B;
   }
 
   html, body, #root {
@@ -271,4 +231,16 @@ body.sc-catalog-dragging .sc-sheet-root {
 /* Телефон: плями світла приглушені, поки прилад не вибрано */
 @media (max-width: 1023px) {
   .sc-light-pool { opacity: 0.35; }
+}
+
+/* Fine drafting grid for the workspace surrounding the stage plan. */
+.sc-drafting-canvas {
+  background-color: var(--sc-canvas);
+  background-image:
+    linear-gradient(to right, rgba(100, 116, 139, 0.075) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(100, 116, 139, 0.075) 1px, transparent 1px),
+    linear-gradient(to right, rgba(100, 116, 139, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(100, 116, 139, 0.035) 1px, transparent 1px);
+  background-size: 44px 44px, 44px 44px, 11px 11px, 11px 11px;
+  background-position: center center;
 }

@@ -24,10 +24,12 @@ export function SectionAccordion({
   return (
     <section className="rounded-[6px] border border-[var(--sc-border)] bg-[var(--sc-elevated)]/40 overflow-hidden">
       <button
+        id={`inspector-section-${id}-trigger`}
         type="button"
         onClick={() => onToggle(id)}
         aria-expanded={isOpen}
-        className="w-full h-8 px-2.5 flex items-center justify-between gap-2 bg-[var(--sc-elevated)] hover:bg-[var(--sc-surface-hover)] text-left cursor-pointer transition-colors"
+        aria-controls={`inspector-section-${id}-content`}
+        className="w-full min-h-11 px-3 py-2 flex items-center justify-between gap-2 bg-[var(--sc-elevated)] hover:bg-[var(--sc-surface-hover)] text-left cursor-pointer transition-colors"
       >
         <span className="flex items-center gap-1.5 min-w-0">
           {isOpen ? (
@@ -43,7 +45,14 @@ export function SectionAccordion({
         {badge && <span className="shrink-0 tabular-nums">{badge}</span>}
       </button>
       {isOpen && (
-        <div className="p-2.5 space-y-2.5 border-t border-[var(--sc-border)]">{children}</div>
+        <div
+          id={`inspector-section-${id}-content`}
+          role="region"
+          aria-labelledby={`inspector-section-${id}-trigger`}
+          className="p-2.5 space-y-2.5 border-t border-[var(--sc-border)]"
+        >
+          {children}
+        </div>
       )}
     </section>
   );
