@@ -282,7 +282,7 @@ export function ObjectInspectorPanel({
                 if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
               }}
               aria-label="Назва об’єкта"
-              className="w-full h-7 px-2 rounded-[4px] border border-[var(--sc-border)] bg-[var(--sc-surface)] text-[13px] font-semibold text-[var(--sc-text)] focus:outline-none focus:border-[var(--sc-accent)] disabled:opacity-70"
+              className="w-full h-11 min-[1024px]:h-7 px-2 rounded-[4px] border border-[var(--sc-border)] bg-[var(--sc-surface)] text-[13px] font-semibold text-[var(--sc-text)] focus:outline-none focus:border-[var(--sc-accent)] disabled:opacity-70"
             />
 
             <div className="flex items-center justify-between gap-1.5 text-[11px]">
@@ -319,7 +319,7 @@ export function ObjectInspectorPanel({
                     onClick={() => onDuplicatePlacement(selectedPlacement.instanceId)}
                     title={getCommandTooltip('edit.duplicate')}
                     aria-label="Дублювати"
-                    className="w-6 h-6 rounded-[4px] border border-[var(--sc-border)] bg-[var(--sc-surface)] hover:bg-[var(--sc-surface-hover)] flex items-center justify-center text-[var(--sc-text-muted)] hover:text-[var(--sc-text)] cursor-pointer"
+                    className="w-11 h-11 min-[1024px]:w-6 min-[1024px]:h-6 rounded-[4px] border border-[var(--sc-border)] bg-[var(--sc-surface)] hover:bg-[var(--sc-surface-hover)] flex items-center justify-center text-[var(--sc-text-muted)] hover:text-[var(--sc-text)] cursor-pointer"
                   >
                     <Copy className="w-3 h-3" />
                   </button>
@@ -336,7 +336,7 @@ export function ObjectInspectorPanel({
                         : getCommandTooltip('edit.delete')
                     }
                     aria-label="Видалити"
-                    className="w-6 h-6 rounded-[4px] border border-[var(--sc-border)] bg-[var(--sc-surface)] hover:bg-[var(--sc-danger-tint)] flex items-center justify-center text-[var(--sc-danger-text)] disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer"
+                    className="w-11 h-11 min-[1024px]:w-6 min-[1024px]:h-6 rounded-[4px] border border-[var(--sc-border)] bg-[var(--sc-surface)] hover:bg-[var(--sc-danger-tint)] flex items-center justify-center text-[var(--sc-danger-text)] disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer"
                   >
                     <Trash2 className="w-3 h-3" />
                   </button>
@@ -376,7 +376,7 @@ export function ObjectInspectorPanel({
                 <button
                   type="button"
                   onClick={() => setMasterEditScope('production')}
-                  className={`h-6 px-1.5 rounded-[3px] text-[10px] font-semibold cursor-pointer transition-colors ${
+                  className={`h-11 min-[1024px]:h-6 px-1.5 rounded-[3px] text-[10px] font-semibold cursor-pointer transition-colors ${
                     masterEditScope === 'production'
                       ? 'bg-[var(--sc-accent-tint)] text-[var(--sc-accent-text)]'
                       : 'text-[var(--sc-text-muted)] hover:text-[var(--sc-text)]'
@@ -387,7 +387,7 @@ export function ObjectInspectorPanel({
                 <button
                   type="button"
                   onClick={() => setMasterEditScope('scene')}
-                  className={`h-6 px-1.5 rounded-[3px] text-[10px] font-semibold cursor-pointer transition-colors ${
+                  className={`h-11 min-[1024px]:h-6 px-1.5 rounded-[3px] text-[10px] font-semibold cursor-pointer transition-colors ${
                     masterEditScope === 'scene'
                       ? 'bg-[var(--sc-warning-tint)] text-[var(--sc-warning-text)]'
                       : 'text-[var(--sc-text-muted)] hover:text-[var(--sc-text)]'
@@ -448,7 +448,7 @@ export function ObjectInspectorPanel({
             <button
               type="button"
               onClick={() => setIsLockRatio((v) => !v)}
-              className={`h-6 px-1.5 rounded-[4px] border text-[10px] font-semibold flex items-center gap-1 cursor-pointer ${
+              className={`h-11 min-[1024px]:h-6 px-1.5 rounded-[4px] border text-[10px] font-semibold flex items-center gap-1 cursor-pointer ${
                 isLockRatio
                   ? 'bg-[var(--sc-accent-tint)] border-[var(--sc-accent-border)] text-[var(--sc-accent-text)]'
                   : 'bg-[var(--sc-elevated)] border-[var(--sc-border)] text-[var(--sc-text-muted)]'
@@ -526,7 +526,7 @@ export function ObjectInspectorPanel({
                 rotation: Math.round((selectedPlacement.rotation + 90) % 360),
               })
             }
-            className="h-8 px-2 rounded-[6px] border border-[var(--sc-border)] bg-[var(--sc-elevated)] hover:bg-[var(--sc-surface-hover)] text-[11px] font-mono font-semibold flex items-center gap-1 cursor-pointer disabled:opacity-40"
+            className="h-11 min-[1024px]:h-8 px-2 rounded-[6px] border border-[var(--sc-border)] bg-[var(--sc-elevated)] hover:bg-[var(--sc-surface-hover)] text-[11px] font-mono font-semibold flex items-center gap-1 cursor-pointer disabled:opacity-40"
             title={getCommandTooltip('edit.rotate90')}
           >
             <RotateCw className="w-3.5 h-3.5" />
@@ -536,7 +536,7 @@ export function ObjectInspectorPanel({
             type="button"
             disabled={isLocked}
             onClick={() => applySingleUpdate({ rotation: 0 })}
-            className="h-8 px-2 rounded-[6px] border border-[var(--sc-border)] bg-[var(--sc-elevated)] hover:bg-[var(--sc-surface-hover)] text-[11px] font-mono cursor-pointer disabled:opacity-40"
+            className="h-11 min-[1024px]:h-8 px-2 rounded-[6px] border border-[var(--sc-border)] bg-[var(--sc-elevated)] hover:bg-[var(--sc-surface-hover)] text-[11px] font-mono cursor-pointer disabled:opacity-40"
             title="Скинути кут повороту на 0°"
           >
             0°
@@ -562,7 +562,7 @@ export function ObjectInspectorPanel({
                 const preset = MATERIAL_PRESETS.find((m) => m.id === e.target.value);
                 if (preset) applySingleUpdate({ customColor: preset.color });
               }}
-              className="w-full h-8 px-2 rounded-[6px] border border-[var(--sc-border)] bg-[var(--sc-elevated)] text-[12px] text-[var(--sc-text)] disabled:opacity-40"
+              className="w-full h-11 min-[1024px]:h-8 px-2 rounded-[6px] border border-[var(--sc-border)] bg-[var(--sc-elevated)] text-[12px] text-[var(--sc-text)] disabled:opacity-40"
             >
               <option value="custom">Поточний колір</option>
               {MATERIAL_PRESETS.map((m) => (
@@ -577,7 +577,7 @@ export function ObjectInspectorPanel({
             <label className="block text-[11px] font-medium text-[var(--sc-text-muted)] mb-1">
               Колір
             </label>
-            <label className="h-8 px-2 rounded-[6px] border border-[var(--sc-border)] bg-[var(--sc-elevated)] flex items-center gap-1.5 cursor-pointer">
+            <label className="h-11 min-[1024px]:h-8 px-2 rounded-[6px] border border-[var(--sc-border)] bg-[var(--sc-elevated)] flex items-center gap-1.5 cursor-pointer">
               <input
                 type="color"
                 disabled={isLocked}
@@ -793,7 +793,7 @@ export function ObjectInspectorPanel({
                   key={btn.dir}
                   type="button"
                   onClick={() => onStepZOrder(selectedPlacement.instanceId, btn.dir)}
-                  className="h-7 px-1 rounded-[4px] border border-[var(--sc-border)] bg-[var(--sc-surface)] hover:bg-[var(--sc-surface-hover)] text-[10px] font-semibold cursor-pointer"
+                  className="h-11 min-[1024px]:h-7 px-1 rounded-[4px] border border-[var(--sc-border)] bg-[var(--sc-surface)] hover:bg-[var(--sc-surface-hover)] text-[10px] font-semibold cursor-pointer"
                 >
                   {btn.label}
                 </button>
@@ -813,7 +813,7 @@ export function ObjectInspectorPanel({
                   <button
                     type="button"
                     onClick={() => onDetachFromMaster(selectedPlacement.instanceId)}
-                    className="h-7 px-2 rounded-[4px] border border-[var(--sc-border)] bg-[var(--sc-surface)] hover:bg-[var(--sc-surface-hover)] text-[11px] font-medium flex items-center gap-1 cursor-pointer"
+                    className="h-11 min-[1024px]:h-7 px-2 rounded-[4px] border border-[var(--sc-border)] bg-[var(--sc-surface)] hover:bg-[var(--sc-surface-hover)] text-[11px] font-medium flex items-center gap-1 cursor-pointer"
                   >
                     <Unlink className="w-3 h-3" />
                     <span>Від’єднати</span>
@@ -825,7 +825,7 @@ export function ObjectInspectorPanel({
                 <button
                   type="button"
                   onClick={() => onToggleMasterMembership(selectedPlacement.instanceId, true)}
-                  className="h-7 px-2 rounded-[4px] border border-[var(--sc-accent-border)] bg-[var(--sc-accent-tint)] text-[var(--sc-accent-text)] text-[11px] font-semibold flex items-center gap-1 cursor-pointer"
+                  className="h-11 min-[1024px]:h-7 px-2 rounded-[4px] border border-[var(--sc-accent-border)] bg-[var(--sc-accent-tint)] text-[var(--sc-accent-text)] text-[11px] font-semibold flex items-center gap-1 cursor-pointer"
                 >
                   <Bookmark className="w-3 h-3" />
                   <span>У Master</span>
@@ -847,7 +847,7 @@ export function ObjectInspectorPanel({
               if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
             }}
             placeholder="Напр., Акт I, Штанкет №3…"
-            className="w-full h-7 px-2 rounded-[4px] border border-[var(--sc-border)] bg-[var(--sc-surface)] text-[11px] text-[var(--sc-text)]"
+            className="w-full h-11 min-[1024px]:h-7 px-2 rounded-[4px] border border-[var(--sc-border)] bg-[var(--sc-surface)] text-[11px] text-[var(--sc-text)]"
           />
           <div className="flex flex-wrap gap-1">
             {QUICK_TAG_SUGGESTIONS.map((t) => (
@@ -925,7 +925,7 @@ export function ObjectInspectorPanel({
               type="button"
               disabled={isLocked}
               onClick={() => applySingleUpdate({ dropShadow: selectedPlacement.dropShadow === false })}
-              className={`h-6 px-2 rounded-[4px] border text-[10px] font-semibold cursor-pointer ${
+              className={`h-11 min-[1024px]:h-6 px-2 rounded-[4px] border text-[10px] font-semibold cursor-pointer ${
                 selectedPlacement.dropShadow !== false
                   ? 'bg-[var(--sc-accent-tint)] border-[var(--sc-accent-border)] text-[var(--sc-accent-text)]'
                   : 'bg-[var(--sc-surface)] border-[var(--sc-border)] text-[var(--sc-text-muted)]'
