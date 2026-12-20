@@ -128,6 +128,15 @@ function runPhase3ArchitectureTests() {
   assert.ok(!leftToolbarSrc.includes('onToggleTheme'), 'Left toolbar must not expose a theme switch');
   assert.ok(!showcaseSrc.includes('Перемикач теми стенду'), 'Design-system showcase must not expose a dark theme selector');
   assert.ok(!themeCssSrc.includes('.dark {'), 'Dark theme token override must not be available');
+  const quickAddPopoverSrc = read('src/components/QuickAddPopover.tsx');
+  const stageCanvasSrc = read('src/components/StageCanvas.tsx');
+  const blueprintSrc = read('src/components/canvas/StageBlueprintSvg.tsx');
+  assert.ok(themeCssSrc.includes('.sc-drafting-canvas'), 'Workspace canvas must use the architectural drafting grid');
+  assert.ok(themeCssSrc.includes('#356DE6'), 'Primary selection and focus accent must use drafting blue');
+  assert.ok(quickAddPopoverSrc.includes('lg:w-[244px]'), 'Desktop catalog must remain a compact left-side palette');
+  assert.ok(catalogBrowserSrc.includes('aspect-square max-h-[88px]'), 'Catalog items must use square visual previews');
+  assert.ok(stageCanvasSrc.includes('sc-drafting-canvas'), 'Stage canvas must apply the drafting-grid surface');
+  assert.ok(blueprintSrc.includes("fill={isLight ? '#FFFFFF' : '#221F1C'}"), 'Stage plan floor must use a clean white drafting surface');
 
   console.log('✓ phase3Architecture verification tests passed');
 }
