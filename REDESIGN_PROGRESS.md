@@ -119,3 +119,6 @@
 - CI and responsive visual review remain pending.
 - Moved the zoom strip to the upper-right below the safety status area so it no longer collides with the left-side catalog popover.
 - Raised touch-mode workspace tabs to 44px while retaining 36px desktop tabs.
+
+- Fixed the remaining missing Sun icon import used by the drop-shadow layer toggle (CI TypeScript failure).
+- Normalized object-inspector inputs, segmented controls and compact icon actions to 44px touch targets below the desktop breakpoint while preserving dense 24–32px desktop controls.
