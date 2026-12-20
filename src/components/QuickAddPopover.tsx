@@ -33,10 +33,10 @@ export function QuickAddPopover({
       id="quick-add-popover"
       role="dialog"
       aria-label="Додати на сцену"
-      className="fixed lg:absolute top-14 lg:top-3 left-3 right-3 sm:left-3 sm:right-auto sm:w-[348px] max-h-[calc(100dvh-140px)] lg:max-h-[calc(100%-24px)] z-30 flex flex-col rounded-[8px] border border-[var(--sc-border)] bg-[var(--sc-surface)] text-[var(--sc-text)] shadow-[0_8px_28px_rgba(0,0,0,0.22)] overflow-hidden select-none"
+      className="fixed lg:absolute top-14 lg:top-3 left-3 right-3 sm:left-3 sm:right-auto sm:w-[348px] lg:w-[244px] max-h-[calc(100dvh-140px)] lg:max-h-[calc(100%-24px)] z-30 flex flex-col rounded-[10px] border border-[var(--sc-border)] bg-[var(--sc-surface)] text-[var(--sc-text)] shadow-[0_8px_24px_rgba(25,35,50,0.14)] overflow-hidden select-none"
     >
       {/* Compact Header */}
-      <div className="px-3 py-2 border-b border-[var(--sc-border)] flex items-center justify-between gap-2 shrink-0 bg-[var(--sc-surface)]">
+      <div className="px-3 py-2.5 border-b border-[var(--sc-border-subtle)] flex items-center justify-between gap-2 shrink-0 bg-[var(--sc-surface)]">
         <div className="min-w-0">
           <h3 className="text-[13px] font-semibold leading-tight text-[var(--sc-text)]">
             Додати на сцену
@@ -58,7 +58,7 @@ export function QuickAddPopover({
       </div>
 
       {/* Unified Library Content */}
-      <div className="flex-1 min-h-0 p-2.5 flex flex-col overflow-hidden">
+      <div className="flex-1 min-h-0 px-2.5 py-2 flex flex-col overflow-hidden">
         <SceneryCatalogBrowser
           catalog={catalog}
           layers={layers}
