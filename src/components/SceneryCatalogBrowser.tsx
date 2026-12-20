@@ -220,13 +220,13 @@ export function SceneryCatalogBrowser({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Пошук реквізиту, світла, категорії…"
-              className="w-full h-9 pl-8 pr-7 rounded-[7px] border border-[var(--sc-border)] bg-[var(--sc-surface)] text-[12px] text-[var(--sc-text)] placeholder:text-[var(--sc-text-subtle)] focus:outline-none focus:ring-2 focus:ring-[var(--sc-focus-ring)]/15 focus:border-[var(--sc-accent)] transition-colors"
+              className="w-full h-11 min-[1024px]:h-9 pl-8 pr-9 rounded-[7px] border border-[var(--sc-border)] bg-[var(--sc-surface)] text-[12px] text-[var(--sc-text)] placeholder:text-[var(--sc-text-subtle)] focus:outline-none focus:ring-2 focus:ring-[var(--sc-focus-ring)]/15 focus:border-[var(--sc-accent)] transition-colors"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
-                className="w-7 h-7 absolute right-1 top-1/2 -translate-y-1/2 rounded-[4px] flex items-center justify-center text-[var(--sc-text-muted)] hover:text-[var(--sc-text)] cursor-pointer"
+                className="w-9 h-9 absolute right-0.5 top-1/2 -translate-y-1/2 rounded-[5px] flex items-center justify-center text-[var(--sc-text-muted)] hover:text-[var(--sc-text)] cursor-pointer"
                 aria-label="Очистити пошук"
               >
                 <X className="w-3.5 h-3.5" />
@@ -314,7 +314,7 @@ export function SceneryCatalogBrowser({
                   if (compact) setViewTab('all');
                 }}
                 title={cat.label}
-                className={`${cat.id === 'all' ? 'order-0' : 'order-2'} h-7 max-[1023px]:h-9 px-2.5 rounded-[4px] text-[11px] font-semibold whitespace-nowrap shrink-0 border transition-colors cursor-pointer ${
+                className={`${cat.id === 'all' ? 'order-0' : 'order-2'} h-11 min-[1024px]:h-8 px-2.5 rounded-[4px] text-[11px] font-semibold whitespace-nowrap shrink-0 border transition-colors cursor-pointer ${
                   active
                     ? 'bg-[var(--sc-accent-tint)] border-[var(--sc-accent-border)] text-[var(--sc-accent-text)]'
                     : 'bg-[var(--sc-surface)] border-[var(--sc-border)] text-[var(--sc-text-muted)] hover:text-[var(--sc-text)] hover:bg-[var(--sc-elevated)]'
