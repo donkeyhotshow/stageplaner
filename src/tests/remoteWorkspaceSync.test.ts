@@ -9,14 +9,25 @@ function sampleProject(): ProductionProject {
     schemaVersion: 1,
     id: 'sync-project',
     title: 'Sync test',
-    dimensions: { width: 10, depth: 8 } as ProductionProject['dimensions'],
+    author: 'Test author',
+    director: 'Test director',
+    dimensions: {
+      width: 10,
+      depth: 8,
+      apronDepth: 2,
+      wingsWidth: 2,
+      rearDepth: 1,
+      prosceniumWidth: 8,
+      gridStep: 0.5,
+      snapToGrid: true,
+    },
     catalog: [],
     actorsRoster: [],
     pictures: [],
     scenes: [],
     createdAt: '2026-01-01T00:00:00.000Z',
     updatedAt: '2026-01-01T00:00:00.000Z',
-  } as ProductionProject;
+  };
 }
 
 test('first sync refuses to overwrite an existing server project', async () => {
