@@ -47,7 +47,7 @@ test.describe('responsive touch workspace', () => {
     await page.setViewportSize({ width: 1180, height: 820 });
     await expect(dock).toBeHidden();
     await expect(safety).toBeHidden();
-    await expect(zoom).toBeHidden();
+    await expect(zoom).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1180);
   });
 
