@@ -532,6 +532,7 @@ function AppWorkspace() {
     hasPendingSave: boolean;
     hasSaveError: boolean;
     lastSavedAt: string | null;
+    saveRevision: number;
   }>(() => ({
     isSavingToStorage: false,
     hasPendingSave: false,
@@ -541,6 +542,7 @@ function AppWorkspace() {
       minute: '2-digit',
       second: '2-digit',
     }),
+    saveRevision: 0,
   }));
 
   const isInitialProjectMountRef = useRef<boolean>(true);
@@ -575,12 +577,14 @@ function AppWorkspace() {
         second: '2-digit',
       });
       savingDisplayTimerRef.current = setTimeout(() => {
-        setSavePhase({
+        setSavePhase((prev) => ({
+          ...prev,
           isSavingToStorage: false,
           hasPendingSave: false,
           hasSaveError: false,
           lastSavedAt: savedTime,
-        });
+          saveRevision: prev.saveRevision + 1,
+        }));
       }, 320);
       return true;
     } catch (e) {
@@ -713,7 +717,7 @@ function AppWorkspace() {
   });
 
   // Sync IndexedDB primary store & optional /api/v1 backend alongside real localStorage flushes (skip initial mount so crash recovery isn't wiped)
-  const initialLastSavedAtRef = useRef(savePhase.lastSavedAt);
+  const initialSaveRevisionRef = useRef(savePhase.saveRevision);
   const serverUpdatedAtRef = useRef<string | null>(null);
   const hasShownServerConflictRef = useRef<boolean>(false);
   const [serverConflict, setServerConflict] = useState<{
@@ -726,7 +730,7 @@ function AppWorkspace() {
   useEffect(() => {
     if (serverConflict) return;
     if (
-      savePhase.lastSavedAt !== initialLastSavedAtRef.current &&
+      savePhase.saveRevision !== initialSaveRevisionRef.current &&
       isRecoveryReady &&
       !pendingRecovery &&
       !savePhase.isSavingToStorage &&
@@ -762,7 +766,7 @@ function AppWorkspace() {
       }
     }
   }, [
-    savePhase.lastSavedAt,
+    savePhase.saveRevision,
     isRecoveryReady,
     pendingRecovery,
     savePhase.isSavingToStorage,
