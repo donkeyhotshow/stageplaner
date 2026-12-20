@@ -2962,8 +2962,6 @@ function AppWorkspace() {
               onChangeLayers={handleChangeLayers}
               gridStep={project.dimensions.gridStep || 0.5}
               onChangeGridStep={handleChangeGridStep}
-              theme={theme}
-              onToggleTheme={handleToggleTheme}
               isQuickAddOpen={isQuickAddOpen}
               onOpenAddLibrary={handleLeftToolbarOpenAdd}
               onOpenRuler={handleLeftToolbarToggleRuler}
@@ -3024,7 +3022,6 @@ function AppWorkspace() {
               onInteractionStart={handleInteractionStart}
               onInteractionEnd={handleInteractionEnd}
               theme={theme}
-              onToggleTheme={handleToggleTheme}
               onSeparateCollision={handleSeparateCollision}
               onChangeLayers={handleChangeLayers}
               onSelect={handleSelect}
