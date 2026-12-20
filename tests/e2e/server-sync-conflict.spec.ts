@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, Page } from '@playwright/test';
 import { VISUAL_AUDIT_FIXTURE_PROJECT as fixture } from '../../src/tests/fixtures/visualAuditFixture';
 
 const remoteProject = {
@@ -7,7 +7,7 @@ const remoteProject = {
   updatedAt: '2026-12-19T10:00:00.000Z',
 };
 
-async function prepareConflict(page: Parameters<Parameters<typeof test>[1]>[0]['page']) {
+async function prepareConflict(page: Page) {
   await page.addInitScript((project) => {
     localStorage.setItem('stagecraft_production_v2', JSON.stringify(project));
     localStorage.setItem('stagecraft_theme', 'light');
