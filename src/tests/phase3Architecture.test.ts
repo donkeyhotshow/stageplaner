@@ -147,6 +147,10 @@ function runPhase3ArchitectureTests() {
   const inspectorSrc = read('src/components/inspector/ObjectInspectorPanel.tsx');
   assert.ok(inspectorSrc.includes('w-11 h-11 min-[1024px]:w-6 min-[1024px]:h-6'), 'Inspector icon actions must use 44px touch targets below desktop breakpoint');
   assert.ok(inspectorSrc.includes('h-11 min-[1024px]:h-8'), 'Inspector controls must use consistent touch sizing on tablet');
+  const propertyInspectorSrc = read('src/components/PropertyInspector.tsx');
+  assert.ok(propertyInspectorSrc.includes('h-11 min-[1024px]:h-7'), 'Mobile inspector tabs must use 44px touch targets');
+  assert.ok(propertyInspectorSrc.includes('w-11 h-11 min-[1024px]:w-8'), 'Mobile inspector collapse control must use 44px touch target');
+  assert.ok(catalogBrowserSrc.includes('w-11 h-11 min-[1024px]:w-8'), 'Catalog layout toggles must use 44px touch targets');
   assert.ok(leftToolbarSrc.includes('  Sun,'), 'Drop-shadow layer icon must remain imported after theme cleanup');
 
   console.log('✓ phase3Architecture verification tests passed');
