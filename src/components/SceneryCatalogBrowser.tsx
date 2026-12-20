@@ -275,7 +275,7 @@ export function SceneryCatalogBrowser({
         <div
           role="tablist"
           aria-label="Колекції бібліотеки"
-          className={`${compact ? 'hidden' : 'grid'} grid-cols-4 gap-0.5 p-0.5 rounded-[6px] border border-[var(--sc-border)] bg-[var(--sc-elevated)]`}
+          className="grid grid-cols-4 gap-0.5 p-0.5 rounded-[6px] border border-[var(--sc-border)] bg-[var(--sc-elevated)]"
         >
           {VIEW_TABS.map((tab) => {
             const active = viewTab === tab.id;
@@ -303,25 +303,6 @@ export function SceneryCatalogBrowser({
 
         {/* 5 Core Categories Filter Strip */}
         <div className="flex items-center gap-1 overflow-x-auto no-scrollbar pt-0.5">
-          {compact &&
-            VIEW_TABS.filter((tab) => tab.id !== 'all').map((tab) => (
-              <button
-                key={`view-${tab.id}`}
-                type="button"
-                onClick={() => {
-                  setViewTab(viewTab === tab.id ? 'all' : tab.id);
-                  triggerHaptic(6);
-                }}
-                aria-pressed={viewTab === tab.id}
-                className={`h-9 px-2.5 rounded-[4px] text-[11px] font-semibold whitespace-nowrap shrink-0 border cursor-pointer order-1 ${
-                  viewTab === tab.id
-                    ? 'bg-[var(--sc-accent-tint)] border-[var(--sc-accent-border)] text-[var(--sc-accent-text)]'
-                    : 'bg-[var(--sc-surface)] border-[var(--sc-border)] text-[var(--sc-text-muted)]'
-                }`}
-              >
-                {tab.id === 'favorites' ? '★ ' : ''}{tab.label}
-              </button>
-            ))}
           {CATEGORY_OPTIONS.map((cat) => {
             const active = categoryFilter === cat.id && (!compact || viewTab === 'all');
             return (
