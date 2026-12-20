@@ -736,9 +736,8 @@ function AppWorkspace() {
               serverUpdatedAtRef.current = res.serverUpdatedAt;
               hasShownServerConflictRef.current = false;
             } else if (res.conflict) {
-              if (res.serverUpdatedAt) {
-                serverUpdatedAtRef.current = res.serverUpdatedAt;
-              }
+              // Keep the last acknowledged revision unchanged. Advancing it on
+              // conflict would let the next autosave overwrite remote changes.
               if (!hasShownServerConflictRef.current) {
                 hasShownServerConflictRef.current = true;
                 showSaveToast('Увага: проєкт на сервері було оновлено в іншій вкладці');
