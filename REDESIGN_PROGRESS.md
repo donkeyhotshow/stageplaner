@@ -100,3 +100,11 @@
 | Відомий баг `RecoveryPromptModal` | Не з’являвся через race | **Повністю виправлено й підтверджено E2E** |
 | Перекриття Header (`390×844`) | Перекривав вкладку `Планшет` | **Усунено, підтверджено bounding-box перевіркою** |
 | Панелі на `1024×768` | Здавлювали сцену до `~268 px` | **Взаємне авто-згортання `QuickAdd` ↔ Інспектор** |
+
+
+### Light canvas and catalog pass — 2026-12-20 *(IN PROGRESS)*
+- Reworked the workspace surface into a subtle architectural drafting grid with major and minor lines.
+- Shifted primary selection/focus accents from teal to restrained drafting blue while keeping success feedback green.
+- Tightened the desktop add-catalog palette to 244px, softened its elevation and border, and moved item previews toward square plan-symbol tiles.
+- Changed the stage floor from warm paper beige to white with clearer but restrained half-metre / metre grid contrast.
+- Responsive visual review and CI validation are still required before acceptance.
