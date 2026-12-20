@@ -3,6 +3,21 @@
 > Останнє оновлення: `2026-12-13`  
 > Базові документи: `UI_REDESIGN_PLAN.md`, `FEATURE_PRESERVATION_MATRIX.md`, `BASELINE_METRICS.md`, `screenshots/before/`
 
+## UX priority pass — 2026-12-20 *(IN PROGRESS)*
+
+### Delivered in this pass
+- Consolidated offline and save/sync status into one header control. The header no longer spends a separate slot on an offline badge; the unified status control reports offline state and retains an accessible label/tooltip.
+- Removed the Quick Add → Inspector catalog handoff. Both entry points now use the same `SceneryCatalogBrowser` and the same collection navigation (`Усі`, `Обрані`, `Нещодавні`, `Власні`) rather than presenting different collection controls in compact and full views.
+- Added architecture assertions to prevent reintroducing a second compact collection-navigation implementation or a competing catalog handoff.
+
+### Remaining work (not yet accepted)
+1. Simplify the rest of the top-level menu and validate header density at desktop, tablet and phone widths.
+2. Consolidate catalog entry points into one persistent browsing surface and verify favorites/recent/custom flows end-to-end.
+3. Normalize inspector section order, defaults, naming and empty/multi-selection states.
+4. Audit object selection, transform handles, snapping, multi-selection and keyboard/touch parity.
+5. Surface object and scene states (lock, collision, visibility, active scene, unsaved state) contextually on the canvas without adding modal dialogs.
+6. Capture and compare before/after screenshots at `1920×1080`, `1024×768`, `768×1024` and `390×844`; run TypeScript, unit/integration, production build and Playwright E2E.
+
 ## Post-redesign UX hardening — 2026-12-20 *(ЗАВЕРШЕНО)*
 
 - Додано повноцінний сценарій розв'язання конфлікту синхронізації: порівняння локальної та серверної версій, явний вибір джерела, захист серверного перезапису через If-Match і повторне відображення конфлікту, якщо серверна ревізія змінилася під час підтвердження.
