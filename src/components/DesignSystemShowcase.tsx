@@ -10,14 +10,12 @@ import {
   Hand,
   Layers,
   Lock,
-  Moon,
   MousePointer,
   Plus,
   RotateCw,
   Ruler,
   SlidersHorizontal,
   Sparkles,
-  Sun,
   Trash2,
 } from 'lucide-react';
 import {
@@ -29,7 +27,6 @@ import {
   Button,
   Checkbox,
   ContextMenu,
-  DARK_TOKENS,
   Dialog,
   Drawer,
   Dropdown,
@@ -48,7 +45,7 @@ import {
 } from '../design-system';
 
 export interface DesignSystemShowcaseProps {
-  theme: 'light' | 'dark';
+  theme: 'light';
   onExit: () => void;
 }
 
@@ -56,7 +53,7 @@ export function DesignSystemShowcase({
   theme,
   onExit,
 }: DesignSystemShowcaseProps) {
-  const tokens = theme === 'dark' ? DARK_TOKENS : LIGHT_TOKENS;
+  const tokens = LIGHT_TOKENS;
 
   const [selectedTool, setSelectedTool] = useState<'select' | 'pan' | 'ruler'>('select');
   const [popoverOpen, setPopoverOpen] = useState(false);
@@ -78,7 +75,7 @@ export function DesignSystemShowcase({
   const [lastAction, setLastAction] = useState<string>('Очікування дії');
 
   const contrastAudit = useMemo(() => {
-    const active = theme === 'dark' ? DARK_TOKENS : LIGHT_TOKENS;
+    const active = LIGHT_TOKENS;
     return [
       {
         label: 'Основний текст / Surface',
