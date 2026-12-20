@@ -81,6 +81,12 @@ function runPhase3ArchitectureTests() {
   assert.ok(objectPanelSrc.includes('isNonPhysical'));
   assert.ok(objectPanelSrc.includes('!isNonPhysical'), 'Physical safety section must be skipped for non-physical/light objects');
   assert.ok(objectPanelSrc.includes('useInspectorSections') || inspectorSrc.includes('useInspectorSections'));
+  const sectionAccordionSrc = read('src/components/inspector/SectionAccordion.tsx');
+  assert.ok(sectionAccordionSrc.includes('min-h-11'), 'Inspector section headers must meet the 44px touch target');
+  assert.ok(sectionAccordionSrc.includes('aria-controls'), 'Inspector section triggers must identify their controlled content');
+  assert.ok(sectionAccordionSrc.includes('aria-labelledby'), 'Inspector section content must be labelled by its trigger');
+  assert.ok(objectPanelSrc.includes("aria-pressed={isLocked}"), 'Object lock state must be exposed as a pressed toggle');
+  assert.ok(objectPanelSrc.includes('applySingleUpdate({ visible:'), 'Visibility changes must respect object lock and master edit scope');
 
   // Single LayerManagementPanel mount through LayersInspectorPanel
   const layersMatches = inspectorSrc.match(/<LayersInspectorPanel/g) || [];
