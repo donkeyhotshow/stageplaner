@@ -433,6 +433,7 @@ test.describe('Touch target quality gate', () => {
     test(`Header primary controls meet 44px touch target at ${viewport.name}`, async ({ browser }) => {
       const context = await browser.newContext({
         viewport: { width: viewport.width, height: viewport.height },
+        isMobile: true,
         hasTouch: true,
         reducedMotion: 'reduce',
       });
