@@ -10,13 +10,18 @@
 - Removed the Quick Add → Inspector catalog handoff. Both entry points now use the same `SceneryCatalogBrowser` and the same collection navigation (`Усі`, `Обрані`, `Нещодавні`, `Власні`) rather than presenting different collection controls in compact and full views.
 - Added architecture assertions to prevent reintroducing a second compact collection-navigation implementation or a competing catalog handoff.
 
+### Delivered in the inspector pass
+- Increased inspector accordion headers to a 44px minimum touch target and connected each trigger to its content with `aria-controls` / `aria-labelledby`.
+- Replaced abbreviated lock labels with explicit states and exposed the lock toggle through `aria-pressed`.
+- Routed visibility changes through the same scoped update path as other object properties; locked objects can no longer bypass the inspector's edit guard through the visibility control.
+- Added architecture assertions for touch target size, accordion semantics, lock state and scoped visibility updates.
+
 ### Remaining work (not yet accepted)
 1. Simplify the rest of the top-level menu and validate header density at desktop, tablet and phone widths.
-2. Consolidate catalog entry points into one persistent browsing surface and verify favorites/recent/custom flows end-to-end.
-3. Normalize inspector section order, defaults, naming and empty/multi-selection states.
-4. Audit object selection, transform handles, snapping, multi-selection and keyboard/touch parity.
-5. Surface object and scene states (lock, collision, visibility, active scene, unsaved state) contextually on the canvas without adding modal dialogs.
-6. Capture and compare before/after screenshots at `1920×1080`, `1024×768`, `768×1024` and `390×844`; run TypeScript, unit/integration, production build and Playwright E2E.
+2. Verify catalog favorites/recent/custom flows end-to-end.
+3. Audit selection, transform handles, snapping, multi-selection and keyboard/touch parity.
+4. Surface object and scene states (lock, collision, visibility, active scene, unsaved state) contextually on the canvas without adding modal dialogs.
+5. Capture and compare before/after screenshots at `1920×1080`, `1024×768`, `768×1024` and `390×844`; run TypeScript, unit/integration, production build and Playwright E2E.
 
 ## Post-redesign UX hardening — 2026-12-20 *(ЗАВЕРШЕНО)*
 
