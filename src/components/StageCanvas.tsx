@@ -1626,7 +1626,7 @@ export const StageCanvas = memo(function StageCanvas({
       {/* FLOATING TOP-LEFT ZOOM STRIP (Mobile < 768px only; Tablet/Desktop uses StatusBar) */}
       <div
         id="canvas-top-zoom-pill"
-        className="max-[767px]:hidden min-[1024px]:hidden absolute top-3 left-3 z-20 flex items-center gap-0.5 p-1 border rounded-[6px] shadow-xs text-xs max-w-[calc(100%-24px)] overflow-x-auto no-scrollbar bg-[var(--sc-surface)] border-[var(--sc-border)] text-[var(--sc-text)]"
+        className="absolute top-3 left-3 z-20 flex items-center gap-1 p-1.5 border rounded-[10px] shadow-[0_4px_14px_rgba(25,35,50,0.12)] text-xs max-w-[calc(100%-24px)] overflow-x-auto no-scrollbar bg-[var(--sc-surface)] border-[var(--sc-border)] text-[var(--sc-text)]"
       >
         <button
           type="button"
@@ -1635,7 +1635,7 @@ export const StageCanvas = memo(function StageCanvas({
             setScale((prev) => Math.max(16, Number((prev / 1.15).toFixed(1))));
             triggerHaptic(6);
           }}
-          className="hidden min-[768px]:flex w-8 h-8 rounded-[4px] flex items-center justify-center transition-colors cursor-pointer active:scale-95 text-[var(--sc-text-muted)] hover:bg-[var(--sc-elevated)] hover:text-[var(--sc-text)]"
+          className="w-11 h-11 min-[1024px]:w-9 min-[1024px]:h-9 rounded-[6px] flex items-center justify-center transition-colors cursor-pointer active:scale-95 text-[var(--sc-text-muted)] hover:bg-[var(--sc-elevated)] hover:text-[var(--sc-text)]"
           title="Зменшити масштаб (-)"
           aria-label="Зменшити масштаб"
         >
@@ -1646,10 +1646,10 @@ export const StageCanvas = memo(function StageCanvas({
           type="button"
           id="canvas-btn-zoom-reset"
           onClick={() => {
-            setScale((prev) => (Math.abs(prev - 42) < 1 ? 28 : 42));
+            setScale(42);
             triggerHaptic(8);
           }}
-          className="hidden min-[768px]:flex h-11 min-[768px]:h-8 px-3 min-[768px]:px-2.5 rounded-[4px] items-center font-medium transition-colors cursor-pointer font-mono tabular-nums hover:bg-[var(--sc-elevated)] text-[var(--sc-text)]"
+          className="min-w-14 h-11 min-[1024px]:h-9 px-3 rounded-[6px] flex items-center justify-center font-medium transition-colors cursor-pointer font-mono tabular-nums hover:bg-[var(--sc-elevated)] text-[var(--sc-text)]"
           title="Масштаб 100% (клік для перемикання)"
         >
           <span className="text-xs font-semibold">{Math.round((scale / 42) * 100)}%</span>
@@ -1662,7 +1662,7 @@ export const StageCanvas = memo(function StageCanvas({
             setScale((prev) => Math.min(90, Number((prev * 1.15).toFixed(1))));
             triggerHaptic(6);
           }}
-          className="hidden min-[768px]:flex w-8 h-8 rounded-[4px] flex items-center justify-center transition-colors cursor-pointer active:scale-95 text-[var(--sc-text-muted)] hover:bg-[var(--sc-elevated)] hover:text-[var(--sc-text)]"
+          className="w-11 h-11 min-[1024px]:w-9 min-[1024px]:h-9 rounded-[6px] flex items-center justify-center transition-colors cursor-pointer active:scale-95 text-[var(--sc-text-muted)] hover:bg-[var(--sc-elevated)] hover:text-[var(--sc-text)]"
           title="Збільшити масштаб (+)"
           aria-label="Збільшити масштаб"
         >
@@ -1678,7 +1678,7 @@ export const StageCanvas = memo(function StageCanvas({
             handleFitToScreen();
             triggerHaptic(12);
           }}
-          className="!w-11 !h-11 min-[768px]:!w-8 min-[768px]:!h-8 w-8 h-8 rounded-[4px] flex items-center justify-center transition-colors cursor-pointer active:scale-95 text-[var(--sc-text-muted)] hover:bg-[var(--sc-elevated)] hover:text-[var(--sc-text)]"
+          className="w-11 h-11 min-[1024px]:w-9 min-[1024px]:h-9 rounded-[6px] flex items-center justify-center transition-colors cursor-pointer active:scale-95 text-[var(--sc-text-muted)] hover:bg-[var(--sc-elevated)] hover:text-[var(--sc-text)]"
           title="Вписати планшет сцени у вікно"
           aria-label="Вписати у вікно"
         >
