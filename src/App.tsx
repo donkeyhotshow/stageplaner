@@ -532,6 +532,7 @@ function AppWorkspace() {
     hasPendingSave: boolean;
     hasSaveError: boolean;
     lastSavedAt: string | null;
+    saveRevision: number;
   }>(() => ({
     isSavingToStorage: false,
     hasPendingSave: false,
@@ -541,6 +542,7 @@ function AppWorkspace() {
       minute: '2-digit',
       second: '2-digit',
     }),
+    saveRevision: 0,
   }));
 
   const isInitialProjectMountRef = useRef<boolean>(true);
@@ -575,12 +577,14 @@ function AppWorkspace() {
         second: '2-digit',
       });
       savingDisplayTimerRef.current = setTimeout(() => {
-        setSavePhase({
+        setSavePhase((prev) => ({
+          ...prev,
           isSavingToStorage: false,
           hasPendingSave: false,
           hasSaveError: false,
           lastSavedAt: savedTime,
-        });
+          saveRevision: prev.saveRevision + 1,
+        }));
       }, 320);
       return true;
     } catch (e) {
@@ -713,13 +717,20 @@ function AppWorkspace() {
   });
 
   // Sync IndexedDB primary store & optional /api/v1 backend alongside real localStorage flushes (skip initial mount so crash recovery isn't wiped)
-  const initialLastSavedAtRef = useRef(savePhase.lastSavedAt);
+  const initialSaveRevisionRef = useRef(savePhase.saveRevision);
   const serverUpdatedAtRef = useRef<string | null>(null);
   const hasShownServerConflictRef = useRef<boolean>(false);
+  const [serverConflict, setServerConflict] = useState<{
+    localProject: ProductionProject;
+    serverProject: ProductionProject;
+    serverUpdatedAt: string;
+  } | null>(null);
+  const [isResolvingServerConflict, setIsResolvingServerConflict] = useState(false);
 
   useEffect(() => {
+    if (serverConflict) return;
     if (
-      savePhase.lastSavedAt !== initialLastSavedAtRef.current &&
+      savePhase.saveRevision !== initialSaveRevisionRef.current &&
       isRecoveryReady &&
       !pendingRecovery &&
       !savePhase.isSavingToStorage &&
@@ -738,9 +749,16 @@ function AppWorkspace() {
             } else if (res.conflict) {
               // Keep the last acknowledged revision unchanged. Advancing it on
               // conflict would let the next autosave overwrite remote changes.
-              if (!hasShownServerConflictRef.current) {
+              if (res.serverProject && res.serverUpdatedAt) {
                 hasShownServerConflictRef.current = true;
-                showSaveToast('Увага: проєкт на сервері було оновлено в іншій вкладці');
+                setServerConflict({
+                  localProject: snapshotToPersist,
+                  serverProject: res.serverProject,
+                  serverUpdatedAt: res.serverUpdatedAt,
+                });
+              } else if (!hasShownServerConflictRef.current) {
+                hasShownServerConflictRef.current = true;
+                showSaveToast('Конфлікт синхронізації: серверна версія потребує перевірки');
               }
             }
           })
@@ -748,7 +766,7 @@ function AppWorkspace() {
       }
     }
   }, [
-    savePhase.lastSavedAt,
+    savePhase.saveRevision,
     isRecoveryReady,
     pendingRecovery,
     savePhase.isSavingToStorage,
@@ -2616,7 +2634,7 @@ function AppWorkspace() {
 
   // Unified EditorShortcutRouter + Priority Escape Stack (works on desktop & tablets with keyboards)
   useEditorShortcutRouter({
-    isModalOpen: isAnyModalOpen,
+    isModalOpen: isAnyModalOpen || Boolean(serverConflict),
     isPaletteOpen: isCommandPaletteOpen,
     isQuickAddOpen,
     activeTool,
@@ -2658,6 +2676,42 @@ function AppWorkspace() {
     },
     [resetHistory, showSaveToast]
   );
+
+  const handleResolveServerConflictWithServer = useCallback(() => {
+    if (!serverConflict) return;
+    serverUpdatedAtRef.current = serverConflict.serverUpdatedAt;
+    hasShownServerConflictRef.current = false;
+    handleSwitchOrLoadProject(serverConflict.serverProject, 'Завантажено серверну версію');
+    setServerConflict(null);
+  }, [serverConflict, handleSwitchOrLoadProject]);
+
+  const handleResolveServerConflictWithLocal = useCallback(async () => {
+    if (!serverConflict || isResolvingServerConflict) return;
+    setIsResolvingServerConflict(true);
+    try {
+      const result = await pushProjectToServer(
+        { ...serverConflict.localProject, updatedAt: new Date().toISOString() },
+        serverConflict.serverUpdatedAt
+      );
+      if (result.ok && result.serverUpdatedAt) {
+        serverUpdatedAtRef.current = result.serverUpdatedAt;
+        hasShownServerConflictRef.current = false;
+        setServerConflict(null);
+        showSaveToast('Локальну версію збережено на сервері');
+      } else if (result.conflict && result.serverProject && result.serverUpdatedAt) {
+        setServerConflict((current) => current ? {
+          localProject: current.localProject,
+          serverProject: result.serverProject!,
+          serverUpdatedAt: result.serverUpdatedAt!,
+        } : current);
+        showSaveToast('Серверна версія знову змінилася. Перевірте конфлікт.');
+      } else {
+        showSaveToast(result.error || 'Не вдалося оновити серверну версію');
+      }
+    } finally {
+      setIsResolvingServerConflict(false);
+    }
+  }, [serverConflict, isResolvingServerConflict, showSaveToast]);
 
   const handleRenameProject = useCallback(
     (nextTitle: string) => {
@@ -3712,6 +3766,56 @@ function AppWorkspace() {
         <p className="text-[12px] text-[var(--sc-text-muted)] leading-relaxed">
           Усі незбережені правки у локальному сеансі буде втрачено. Цю дію не можна скасувати.
         </p>
+      </Dialog>
+
+      <Dialog
+        open={Boolean(serverConflict)}
+        onClose={() => undefined}
+        dismissible={false}
+        size="lg"
+        icon={<AlertTriangle className="text-[var(--sc-warning-text)]" />}
+        title="Конфлікт версій проєкту"
+        description="На сервері вже є зміни, яких немає у вашій локальній копії. Автоматичне перезаписування вимкнено."
+        footer={
+          <>
+            <Button
+              variant="outline"
+              size="md"
+              disabled={isResolvingServerConflict}
+              onClick={handleResolveServerConflictWithServer}
+            >
+              Використати серверну версію
+            </Button>
+            <Button
+              variant="primary"
+              size="md"
+              disabled={isResolvingServerConflict || !serverConflict}
+              onClick={handleResolveServerConflictWithLocal}
+            >
+              {isResolvingServerConflict ? 'Збереження…' : 'Замінити сервер локальною'}
+            </Button>
+          </>
+        }
+      >
+        {serverConflict && (
+          <div className="space-y-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <section className="rounded-[8px] border border-[var(--sc-border)] bg-[var(--sc-bg)] p-3" aria-label="Локальна версія">
+                <div className="text-[11px] font-semibold uppercase tracking-wide text-[var(--sc-text-muted)]">Цей пристрій</div>
+                <div className="mt-1 text-[14px] font-semibold break-words">{serverConflict.localProject.title}</div>
+                <div className="mt-2 text-[12px] text-[var(--sc-text-muted)]">{serverConflict.localProject.scenes.length} сцен · {serverConflict.localProject.catalog.length} елементів каталогу</div>
+                <div className="mt-1 text-[11px] text-[var(--sc-text-subtle)]">Остання локальна зміна: {new Date(serverConflict.localProject.updatedAt || Date.now()).toLocaleString('uk-UA')}</div>
+              </section>
+              <section className="rounded-[8px] border border-[var(--sc-accent-border)] bg-[var(--sc-accent-tint)] p-3" aria-label="Серверна версія">
+                <div className="text-[11px] font-semibold uppercase tracking-wide text-[var(--sc-accent-text)]">Сервер</div>
+                <div className="mt-1 text-[14px] font-semibold break-words">{serverConflict.serverProject.title}</div>
+                <div className="mt-2 text-[12px] text-[var(--sc-text-muted)]">{serverConflict.serverProject.scenes.length} сцен · {serverConflict.serverProject.catalog.length} елементів каталогу</div>
+                <div className="mt-1 text-[11px] text-[var(--sc-text-subtle)]">Остання серверна зміна: {new Date(serverConflict.serverUpdatedAt).toLocaleString('uk-UA')}</div>
+              </section>
+            </div>
+            <p className="text-[12px] leading-relaxed text-[var(--sc-text-muted)]">Вибір серверної версії замінить поточний локальний проєкт. Вибір локальної версії перезапише сервер лише після перевірки актуальної ревізії. Якщо сервер знову зміниться, конфлікт буде показано повторно.</p>
+          </div>
+        )}
       </Dialog>
 
       {/* ACCESSIBLE LIVE ANNOUNCEMENTS FOR SCREEN READERS */}

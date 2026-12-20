@@ -15,6 +15,7 @@ export interface DialogProps {
   children: React.ReactNode;
   footer?: React.ReactNode;
   className?: string;
+  dismissible?: boolean;
   overlayClassName?: string;
   headerClassName?: string;
   bodyClassName?: string;
@@ -39,6 +40,7 @@ export function Dialog({
   children,
   footer,
   className,
+  dismissible = true,
   overlayClassName,
   headerClassName,
   bodyClassName,
@@ -46,7 +48,7 @@ export function Dialog({
   const titleId = useId();
   const descId = useId();
 
-  useEscapeLayer(open, ESCAPE_PRIORITY.MODAL, onClose, `dialog-${titleId}`);
+  useEscapeLayer(open && dismissible, ESCAPE_PRIORITY.MODAL, onClose, `dialog-${titleId}`);
 
   if (!open) return null;
 
@@ -57,7 +59,7 @@ export function Dialog({
         overlayClassName
       )}
       onMouseDown={(e) => {
-        if (e.target === e.currentTarget) onClose();
+        if (dismissible && e.target === e.currentTarget) onClose();
       }}
     >
       <div
@@ -100,13 +102,15 @@ export function Dialog({
           </div>
           <div className="flex items-center gap-2 shrink-0 flex-wrap">
             {headerActions}
-            <IconButton
-              label="Закрити"
-              icon={<X />}
-              size="sm"
-              variant="ghost"
-              onClick={onClose}
-            />
+            {dismissible && (
+              <IconButton
+                label="Закрити"
+                icon={<X />}
+                size="sm"
+                variant="ghost"
+                onClick={onClose}
+              />
+            )}
           </div>
         </div>
 
