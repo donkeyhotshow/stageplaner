@@ -423,3 +423,46 @@ test.describe('Stage 9 Visual & Functional Audit (After)', () => {
     await discardContext.close();
   });
 });
+
+
+test.describe('Touch target quality gate', () => {
+  for (const viewport of [
+    { name: 'iPad portrait', width: 768, height: 1024 },
+    { name: 'phone', width: 390, height: 844 },
+  ]) {
+    test(`Header primary controls meet 44px touch target at ${viewport.name}`, async ({ browser }) => {
+      const context = await browser.newContext({
+        viewport: { width: viewport.width, height: viewport.height },
+        isMobile: true,
+        hasTouch: true,
+        reducedMotion: 'reduce',
+      });
+      const page = await context.newPage();
+      await seedWorkspace(page, { theme: 'light', isInspectorOpen: false });
+      await page.goto('/', { waitUntil: 'networkidle' });
+
+      const targetIds = [
+        '#header-project-switcher-btn',
+        '#header-mode-stage',
+        '#header-mode-changeover',
+        '#header-btn-more-menu',
+      ];
+      if (viewport.width >= 640) {
+        targetIds.push('#header-btn-undo', '#header-btn-redo');
+      } else {
+        targetIds.push('#mobile-btn-undo', '#mobile-btn-redo');
+      }
+
+      for (const selector of targetIds) {
+        const target = page.locator(selector);
+        await expect(target).toBeVisible();
+        const bounds = await target.boundingBox();
+        expect(bounds, `${selector} should have a measurable touch target`).not.toBeNull();
+        expect(bounds!.height, `${selector} height`).toBeGreaterThanOrEqual(44);
+        expect(bounds!.width, `${selector} width`).toBeGreaterThanOrEqual(44);
+      }
+
+      await context.close();
+    });
+  }
+});

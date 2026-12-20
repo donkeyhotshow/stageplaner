@@ -272,3 +272,21 @@ body.sc-catalog-dragging .sc-sheet-root {
 @media (max-width: 1023px) {
   .sc-light-pool { opacity: 0.35; }
 }
+
+
+/* Touch-first header controls: preserve compact desktop sizing while meeting 44px targets on iPad. */
+@media (pointer: coarse) {
+  #app-shell-header #header-project-switcher-btn,
+  #app-shell-header #header-mode-stage,
+  #app-shell-header #header-mode-changeover,
+  #app-shell-header #header-btn-undo,
+  #app-shell-header #header-btn-redo,
+  #app-shell-header #header-sync-status-badge {
+    min-height: 44px;
+  }
+
+  #app-shell-header #header-btn-undo,
+  #app-shell-header #header-btn-redo {
+    min-width: 44px;
+  }
+}
