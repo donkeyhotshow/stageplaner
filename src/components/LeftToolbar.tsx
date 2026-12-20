@@ -160,7 +160,7 @@ export const LeftToolbar = memo(function LeftToolbar({
   };
 
   const baseButtonClass = (active: boolean) =>
-    `w-full h-12 px-1 rounded-[8px] flex flex-col items-center justify-center gap-1 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sc-focus-ring)] ${
+    `w-full h-11 px-1 rounded-[8px] flex flex-col items-center justify-center gap-1 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sc-focus-ring)] ${
       active
         ? 'bg-[var(--sc-accent-tint)] text-[var(--sc-accent-text)] border border-[var(--sc-accent-border)] font-semibold'
         : 'text-[var(--sc-text-muted)] hover:text-[var(--sc-text)] hover:bg-[var(--sc-elevated)] border border-transparent'
@@ -175,7 +175,7 @@ export const LeftToolbar = memo(function LeftToolbar({
   return (
     <aside
       id="left-tools-rail"
-      className={`w-[68px] relative flex flex-col items-center justify-between py-2 select-none shrink-0 z-25 border-r border-[var(--sc-border)] bg-[var(--sc-surface)] transition-colors ${className}`}
+      className={`w-[60px] relative flex flex-col items-center justify-between py-2 select-none shrink-0 z-25 border-r border-[var(--sc-border)] bg-[var(--sc-surface)] transition-colors ${className}`}
       aria-label="Панель інструментів"
     >
       {/* Primary Permanent Tools (Вибір, Рамка, Рука | Додати, Лінійка | Прив’язки, Вигляд) */}
