@@ -24,7 +24,7 @@ export function encodeTsvField(value: string | number): string {
     return Number.isFinite(value) ? String(value) : '';
   }
   const safe = sanitizeSpreadsheetText(value);
-  return safe.replace(/[\t\r\n]+/g, ' ').replace(/"/g, '""');
+  return safe.replace(/[\t\r\n]+/g, ' ');
 }
 
 export function encodeTsvRow(values: Array<string | number>): string {
