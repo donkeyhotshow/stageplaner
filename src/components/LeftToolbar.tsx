@@ -6,6 +6,7 @@ import {
   Compass,
   Layers,
   Lightbulb,
+  Sun,
   CircleDot,
   Magnet,
   Minimize2,
