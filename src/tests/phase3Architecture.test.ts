@@ -25,6 +25,18 @@ function runPhase3ArchitectureTests() {
   assert.ok(quickAddSrc.includes('SceneryCatalogBrowser'));
   assert.ok(bottomSheetSrc.includes('SceneryCatalogBrowser'));
   assert.ok(inspectorSrc.includes('SceneryCatalogBrowser'));
+  assert.ok(
+    !quickAddSrc.includes('onOpenFullCatalog'),
+    'Quick Add must not hand off to a competing inspector catalog route'
+  );
+  assert.ok(
+    catalogBrowserSrc.includes('className="grid grid-cols-4 gap-0.5'),
+    'Collection navigation must be available consistently in compact and full catalog views'
+  );
+  assert.ok(
+    !catalogBrowserSrc.includes("VIEW_TABS.filter((tab) => tab.id !== 'all')"),
+    'Compact catalog must not use a separate collection-navigation implementation'
+  );
 
   // SceneryCatalogBrowser covers required views, 5 categories, silhouettes, and bottom rare actions
   for (const label of ['Усі', 'Обрані', 'Нещодавні', 'Власні']) {
