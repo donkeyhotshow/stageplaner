@@ -3024,11 +3024,6 @@ function AppWorkspace() {
                   onCreateCustomScenery={handleCreateCustomScenery}
                   onOpenImportPlan={handleOpenImportPlan}
                   onOpenAiGenerator={() => setIsAiGeneratorOpen(true)}
-                  onOpenFullCatalog={() => {
-                    setIsQuickAddOpen(false);
-                    setInspectorTab('library');
-                    setIsDesktopInspectorOpen(true);
-                  }}
                 />
               </React.Suspense>
             )}
