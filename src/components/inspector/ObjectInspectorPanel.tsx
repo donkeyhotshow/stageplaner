@@ -301,15 +301,16 @@ export function ObjectInspectorPanel({
                     })
                   }
                   title={getCommandTooltip('edit.toggleLock')}
-                  aria-label={isLocked ? 'Розблокувати' : 'Зафіксувати'}
-                  className={`h-6 px-1.5 rounded-[4px] border flex items-center gap-1 font-semibold cursor-pointer ${
+                  aria-label={isLocked ? 'Зняти фіксацію з об’єкта' : 'Зафіксувати об’єкт'}
+                  aria-pressed={isLocked}
+                  className={`min-h-8 px-2 rounded-[4px] border flex items-center gap-1 font-semibold cursor-pointer ${
                     isLocked
                       ? 'bg-[var(--sc-warning-tint)] border-[var(--sc-warning)] text-[var(--sc-warning-text)]'
                       : 'bg-[var(--sc-surface)] border-[var(--sc-border)] text-[var(--sc-text-muted)] hover:text-[var(--sc-text)]'
                   }`}
                 >
                   {isLocked ? <Lock className="w-3 h-3" /> : <Unlock className="w-3 h-3" />}
-                  <span>{isLocked ? 'Фікс.' : 'Вільно'}</span>
+                  <span>{isLocked ? 'Зафіксовано' : 'Не зафіксовано'}</span>
                 </button>
 
                 {onDuplicatePlacement && (
@@ -937,12 +938,9 @@ export function ObjectInspectorPanel({
             <span className="text-[var(--sc-text-muted)]">Видимість на планшеті</span>
             <button
               type="button"
-              onClick={() =>
-                onUpdatePlacement(selectedPlacement.instanceId, {
-                  visible: !(selectedPlacement.visible ?? true),
-                })
-              }
-              className={`h-6 px-2 rounded-[4px] border text-[10px] font-semibold flex items-center gap-1 cursor-pointer ${
+              disabled={isLocked}
+              onClick={() => applySingleUpdate({ visible: !(selectedPlacement.visible ?? true) })}
+              className={`min-h-8 px-2 rounded-[4px] border text-[10px] font-semibold flex items-center gap-1 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
                 selectedPlacement.visible !== false
                   ? 'bg-[var(--sc-surface)] border-[var(--sc-border)] text-[var(--sc-text)]'
                   : 'bg-[var(--sc-danger-tint)] border-[var(--sc-danger)] text-[var(--sc-danger-text)]'
